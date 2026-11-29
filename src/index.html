@@ -16,31 +16,37 @@
     <meta property="og:url" content="https://www.pownas.se/">
   </head>
   <body class="home-page">
-    <a class="skip-link" href="#main-content">Hoppa till innehållet</a>
+    <a class="skip-link" href="#main-content" data-i18n="skip-link">Hoppa till innehållet</a>
     <input type="checkbox" id="theme-toggle" class="sr-only">
 
     <div class="page-shell">
       <header>
-        <nav aria-label="Sidhuvud">
-          <a href="https://www.pownas.se" aria-label="Pownas.se – startsida">
+        <nav aria-label="Sidhuvud" data-i18n-aria-label="header-nav">
+          <a href="https://www.pownas.se" aria-label="Pownas.se – startsida" data-i18n-aria-label="home-link">
             <img src="/favicon.svg" alt="">
             <span>Pownas.se</span>
           </a>
-          <label for="theme-toggle">
-            <span>Växla färgtema</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <g class="sun">
-                <circle cx="12" cy="12" r="4"></circle>
-                <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41m13.14-14.14-1.41 1.41"></path>
-              </g>
-              <path class="moon" d="M20.35 15.35A9 9 0 0 1 8.65 3.65 9 9 0 1 0 20.35 15.35Z"></path>
-            </svg>
-          </label>
+          <div class="header-controls">
+            <div class="language-switch" role="group" aria-label="Välj språk" data-i18n-aria-label="language-selector">
+              <button type="button" lang="sv" data-language="sv" aria-pressed="true">SV</button>
+              <button type="button" lang="en" data-language="en" aria-pressed="false">EN</button>
+            </div>
+            <label for="theme-toggle">
+              <span data-i18n="theme-toggle">Växla färgtema</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <g class="sun">
+                  <circle cx="12" cy="12" r="4"></circle>
+                  <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41m13.14-14.14-1.41 1.41"></path>
+                </g>
+                <path class="moon" d="M20.35 15.35A9 9 0 0 1 8.65 3.65 9 9 0 1 0 20.35 15.35Z"></path>
+              </svg>
+            </label>
+          </div>
         </nav>
 
-        <p>Jonas Arvidson · utvecklare</p>
-        <h1>Teknik, idéer och verktyg.</h1>
-        <p>
+        <p data-i18n="hero-eyebrow">Jonas Arvidson · utvecklare</p>
+        <h1 data-i18n="hero-title">Teknik, idéer och verktyg.</h1>
+        <p data-i18n="hero-description">
           En samling projekt, anteckningar och verktyg från det jag utforskar.
           Välkommen&nbsp;in!
         </p>
@@ -48,40 +54,40 @@
       <main id="main-content">
 
         <nav aria-labelledby="explore-heading">
-          <h2 id="explore-heading">Utforska</h2>
+          <h2 id="explore-heading" data-i18n="explore-heading">Utforska</h2>
           <ul>
             <li>
               <a href="https://blog.pownas.se" target="_blank" rel="noopener noreferrer">
-                <strong>Blogg</strong>
-                <span>Artiklar, reflektioner och nya idéer.</span>
+                <strong data-i18n="blog-title">Blogg</strong>
+                <span data-i18n="blog-description">Artiklar, reflektioner och nya idéer.</span>
                 <span aria-hidden="true">→</span>
               </a>
             </li>
             <li>
               <a href="https://cv.pownas.se" target="_blank" rel="noopener noreferrer">
-                <strong>CV</strong>
-                <span>Min erfarenhet och professionella bakgrund.</span>
+                <strong data-i18n="cv-title">CV</strong>
+                <span data-i18n="cv-description">Min erfarenhet och professionella bakgrund.</span>
                 <span aria-hidden="true">→</span>
               </a>
             </li>
             <li>
               <a href="/kurs/">
-                <strong>Kurser</strong>
-                <span>Sammanfattningar och fördjupningar från kurser jag gått.</span>
+                <strong data-i18n="courses-title">Kurser</strong>
+                <span data-i18n="courses-description">Sammanfattningar och fördjupningar från kurser jag gått.</span>
                 <span aria-hidden="true">→</span>
               </a>
             </li>
             <li>
               <a href="/verktyg">
-                <strong>Verktyg och experiment</strong>
-                <span>Små verktyg och webbprojekt att utforska.</span>
+                <strong data-i18n="tools-title">Verktyg och experiment</strong>
+                <span data-i18n="tools-description">Små verktyg och webbprojekt att utforska.</span>
                 <span aria-hidden="true">→</span>
               </a>
             </li>
             <li>
               <a href="https://interest.pownas.se" target="_blank" rel="noopener noreferrer">
-                <strong>Räntekalkylator</strong>
-                <span>Räkna på ränta och utforska olika scenarier.</span>
+                <strong data-i18n="interest-title">Räntekalkylator</strong>
+                <span data-i18n="interest-description">Räkna på ränta och utforska olika scenarier.</span>
                 <span aria-hidden="true">→</span>
               </a>
             </li>
@@ -89,7 +95,7 @@
         </nav>
 
         <section aria-labelledby="social-heading">
-          <h2 id="social-heading">Hitta mig (sociala medier)</h2>
+          <h2 id="social-heading" data-i18n="social-heading">Hitta mig (sociala medier)</h2>
           <ul>
             <li>
               <a href="https://www.linkedin.com/in/JonasArvidson" target="_blank" rel="noopener noreferrer">
@@ -145,17 +151,106 @@
 
       <footer>
         <p>© 2023–<span id="current-year"></span> <a href="https://github.com/pownas" target="_blank" rel="noopener noreferrer">Jonas Arvidson</a></p>
-        <p>Byggd med HTML och CSS · <a href="https://github.com/pownas/pownas.se-website" target="_blank" rel="noopener noreferrer">GitHub Pages</a></p>
+        <p><span data-i18n="footer-built">Byggd med HTML och CSS ·</span> <a href="https://github.com/pownas/pownas.se-website" target="_blank" rel="noopener noreferrer">GitHub Pages</a></p>
       </footer>
     </div>
 
     <script>
+      // Keep both dictionaries in sync with the data-i18n keys in the markup.
+      const translations = {
+        sv: {
+          title: "Jonas Arvidson – projekt, verktyg och idéer",
+          description: "Projekt, verktyg, kursanteckningar och idéer från Jonas Arvidson.",
+          "skip-link": "Hoppa till innehållet",
+          "header-nav": "Sidhuvud",
+          "home-link": "Pownas.se – startsida",
+          "language-selector": "Välj språk",
+          "theme-toggle": "Växla färgtema",
+          "hero-eyebrow": "Jonas Arvidson · utvecklare",
+          "hero-title": "Teknik, idéer och verktyg.",
+          "hero-description": "En samling projekt, anteckningar och verktyg från det jag utforskar. Välkommen in!",
+          "explore-heading": "Utforska",
+          "blog-title": "Blogg",
+          "blog-description": "Artiklar, reflektioner och nya idéer.",
+          "cv-title": "CV",
+          "cv-description": "Min erfarenhet och professionella bakgrund.",
+          "courses-title": "Kurser",
+          "courses-description": "Sammanfattningar och fördjupningar från kurser jag gått.",
+          "tools-title": "Verktyg och experiment",
+          "tools-description": "Små verktyg och webbprojekt att utforska.",
+          "interest-title": "Räntekalkylator",
+          "interest-description": "Räkna på ränta och utforska olika scenarier.",
+          "social-heading": "Hitta mig (sociala medier)",
+          "footer-built": "Byggd med HTML och CSS ·"
+        },
+        en: {
+          title: "Jonas Arvidson – projects, tools and ideas",
+          description: "Projects, tools, course notes and ideas from Jonas Arvidson.",
+          "skip-link": "Skip to content",
+          "header-nav": "Header",
+          "home-link": "Pownas.se – home",
+          "language-selector": "Choose language",
+          "theme-toggle": "Toggle color theme",
+          "hero-eyebrow": "Jonas Arvidson · software developer",
+          "hero-title": "Technology, ideas and tools.",
+          "hero-description": "A collection of projects, notes and tools inspired by what I'm exploring. Welcome!",
+          "explore-heading": "Explore",
+          "blog-title": "Blog",
+          "blog-description": "Articles, reflections and new ideas.",
+          "cv-title": "CV",
+          "cv-description": "My experience and professional background.",
+          "courses-title": "Courses",
+          "courses-description": "Summaries and deeper dives into courses I've taken.",
+          "tools-title": "Tools and experiments",
+          "tools-description": "Small tools and web projects to explore.",
+          "interest-title": "Interest calculator",
+          "interest-description": "Calculate interest and explore different scenarios.",
+          "social-heading": "Find me on social media",
+          "footer-built": "Built with HTML and CSS ·"
+        }
+      };
+
       const themeToggle = document.getElementById("theme-toggle");
       const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
       const syncTheme = event => {
         themeToggle.checked = event.matches;
       };
 
+      const applyLanguage = language => {
+        const dictionary = translations[language];
+        if (!dictionary) {
+          throw new Error(`Unsupported language: ${language}`);
+        }
+        const translate = key => {
+          const value = dictionary[key];
+          if (value === undefined) {
+            throw new Error(`Missing ${language} translation for "${key}"`);
+          }
+          return value;
+        };
+
+        document.documentElement.lang = language;
+        document.title = translate("title");
+        document.querySelector('meta[name="description"]').content = translate("description");
+        document.querySelector('meta[property="og:title"]').content = translate("title");
+        document.querySelector('meta[property="og:description"]').content = translate("description");
+
+        document.querySelectorAll("[data-i18n]").forEach(element => {
+          element.textContent = translate(element.dataset.i18n);
+        });
+        document.querySelectorAll("[data-i18n-aria-label]").forEach(element => {
+          element.setAttribute("aria-label", translate(element.dataset.i18nAriaLabel));
+        });
+        document.querySelectorAll("[data-language]").forEach(button => {
+          button.setAttribute("aria-pressed", String(button.dataset.language === language));
+        });
+      };
+
+      document.querySelectorAll("[data-language]").forEach(button => {
+        button.addEventListener("click", () => applyLanguage(button.dataset.language));
+      });
+
+      applyLanguage("sv");
       syncTheme(systemTheme);
       if (systemTheme.addEventListener) {
         systemTheme.addEventListener("change", syncTheme);
