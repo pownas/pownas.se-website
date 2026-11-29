@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="sv" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avancerad Mjukvarudesign – Residuality Theory & Antifragil Arkitektur</title>
+  <!-- Tailwind CSS för modern, responsiv layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono för skandinavisk arkitektonisk minimalism -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            blueprint: {
+              50: '#f8fafc',
+              100: '#f1f5f9',
+              200: '#e2e8f0',
+              800: '#1e293b',
+              900: '#0f172a',
+              950: '#090d16',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Arkitektoniskt rutnät (Blueprint Grid) i bakgrunden */
+    .blueprint-bg {
+      background-size: 28px 28px;
+      background-image: 
+        linear-gradient(to right, rgba(148, 163, 184, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+    }
+    .dark .blueprint-bg {
+      background-image: 
+        linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+    }
+
+    /* 90 graders roterade rubriker i Incidence Matrix */
+    th.rotate-header {
+      height: 155px;
+      white-space: nowrap;
+      vertical-align: bottom;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    th.rotate-header > div {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      margin: 0 auto;
+      display: inline-block;
+    }
+
+    /* Mjuka övergångar för flikar och kort */
+    .tab-panel {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 blueprint-bg min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Toppnavigering & Tema-växlare -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/85 dark:bg-slate-950/85 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Logotyp / Titel -->
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-slate-900 dark:bg-sky-500 text-white dark:text-slate-950 flex items-center justify-center font-mono font-bold text-lg shadow-sm">
+            R<sub class="text-xs">i</sub>
+          </div>
+          <div>
+            <span class="font-semibold tracking-tight text-base sm:text-lg block leading-none">Avancerad Mjukvarudesign</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400 font-mono">Residuality Theory & Antifragilitet</span>
+          </div>
+        </div>
+
+        <!-- Kontroller till höger -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button id="toggleGridBtn" type="button" title="Växla ritningsrutnät" class="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900 transition text-xs font-mono hidden sm:inline-flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h16M6 4v16M12 4v16M18 4v16"/></svg>
+            <span>Rutnät</span>
+          </button>
+
+          <button id="themeToggleBtn" type="button" aria-label="Växla mörkt eller ljust läge" class="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900 transition flex items-center gap-2 text-sm font-medium">
+            <!-- Sol-ikon (visas i mörkt läge) -->
+            <svg id="sunIcon" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            <!-- Mån-ikon (visas i ljust läge) -->
+            <svg id="moonIcon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            <span class="hidden md:inline text-xs font-mono" id="themeLabel">Mörkt läge</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Fliknavigering (5 sektioner) -->
+      <nav aria-label="Kurssektioner" class="flex space-x-1 overflow-x-auto pb-2 pt-1 no-scrollbar">
+        <button data-tab="overview" class="nav-tab active-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition flex items-center gap-2 bg-slate-900 text-white dark:bg-sky-500 dark:text-slate-950">
+          <span class="font-mono opacity-75">01</span> Översikt & Paradigmskiftet
+        </button>
+        <button data-tab="sources" class="nav-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800/70">
+          <span class="font-mono opacity-75">02</span> Teorier & Källor
+        </button>
+        <button data-tab="method" class="nav-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800/70">
+          <span class="font-mono opacity-75">03</span> Stressorer → Rester
+        </button>
+        <button data-tab="matrix" class="nav-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800/70">
+          <span class="font-mono opacity-75">04</span> Incidence Matrix
+        </button>
+        <button data-tab="quiz" class="nav-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800/70">
+          <span class="font-mono opacity-75">05</span> Kunskapstest
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Huvudinnehåll -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- ===================================================================== -->
+    <!-- SEKTION 1: ÖVERSIKT & PARADIGMSKIFTET                                  -->
+    <!-- ===================================================================== -->
+    <section id="tab-overview" class="tab-panel space-y-8">
+      <!-- Hero-kort -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 text-sky-700 dark:text-sky-300 text-xs font-mono mb-4">
+          <span>IASA / Avancerad Mjukvaruarkitektur</span>
+          <span>•</span>
+          <span>Tid • Förändring • Osäkerhet</span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white mb-4">
+          Från sköra kravspecifikationer till antifragil mjukvaruarkitektur
+        </h1>
+        <p class="text-slate-600 dark:text-slate-300 text-base sm:text-lg max-w-4xl leading-relaxed">
+          Mjukvaruarkitektur handlar om <strong>beslutsfattande trots okunskap</strong>. I en värld som styrs av tid, förändring och osäkerhet räcker det inte att samla in fasta krav i förväg. Genom <strong>Residuality Theory</strong> utsätter vi arkitekturen för oväntade stressorer för att hitta de minsta arkitektoniska beståndsdelar – <em>rester (residues)</em> – som gör att systemet inte bara överlever chocker, utan blir starkare av dem.
+        </p>
+      </div>
+
+      <!-- Paradigmskiftet: Jämförelse i två kolumner -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Det gamla paradigmet -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-mono uppercase tracking-wider px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">Traditionellt synsätt</span>
+              <span class="text-xs font-mono text-slate-400">Linjärt & Reduktionistiskt</span>
+            </div>
+            <h2 class="text-xl font-bold mb-3">The Engineering Paradigm</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mb-5">
+              Bygger på antagandet att framtiden går att förutsäga och specificera om vi bara analyserar tillräckligt noggrant i förväg.
+            </p>
+            <ul class="space-y-3 text-sm">
+              <li class="flex items-start gap-2.5">
+                <span class="text-rose-500 font-mono font-bold mt-0.5">×</span>
+                <div><strong>Visshet (Certainty):</strong> Utgår från att krav och risker är kända och stabila över tid.</div>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-rose-500 font-mono font-bold mt-0.5">×</span>
+                <div><strong>Platoniska ideal:</strong> Söker den "perfekta" abstraktionen och universella mönster innan verkligheten testats.</div>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-rose-500 font-mono font-bold mt-0.5">×</span>
+                <div><strong>Reduktionism & Korrekthet:</strong> Bryter ner system i isolerade delar och kräver matematisk korrekthet i varje enskilt steg.</div>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-rose-500 font-mono font-bold mt-0.5">×</span>
+                <div><strong>Klassisk Monte Carlo:</strong> Förlitar sig på normalfördelade sannolikheter och missar extrema "svarta svanar".</div>
+              </li>
+            </ul>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs font-mono text-slate-500">
+            Resultat: Optimerat för gårdagens krav, men skört vid plötsliga skiften.
+          </div>
+        </div>
+
+        <!-- Det nya paradigmet -->
+        <div class="bg-white dark:bg-slate-900 border-2 border-sky-500/40 dark:border-sky-500/40 rounded-2xl p-6 shadow-sm flex flex-col justify-between relative overflow-hidden">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-mono uppercase tracking-wider px-2.5 py-1 rounded bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 font-semibold">Nytt paradigm</span>
+              <span class="text-xs font-mono text-sky-600 dark:text-sky-400">Komplexitet & Emergens</span>
+            </div>
+            <h2 class="text-xl font-bold mb-3">Residuality Paradigm</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mb-5">
+              Accepterar att mjukvarusystem verkar i komplexa miljöer där struktur växer fram genom stress, utforskande och anpassning.
+            </p>
+            <ul class="space-y-3 text-sm">
+              <li class="flex items-start gap-2.5">
+                <span class="text-emerald-500 font-mono font-bold mt-0.5">✓</span>
+                <div><strong>Osäkerhet (Uncertainty):</strong> Designar för det okända genom att utsätta systemet för <em>stressorer</em> och observera <em>attraktörer</em>.</div>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-emerald-500 font-mono font-bold mt-0.5">✓</span>
+                <div><strong>Walking (Utforskande):</strong> Arkitektur växer fram iterativt genom att testa hypoteser i verkligheten (probe–sense–respond).</div>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-emerald-500 font-mono font-bold mt-0.5">✓</span>
+                <div><strong>Metafor & Narrativ:</strong> Använder berättelser och scenarier ("Tänk om...") för att förstå affärskontexten bortom rena siffror.</div>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-emerald-500 font-mono font-bold mt-0.5">✓</span>
+                <div><strong>Fuzzy Monte Carlo & Kritikalitet:</strong> Simulerar oväntade chocker och fokuserar på hur systemet beter sig vid gränsen mot kaos.</div>
+              </li>
+            </ul>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs font-mono text-sky-700 dark:text-sky-300">
+            Resultat: Systemet får matematisk hävstång och blir starkare över tid.
+          </div>
+        </div>
+      </div>
+
+      <!-- Interaktiv skala: Fragil -> Robust -> Resilient -> Antifragil -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-xl font-bold">Fyra nivåer av motståndskraft (Nassim Nicholas Taleb)</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Klicka på respektive nivå för att utforska metaforen från föreläsningen och hur det yttrar sig i mjukvaruarkitektur.</p>
+          </div>
+          <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 gap-1" role="tablist">
+            <button type="button" data-resilience="fragile" class="resilience-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition bg-white dark:bg-slate-700 shadow-sm text-slate-900 dark:text-white">1. Fragil</button>
+            <button type="button" data-resilience="robust" class="resilience-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition text-slate-600 dark:text-slate-300">2. Robust</button>
+            <button type="button" data-resilience="resilient" class="resilience-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition text-slate-600 dark:text-slate-300">3. Resilient</button>
+            <button type="button" data-resilience="antifragile" class="resilience-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition text-slate-600 dark:text-slate-300">4. Antifragil</button>
+          </div>
+        </div>
+
+        <!-- Dynamiskt innehåll för vald nivå -->
+        <div id="resilienceDisplay" class="grid grid-cols-1 md:grid-cols-3 gap-6 bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 rounded-xl p-6">
+          <!-- Fylls i via JS -->
+        </div>
+
+        <!-- Linjärt vs Lateralt tänkande -->
+        <div class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="p-4 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-900/50">
+            <h3 class="font-semibold text-sm font-mono uppercase tracking-wide text-amber-800 dark:text-amber-300 mb-1">Linjärt tänkande (Utvecklaren)</h3>
+            <p class="text-sm text-slate-700 dark:text-slate-300">
+              Direkt, konkret problemlösning (<em>George Polya</em>). Kräver logisk korrekthet i varje enskilt mellansteg för att nå ett exakt svar i koden.
+            </p>
+          </div>
+          <div class="p-4 rounded-xl bg-sky-50/60 dark:bg-sky-950/20 border border-sky-200/70 dark:border-sky-900/50">
+            <h3 class="font-semibold text-sm font-mono uppercase tracking-wide text-sky-800 dark:text-sky-300 mb-1">Lateralt tänkande (Arkitekten)</h3>
+            <p class="text-sm text-slate-700 dark:text-slate-300">
+              Utforskande abstraktion (<em>Edward de Bono</em>). Ställer <em>"Tänk om..."</em>-frågor och ger <em>"Det beror på"</em>-svar. Man behöver inte ha rätt i varje mellansteg så länge den slutgiltiga arkitekturen håller – men en bra arkitekt behärskar <strong>båda</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SEKTION 2: TEORIER & KÄLLOR                                           -->
+    <!-- ===================================================================== -->
+    <section id="tab-sources" class="tab-panel hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-sky-600 dark:text-sky-400">Vetenskaplig & Filosofisk Grund</span>
+            <h2 class="text-2xl sm:text-3xl font-bold mt-1">Kursens tänkare, teorier och källor</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-3xl">
+              Residuality Theory står inte i ett vakuum – den väver samman komplexitetsvetenskap, filosofi, beslutspsykologi och systemteori. Filtrera eller klicka på ett kort för att se hur källan används i mjukvaruarkitektur.
+            </p>
+          </div>
+
+          <!-- Filterknappar -->
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-source-filter="all" class="source-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-white dark:bg-sky-500 dark:text-slate-950">Alla (10)</button>
+            <button type="button" data-source-filter="complexity" class="source-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Komplexitet & Nätverk</button>
+            <button type="button" data-source-filter="thinking" class="source-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Tankesätt & Sensemaking</button>
+            <button type="button" data-source-filter="architecture" class="source-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Arkitektur & Filosofi</button>
+          </div>
+        </div>
+
+        <!-- Rutnät med källkort -->
+        <div id="sourcesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Renderas dynamiskt via JS -->
+        </div>
+      </div>
+
+      <!-- Detaljvy för vald källa -->
+      <div id="sourceDetailBox" class="bg-white dark:bg-slate-900 border-2 border-sky-500/30 rounded-2xl p-6 sm:p-8 shadow-sm">
+        <!-- Fylls i när användaren klickar på en källa -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SEKTION 3: METODEN – STRESSORER -> ATTRAKTÖRER -> RESTER              -->
+    <!-- ===================================================================== -->
+    <section id="tab-method" class="tab-panel hidden space-y-8">
+      <!-- Steg-för-steg-flöde och simulator -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm">
+        <span class="text-xs font-mono uppercase tracking-wider text-sky-600 dark:text-sky-400">Praktisk Metod (Lab 10)</span>
+        <h2 class="text-2xl sm:text-3xl font-bold mt-1 mb-2">Stressoranalys & Matematisk Hävstång</h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 max-w-3xl mb-6">
+          Välj en stressor nedan – inklusive affärshändelser, teknikskiften eller <strong>PESTLE</strong>-faktorer – för att följa kedjan från händelse ($X$) till attraktörer och den arkitektoniska rest ($R$) som ger <em>Mathematical Leverage</em>.
+        </p>
+
+        <!-- Väljare för stressor-scenarion -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 mb-6" id="stressorButtons">
+          <!-- Fylls i via JS -->
+        </div>
+
+        <!-- Interaktiv 4-stegs kedja -->
+        <div id="stressorPipeline" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <!-- Fylls i via JS -->
+        </div>
+
+        <!-- Matematisk hävstång + Empiriskt bevis -->
+        <div class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
+            <h3 class="font-bold text-base mb-2 flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300 font-mono text-xs">Hävstång</span>
+              <span>Mathematical Leverage (R → Attraktörer → X)</span>
+            </h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Vi bygger <strong>inte</strong> en skräddarsydd teknisk lösning för varje enskild stressor ($X$). I stället identifierar vi en liten uppsättning välisolerade <strong>rester ($R$)</strong>. Eftersom en enda rest hanterar flera olika <em>attraktörer</em> – och varje attraktor täcker in tiotals olika <em>stressorer</em> – får arkitekturen en kraftig matematisk hävstång mot framtida, ännu okända chocker.
+            </p>
+          </div>
+
+          <div class="bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
+            <h3 class="font-bold text-base mb-2 flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono text-xs">Empiriskt bevis</span>
+              <span>Mätbar överlevnadsförmåga</span>
+            </h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+              I kursen ställs en traditionell, naiv arkitektur ($N$) mot en residual arkitektur ($R$) som utsätts för okända stressorer:
+            </p>
+            <div class="font-mono text-xs sm:text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3 text-center">
+              R<sub>i</sub> = (Y − X) / S &nbsp;&nbsp;|&nbsp;&nbsp; −1 ≤ R<sub>i</sub> ≤ 1 &nbsp;&nbsp;|&nbsp;&nbsp; Mål: <span class="text-emerald-600 dark:text-emerald-400 font-bold">R<sub>i</sub> &gt; 0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PESTLE som stressor + 5 vanliga fallgropar -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- PESTLE-kort -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+          <h3 class="text-lg font-bold mb-1">Standardstressorer & PESTLE-analys</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">När fantasin tar slut: testa standardstressorer (outsourca ett flöde, köp en konkurrent, ny marknad) och PESTLE.</p>
+          <div class="space-y-2.5 text-sm">
+            <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+              <strong class="font-mono text-sky-600 dark:text-sky-400">P – Political:</strong> Ändrade skatter, subventioner eller statliga krav på öppen bankinfrastruktur.
+            </div>
+            <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+              <strong class="font-mono text-sky-600 dark:text-sky-400">E – Economic:</strong> Plötslig räntesänkning ger 10x anstormning av omförhandlingar, eller räntechock ger betalningsanstånd.
+            </div>
+            <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+              <strong class="font-mono text-sky-600 dark:text-sky-400">S – Social:</strong> Flockbeteende när media rapporterar om räntor – alla loggar in samtidigt.
+            </div>
+            <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+              <strong class="font-mono text-sky-600 dark:text-sky-400">T – Technological:</strong> NTLM-avveckling, breaking changes i .NET/Blazor eller bortfall hos UC/BankID.
+            </div>
+            <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+              <strong class="font-mono text-sky-600 dark:text-sky-400">L – Legal:</strong> Nya lagkrav som ISO 20022-datakontrakt, GDPR-radering eller Finansinspektionens rapportering.
+            </div>
+            <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+              <strong class="font-mono text-sky-600 dark:text-sky-400">E – Environmental:</strong> Extremväder/strömavbrott i datacenter eller krav på gröna bolånekalkyler.
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 vanliga fallgropar -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+          <h3 class="text-lg font-bold mb-1">Fem vanliga fallgropar i stressoranalys</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Misstag som gör att du missar viktiga attraktörer och bygger kvar dolda kopplingar.</p>
+          <ol class="space-y-3 text-sm">
+            <li class="p-3 rounded-lg bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-900/40">
+              <strong class="text-rose-800 dark:text-rose-300">1. High dimensionality-förbannelsen:</strong> Att bara fokusera på det man tror är <em>sannolikt</em>. Det är de osannolika händelserna som avslöjar de viktigaste attraktorerna.
+            </li>
+            <li class="p-3 rounded-lg bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-900/40">
+              <strong class="text-rose-800 dark:text-rose-300">2. Enbart tekniska stressorer:</strong> Att bara testa "databasen går ner". De största arkitektoniska omvälvningarna kommer när <em>affären</em> skiftar.
+            </li>
+            <li class="p-3 rounded-lg bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-900/40">
+              <strong class="text-rose-800 dark:text-rose-300">3. För tidigt kostnadsfokus:</strong> Att direkt avfärda en stressor för att den verkar dyr att lösa innan man sett vilken rest den skapar.
+            </li>
+            <li class="p-3 rounded-lg bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-900/40">
+              <strong class="text-rose-800 dark:text-rose-300">4. Vaga stressorer:</strong> "Ny lagstiftning" är för ospecifikt. Skriv konkret: <em>"Kunden ska med ett klick kunna dela sitt datapaket med andra banker"</em>.
+            </li>
+            <li class="p-3 rounded-lg bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-900/40">
+              <strong class="text-rose-800 dark:text-rose-300">5. Låg förståelse för din egen "bubbla":</strong> Utan djup förståelse för verksamhetens kontext kan du inte generera relevant stress.
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SEKTION 4: INTERAKTIV INCIDENCE MATRIX                                -->
+    <!-- ===================================================================== -->
+    <section id="tab-matrix" class="tab-panel hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-sky-600 dark:text-sky-400">Live-verktyg • Bolåne- & Kreditsystemet</span>
+            <h2 class="text-2xl sm:text-3xl font-bold mt-1">Interaktiv Incidence Matrix</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-3xl">
+              Klicka i valfri cell för att växla mellan <code class="font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">0</code> (ingen påverkan) och <code class="font-mono px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300">1</code> (komponenten kräver ändring). Rad- och kolumnsummor samt rekommenderade <strong>Rester</strong> uppdateras i realtid.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="applyResiduesPresetBtn" type="button" class="px-3.5 py-2 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-sm">
+              Simulera effekt av Rester
+            </button>
+            <button id="resetMatrixBtn" type="button" class="px-3.5 py-2 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              Återställ grundläge
+            </button>
+          </div>
+        </div>
+
+        <!-- Formulär för att lägga till egen stressor -->
+        <form id="addStressorForm" class="flex flex-col sm:flex-row gap-2.5 mb-6 bg-slate-50 dark:bg-slate-950/60 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <input id="newStressorInput" type="text" required placeholder="Lägg till egen stressor (t.ex. 'BankID-legitimering byts ut mot EU Digital Identity Wallet')..." class="flex-grow px-3.5 py-2 rounded-lg text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <button type="submit" class="px-4 py-2 rounded-lg text-sm font-medium bg-slate-900 dark:bg-sky-500 text-white dark:text-slate-950 hover:opacity-90 transition whitespace-nowrap">
+            + Lägg till stressor
+          </button>
+        </form>
+
+        <!-- Responsiv tabellbehållare -->
+        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+          <table class="w-full border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-100/80 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700">
+                <th class="text-left p-4 font-semibold min-w-[260px]">Stressor (S)</th>
+                <th class="rotate-header font-semibold text-xs font-mono"><div>Kundportal</div></th>
+                <th class="rotate-header font-semibold text-xs font-mono"><div>Inloggning</div></th>
+                <th class="rotate-header font-semibold text-xs font-mono"><div>Ansökningsmotor</div></th>
+                <th class="rotate-header font-semibold text-xs font-mono"><div>Kreditupplysning</div></th>
+                <th class="rotate-header font-semibold text-xs font-mono"><div>Delningstjänst</div></th>
+                <th class="rotate-header font-semibold text-xs font-mono"><div>Databaslager</div></th>
+                <th class="rotate-header font-semibold text-xs font-mono text-sky-700 dark:text-sky-300"><div>Summa (Bredd)</div></th>
+                <th class="p-2 w-10"></th>
+              </tr>
+            </thead>
+            <tbody id="matrixBody" class="divide-y divide-slate-200 dark:divide-slate-800">
+              <!-- Renderas via JS -->
+            </tbody>
+            <tfoot id="matrixFoot" class="bg-slate-100 dark:bg-slate-800/90 font-mono font-bold border-t-2 border-slate-300 dark:border-slate-700">
+              <!-- Renderas via JS -->
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- Live-analys & Rekommenderade Rester -->
+        <div class="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Dynamisk sårbarhetsanalys -->
+          <div class="lg:col-span-1 bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
+            <h3 class="font-bold text-base mb-2">Live-diagnos av matrisen</h3>
+            <div id="matrixDiagnosis" class="space-y-3 text-sm text-slate-600 dark:text-slate-300">
+              <!-- Uppdateras dynamiskt -->
+            </div>
+          </div>
+
+          <!-- Rekommenderade Rester -->
+          <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/20">
+              <span class="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400">REST 01</span>
+              <h4 class="font-bold text-sm mt-1 mb-1.5">Plattformsoberoende tjänstekontrakt</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Paketera <em>Ansökningsmotor</em>, <em>Kreditupplysning</em> och <em>Delningstjänst</em> i containrar med strikta API-kontrakt så att OS- eller UI-byten inte läcker in.
+              </p>
+            </div>
+            <div class="p-4 rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/20">
+              <span class="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400">REST 02</span>
+              <h4 class="font-bold text-sm mt-1 mb-1.5">Isolerad Identitets- & Gatekeeper-rest</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Kapsla in NTLM/OAuth2/BankID i en fristående API-gateway framför systemet. Avveckling av NTLM påverkar då varken <em>Kundportal</em> eller <em>Delningstjänst</em>.
+              </p>
+            </div>
+            <div class="p-4 rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/20">
+              <span class="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400">REST 03</span>
+              <h4 class="font-bold text-sm mt-1 mb-1.5">Anti-Corruption Layer (ACL)</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Isolera tredjeparts NuGet-paket (PDF/JSON-paketering) och MSSQL-specifik SQL bakom egna gränssnitt så att leverantörsbyten stannar i en modul.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SEKTION 5: KUNSKAPSTEST / SJÄLVTEST                                   -->
+    <!-- ===================================================================== -->
+    <section id="tab-quiz" class="tab-panel hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm max-w-4xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-sky-600 dark:text-sky-400">Självtest • 6 frågor</span>
+            <h2 class="text-2xl sm:text-3xl font-bold mt-1">Testa dina kunskaper i Residuality Theory</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+              Svara på frågorna nedan för att kontrollera att du har koll på begreppen, källorna och fallgroparna.
+            </p>
+          </div>
+          <div class="text-right">
+            <div id="quizScoreBadge" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono text-sm font-bold">
+              <span>Poäng:</span>
+              <span id="quizScoreText" class="text-sky-600 dark:text-sky-400">0 / 6</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="quizContainer" class="divide-y divide-slate-200 dark:divide-slate-800">
+          <!-- Quizfrågor renderas här -->
+        </div>
+
+        <div class="mt-6 pt-6 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <p id="quizSummaryMsg" class="text-sm text-slate-600 dark:text-slate-400">Välj ett svarsalternativ per fråga för direkt återkoppling.</p>
+          <button id="resetQuizBtn" type="button" class="px-4 py-2 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            Börja om quiz
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Sidfot -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-950/60 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400 font-mono">
+      <div>Sammanfattning av kurs i Avancerad Mjukvarudesign • Residuality Theory</div>
+      <div>Tid • Förändring • Osäkerhet</div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: DATA, INTERAKTIVITET & LOGIK                              -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. TEMA & RUTNÄT (Dark / Light mode + Blueprint Grid)
+    // -----------------------------------------------------------------------
+    const htmlEl = document.documentElement;
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeLabel = document.getElementById('themeLabel');
+    const toggleGridBtn = document.getElementById('toggleGridBtn');
+
+    function updateThemeUI() {
+      const isDark = htmlEl.classList.contains('dark');
+      themeLabel.textContent = isDark ? 'Ljust läge' : 'Mörkt läge';
+    }
+
+    // Initiera tema efter systeminställning
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      htmlEl.classList.add('dark');
+    }
+    updateThemeUI();
+
+    themeToggleBtn.addEventListener('click', () => {
+      htmlEl.classList.toggle('dark');
+      updateThemeUI();
+    });
+
+    toggleGridBtn.addEventListener('click', () => {
+      document.body.classList.toggle('blueprint-bg');
+    });
+
+    // -----------------------------------------------------------------------
+    // 2. FLIKNAVIGERING
+    // -----------------------------------------------------------------------
+    const navTabs = document.querySelectorAll('.nav-tab');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    navTabs.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+
+        // Uppdatera aktiva flik-klasser
+        navTabs.forEach(t => {
+          t.classList.remove('bg-slate-900', 'text-white', 'dark:bg-sky-500', 'dark:text-slate-950');
+          t.classList.add('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-200/70', 'dark:hover:bg-slate-800/70');
+        });
+        btn.classList.add('bg-slate-900', 'text-white', 'dark:bg-sky-500', 'dark:text-slate-950');
+        btn.classList.remove('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-200/70', 'dark:hover:bg-slate-800/70');
+
+        // Visa rätt panel
+        tabPanels.forEach(panel => {
+          if (panel.id === `tab-${target}`) {
+            panel.classList.remove('hidden');
+          } else {
+            panel.classList.add('hidden');
+          }
+        });
+      });
+    });
+
+    // -----------------------------------------------------------------------
+    // 3. SEKTION 1: FRAGIL -> ANTIFRAGIL SIMULATOR
+    // -----------------------------------------------------------------------
+    const resilienceData = {
+      fragile: {
+        badge: 'Skör (Fragile)',
+        badgeColor: 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300',
+        metaphorTitle: 'Metafor: Kaffekoppen',
+        metaphorDesc: 'Tappar du en porslinskaffekopp i golvet går den i tusen bitar. Den tål varken stötar, felaktig hantering eller plötsliga förändringar i omgivningen.',
+        softwareTitle: 'I mjukvaruarkitektur',
+        softwareDesc: 'En tätt kopplad monolit där affärslogik, databas och externa integrationer sitter ihop. När ett tredjeparts-API ändras eller ett nytt lagkrav införs kraschar hela flödet.',
+        reactionTitle: 'Effekt av stress (X)',
+        reactionDesc: 'Negativ asymmetri: Små störningar orsakar oproportionerligt stora haverier och dyra omskrivningar.'
+      },
+      robust: {
+        badge: 'Robust',
+        badgeColor: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
+        metaphorTitle: 'Metafor: Betongsuggan / Plåttoaletten',
+        metaphorDesc: 'En betongsugga står pall om en bil kör in i den. Den går inte sönder – men den lär sig ingenting och förändras inte av händelsen.',
+        softwareTitle: 'I mjukvaruarkitektur',
+        softwareDesc: 'Överdimensionerade servrar, hårda brandväggar och strikta valideringsregler. Systemet tål kända lasttoppar, men är stelt och svårt att anpassa till nya affärsmodeller.',
+        reactionTitle: 'Effekt av stress (X)',
+        reactionDesc: 'Neutralt tillstånd: Motstår kända stötar upp till en viss gräns, men brister när en "svart svan" dyker upp.'
+      },
+      resilient: {
+        badge: 'Resilient (Återhämtande)',
+        badgeColor: 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300',
+        metaphorTitle: 'Metafor: Trädet',
+        metaphorDesc: 'Hugger du av en gren på ett träd tar det skada, men över tid läker det såret och växer vidare.',
+        softwareTitle: 'I mjukvaruarkitektur',
+        softwareDesc: 'Mikrotjänster med circuit breakers, retries och automatisk omstart (self-healing). Om en nod dör tar en annan över och systemet återgår till normalläge.',
+        reactionTitle: 'Effekt av stress (X)',
+        reactionDesc: 'Återgång till utgångsläget: Systemet överlever störningen och återhämtar sig, men har samma struktur som innan.'
+      },
+      antifragile: {
+        badge: 'Antifragil (Antiskör)',
+        badgeColor: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300',
+        metaphorTitle: 'Metafor: Muskler & Immunförsvar',
+        metaphorDesc: 'När du tränar bryts muskelfibrerna ner av belastningen – och byggs upp starkare än tidigare. Skadar eller utmanar du systemet växer dess förmåga.',
+        softwareTitle: 'I mjukvaruarkitektur',
+        softwareDesc: 'En residual arkitektur som utformats genom systematiska stressoranalyser. Varje ny chock avslöjar attraktörer som förfinar systemets isolerade rester och ökar dess hävstång.',
+        reactionTitle: 'Effekt av stress (X)',
+        reactionDesc: 'Positiv asymmetri: Systemet drar nytta av volatilitet och blir mer anpassningsbart för varje ny påfrestning.'
+      }
+    };
+
+    const resilienceBtns = document.querySelectorAll('.resilience-btn');
+    const resilienceDisplay = document.getElementById('resilienceDisplay');
+
+    function renderResilience(key) {
+      const item = resilienceData[key];
+      resilienceDisplay.innerHTML = `
+        <div class="space-y-2">
+          <span class="inline-block px-2.5 py-1 rounded-md text-xs font-mono font-semibold ${item.badgeColor}">${item.badge}</span>
+          <h3 class="text-lg font-bold">${item.metaphorTitle}</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${item.metaphorDesc}</p>
+        </div>
+        <div class="space-y-2">
+          <span class="inline-block px-2.5 py-1 rounded-md text-xs font-mono bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Arkitektur</span>
+          <h3 class="text-lg font-bold">${item.softwareTitle}</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${item.softwareDesc}</p>
+        </div>
+        <div class="space-y-2">
+          <span class="inline-block px-2.5 py-1 rounded-md text-xs font-mono bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Dynamik</span>
+          <h3 class="text-lg font-bold">${item.reactionTitle}</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${item.reactionDesc}</p>
+        </div>
+      `;
+    }
+
+    resilienceBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        resilienceBtns.forEach(b => {
+          b.classList.remove('bg-white', 'dark:bg-slate-700', 'shadow-sm', 'text-slate-900', 'dark:text-white');
+          b.classList.add('text-slate-600', 'dark:text-slate-300');
+        });
+        btn.classList.add('bg-white', 'dark:bg-slate-700', 'shadow-sm', 'text-slate-900', 'dark:text-white');
+        btn.classList.remove('text-slate-600', 'dark:text-slate-300');
+        renderResilience(btn.getAttribute('data-resilience'));
+      });
+    });
+    renderResilience('fragile');
+
+    // -----------------------------------------------------------------------
+    // 4. SEKTION 2: TEORIER & KÄLLOR
+    // -----------------------------------------------------------------------
+    const sourcesData = [
+      {
+        id: 'oreilly',
+        author: "Barry O'Reilly",
+        work: 'Residuality Theory (2020–)',
+        category: 'architecture',
+        categoryLabel: 'Arkitektur & Filosofi',
+        summary: 'Grundaren av Residuality Theory som tillämpar komplexitetsvetenskap på mjukvaruarkitektur.',
+        deepDive: 'O’Reilly visar att traditionell ingenjörskonst misslyckas i komplexa affärsmiljöer. Genom att utsätta system för oväntade stressorer (X) och kartlägga affärsreaktioner (attraktörer) hittar man de minsta arkitektoniska beståndsdelarna – rester (residues) – som ger matematisk hävstång.',
+        takeaway: 'Designa inte utifrån statiska krav – designa utifrån de rester som överlever stress och förändring.'
+      },
+      {
+        id: 'taleb',
+        author: 'Nassim Nicholas Taleb',
+        work: 'Antifragile, The Black Swan & Fooled by Randomness',
+        category: 'complexity',
+        categoryLabel: 'Komplexitet & Nätverk',
+        summary: 'Filosof och statistiker bakom begreppen antifragilitet, svarta svanar och asymmetrisk risk.',
+        deepDive: 'Taleb beskriver hur slumpen lurar oss (Fooled by Randomness), hur sällsynta extremhändelser slår ut normalfördelade modeller (The Black Swan) och hur system kan byggas för att faktiskt tjäna på volatilitet och chocker (Antifragile).',
+        takeaway: 'Sluta försöka förutspå sällsynta chocker – bygg system med positiv asymmetri som växer av påfrestningar.'
+      },
+      {
+        id: 'snowden',
+        author: 'Dave Snowden & Ralph Stacey',
+        work: 'Cynefin Framework & Stacey Complexity Matrix',
+        category: 'thinking',
+        categoryLabel: 'Tankesätt & Sensemaking',
+        summary: 'Ramverk för att skilja mellan ordnade, komplicerade, komplexa och kaotiska domäner.',
+        deepDive: 'I Cynefin/Stacey-matrisen ligger mjukvaruutveckling i det komplexa rummet där orsak och verkan bara syns i backspegeln. Här fungerar inte "Best Practice" (Obvious) eller enbart analys (Complicated) – man måste arbeta med löst kopplade delar och Probe–Sense–Respond (Emergent Practice).',
+        takeaway: 'Använd inte verktyg från den ordnade domänen när du löser problem i den komplexa domänen.'
+      },
+      {
+        id: 'weick',
+        author: 'Karl E. Weick',
+        work: 'Sensemaking in Organizations (1995)',
+        category: 'thinking',
+        categoryLabel: 'Tankesätt & Sensemaking',
+        summary: 'Organisationsforskare som myntade begreppet Sensemaking – hur människor skapar mening i osäkerhet.',
+        deepDive: 'Weick visade att organisationer inte bara "hittar" en objektiv verklighet, utan aktivt konstruerar mening genom handling, narrativ och reflektion när oväntade händelser inträffar. I arkitektur innebär det att vi förstår systemet genom att interagera med det.',
+        takeaway: 'Vi agerar oss fram till förståelse – narrativ och scenarier är viktigare än statiska diagram.'
+      },
+      {
+        id: 'kauffman',
+        author: 'Stuart Kauffman',
+        work: 'Random Boolean Networks & NKP-analys',
+        category: 'complexity',
+        categoryLabel: 'Komplexitet & Nätverk',
+        summary: 'Teoretisk biolog som studerade självorganisering och attraktörer i komplexa nätverk.',
+        deepDive: 'Med Kauffman-nätverk (N = noder, K = kopplingar, P = bias/sannolikhet) visade han hur system spontant faller in i stabila cykler kallade attraktörer, och hur en liten störning (en bit-flip) kan få hela nätverket att växla till en ny attraktor.',
+        takeaway: 'Mjukvarusystem beter sig som booleska nätverk: kontrollera kopplingsgraden (K) för att undvika kaos.'
+      },
+      {
+        id: 'parnas',
+        author: 'David Parnas',
+        work: 'On the Criteria To Be Used in Decomposing Systems into Modules (1972)',
+        category: 'architecture',
+        categoryLabel: 'Arkitektur & Filosofi',
+        summary: 'Pionjär inom modulär mjukvarudesign och information hiding.',
+        deepDive: 'Kursen ställer Parnas klassiska "Conventional Decomposition" (uppdelning i flödeskedjor som A–B–C) mot residual nedbrytning. Traditionell nedbrytning skapar ofta dolda tvärgående kopplingar (A&D, B&E) som gör att en stressor sprider sig genom hela systemet.',
+        takeaway: 'Modulär nedbrytning utifrån funktionella flöden räcker inte – vi måste bryta ner utifrån stressorer.'
+      },
+      {
+        id: 'polya',
+        author: 'George Polya',
+        work: 'How to Solve It (1945)',
+        category: 'thinking',
+        categoryLabel: 'Tankesätt & Sensemaking',
+        summary: 'Matematiker som systematiserade linjär, logisk problemlösning steg för steg.',
+        deepDive: 'Polyas metodik representerar det linjära/vertikala tänkandet: förstå problemet, gör en plan, genomför och kontrollera. Det är utvecklarens viktigaste verktyg vid kodning, men otillräckligt när själva problemformuleringen rör sig.',
+        takeaway: 'Linjärt tänkande kräver att varje steg är rätt – oumbärligt i koden, men begränsande i arkitektur.'
+      },
+      {
+        id: 'debono',
+        author: 'Edward de Bono',
+        work: 'Lateral Thinking (1967)',
+        category: 'thinking',
+        categoryLabel: 'Tankesätt & Sensemaking',
+        summary: 'Läkare och psykolog som introducerade lateralt tänkande för att bryta invanda tankemönster.',
+        deepDive: 'Till skillnad från vertikalt (logiskt) tänkande handlar lateralt tänkande om att utforska sidospår, ställa "Tänk om..."-frågor och tolerera osäkerhet. Man behöver inte ha rätt i varje mellansteg så länge man landar i en hållbar slutstruktur.',
+        takeaway: 'Arkitekten måste våga tänka lateralt ("Det beror på") innan utvecklaren tänker linjärt.'
+      },
+      {
+        id: 'thales',
+        author: 'Thales från Miletos',
+        work: 'Arché – Den minsta beståndsdelen (~600 f.Kr.)',
+        category: 'architecture',
+        categoryLabel: 'Arkitektur & Filosofi',
+        summary: 'Antik grekisk filosof som sökte urämnet (arché) som allt annat består av.',
+        deepDive: 'Ordet "arkitekt" kommer från grekiskans arché (urämne/minsta beståndsdel) och tekton (byggmästare/mästare av). I Residuality Theory är en rest (residue) just systemets arché – den odelbara kärna som består när allt annat förändras.',
+        takeaway: 'En arkitekt är en mästare av systemets minsta, bärande beståndsdelar (rester).'
+      },
+      {
+        id: 'schon',
+        author: 'Donald Schön',
+        work: 'The Reflective Practitioner (1983)',
+        category: 'thinking',
+        categoryLabel: 'Tankesätt & Sensemaking',
+        summary: 'Filosof som studerade hur yrkesutövare hanterar komplexa problem genom reflektion i handling.',
+        deepDive: 'Schön visade att skickliga praktiker inte bara applicerar läroboksteori mekaniskt, utan för en ständig dialog med situationen ("reflection-in-action"). De första 1 000 raderna kod påverkar de kommande 100 000 – därför krävs kontinuerlig reflektion.',
+        takeaway: 'Arkitektur är en reflekterande praktik, inte en engångsritning.'
+      }
+    ];
+
+    const sourcesGrid = document.getElementById('sourcesGrid');
+    const sourceDetailBox = document.getElementById('sourceDetailBox');
+    const sourceFilterBtns = document.querySelectorAll('.source-filter-btn');
+    let selectedSourceId = 'oreilly';
+
+    function renderSourceDetail(source) {
+      sourceDetailBox.innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-3">
+          <div>
+            <span class="text-xs font-mono px-2.5 py-1 rounded bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300">${source.categoryLabel}</span>
+            <h3 class="text-xl sm:text-2xl font-bold mt-2">${source.author} – <span class="font-normal text-slate-600 dark:text-slate-300">${source.work}</span></h3>
+          </div>
+        </div>
+        <p class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed mb-4">${source.deepDive}</p>
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-start gap-3">
+          <span class="font-mono text-sky-600 dark:text-sky-400 font-bold text-sm">NYCKELINSIKT:</span>
+          <span class="text-sm font-medium text-slate-900 dark:text-white">${source.takeaway}</span>
+        </div>
+      `;
+    }
+
+    function renderSources(filter = 'all') {
+      const filtered = filter === 'all' ? sourcesData : sourcesData.filter(s => s.category === filter);
+      sourcesGrid.innerHTML = filtered.map(s => {
+        const isSelected = s.id === selectedSourceId;
+        return `
+          <button type="button" data-source-id="${s.id}" class="source-card text-left p-5 rounded-xl border transition flex flex-col justify-between ${
+            isSelected
+              ? 'border-sky-500 bg-sky-50/40 dark:bg-sky-950/30 shadow-sm'
+              : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40 hover:border-slate-300 dark:hover:border-slate-700'
+          }">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400">${s.categoryLabel}</span>
+                ${isSelected ? '<span class="w-2 h-2 rounded-full bg-sky-500"></span>' : ''}
+              </div>
+              <h3 class="font-bold text-base text-slate-900 dark:text-white">${s.author}</h3>
+              <p class="text-xs font-mono text-sky-700 dark:text-sky-400 mb-2">${s.work}</p>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${s.summary}</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-200/70 dark:border-slate-800 text-xs font-mono text-sky-600 dark:text-sky-400">
+              Klicka för fördjupning →
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.source-card').forEach(card => {
+        card.addEventListener('click', () => {
+          selectedSourceId = card.getAttribute('data-source-id');
+          const found = sourcesData.find(item => item.id === selectedSourceId);
+          if (found) renderSourceDetail(found);
+          renderSources(filter);
+        });
+      });
+    }
+
+    sourceFilterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        sourceFilterBtns.forEach(b => {
+          b.classList.remove('bg-slate-900', 'text-white', 'dark:bg-sky-500', 'dark:text-slate-950');
+          b.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+        });
+        btn.classList.add('bg-slate-900', 'text-white', 'dark:bg-sky-500', 'dark:text-slate-950');
+        btn.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+        renderSources(btn.getAttribute('data-source-filter'));
+      });
+    });
+
+    renderSources('all');
+    renderSourceDetail(sourcesData[0]);
+
+    // -----------------------------------------------------------------------
+    // 5. SEKTION 3: STRESSOR -> ATTRAKTÖRER -> RESTER SIMULATOR
+    // -----------------------------------------------------------------------
+    const stressorScenarios = [
+      {
+        id: 'bank-share',
+        tag: 'Bank / Legal',
+        title: '1-klicksdelning av bolåneansökan',
+        stressor: 'Nytt lagkrav (ISO 20022): Kunden ska med ett klick kunna dela sitt verifierade kredit- och lönedatapaket med konkurrerande banker.',
+        impact: 'Affärsmål som aktiveras: Behålla kundförtroende, följa lagkrav och möjliggöra automatiserade motbud utan manuell handläggning.',
+        detection: 'Omvärldsbevakning (Finansinspektionen / EU-direktiv), juridisk utredning samt API-loggar.',
+        reaction: 'Paketera och kryptografiskt signera kunddata (JWT/ISO 20022) efter BankID-samtycke och skicka asynkront (Fan-out) till andra banker.',
+        residue: 'Fristående, versionshanterat Delnings-API + Signerat Datakontrakt (frikopplat från intern MSSQL-databas).'
+      },
+      {
+        id: 'ev-login',
+        tag: 'Föreläsningsexempel',
+        title: 'Inloggningsfel vid elbilsladdning',
+        stressor: 'Failed login: Autentiseringstjänsten kraschar eller kunden kan inte logga in i appen vid laddstolpen.',
+        impact: 'Affärsmål som hotas: Ladda bilar ("Charge cars") och identifiera kund för framtida betalning.',
+        detection: 'Mjukvarularm (Software alert) i autentiseringstjänsten och felkoder från laddstolpen.',
+        reaction: 'Tillåt kunden att börja ladda direkt utan inloggning och fakturera i efterhand via registreringsnumret.',
+        residue: 'ALPR-rest (Automatisk registreringsskyltsavläsning) + Asynkron efterfaktureringskö.'
+      },
+      {
+        id: 'rate-drop',
+        tag: 'PESTLE: Economic',
+        title: 'Plötslig räntesänkning (10x trafiktopp)',
+        stressor: 'Riksbanken sänker räntan oväntat kraftigt – tusentals kunder begär amorteringsunderlag och omförhandling samtidigt.',
+        impact: 'Affärsmål som hotas: Bevara kundlojalitet och leverera lånebesked utan att kärnsystemet kraschar av överbelastning.',
+        detection: 'Övervakning av trafikspikar (APM), ködjup i API-gateway och nyhetsflöden.',
+        reaction: 'Ta emot ansökningar asynkront, visa köstatus i UI och bearbeta kreditkalkyler i takt med bakomliggande kapacitet.',
+        residue: 'Asynkron meddelandekö (Event Bus) + CQRS-läsmodell för kundens lånevillkor.'
+      },
+      {
+        id: 'ntlm-remove',
+        tag: 'PESTLE: Tech / Security',
+        title: 'NTLM måste tas bort omedelbart',
+        stressor: 'Skärpta cybersäkerhetskrav och sårbarhet tvingar fram total avveckling av NTLM i Windows-miljön.',
+        impact: 'Affärsmål som hotas: Säker inloggning för handläggare, kunder och externa partner-API:er.',
+        detection: 'Säkerhetsrevision, sårbarhetsscanning och Windows Server-loggar.',
+        reaction: 'Flytta all autentisering till modern standard (OpenID Connect / OAuth2 / BankID) utan att skriva om affärslogiken.',
+        residue: 'Isolerad Identitets- & Gatekeeper-rest (API Gateway) framför kärnsystemet.'
+      },
+      {
+        id: 'uc-down',
+        tag: 'Tredjepartsbortfall',
+        title: 'Kreditupplysnings-API (UC) går ner',
+        stressor: 'Extern leverantör för kreditupplysning eller Lantmäteriet svarar med timeout under högtrafik.',
+        impact: 'Affärsmål som hotas: Ge preliminära lånelöften utan att kunden överger ansökan och går till en konkurrent.',
+        detection: 'Circuit breaker-larm och förhöjda svarstider i utgående HTTP-anrop.',
+        reaction: 'Ge ett preliminärt besked baserat på kundens egna uppgifter och slutför kreditkontrollen automatiskt när API:et är tillbaka.',
+        residue: 'Anti-Corruption Layer (ACL) med Circuit Breaker och kompenserande arbetsflöde i Ärendehanteringen.'
+      },
+      {
+        id: 'new-country',
+        tag: 'Standardstressor',
+        title: 'Expansion till nytt land (Norge/Finland)',
+        stressor: 'Ledningen beslutar att bolåneplattformen ska lanseras i ett grannland med ny valuta, skatteregler och kreditinstitut.',
+        impact: 'Affärsmål som aktiveras: Nya marknader/intäktsströmmar och lokal regelefterlevnad.',
+        detection: 'Strategiskt ledningsbeslut och marknadsanalys.',
+        reaction: 'Konfigurera landsspecifika beräkningsregler, språk och externa kredit-API:er utan att klona hela kodbasen.',
+        residue: 'Regelmotor-rest (Strategy Pattern) + Frikopplade landspaket i konfigurationen.'
+      }
+    ];
+
+    const stressorButtons = document.getElementById('stressorButtons');
+    const stressorPipeline = document.getElementById('stressorPipeline');
+    let activeScenarioId = 'bank-share';
+
+    function renderScenario(id) {
+      const sc = stressorScenarios.find(s => s.id === id) || stressorScenarios[0];
+      stressorPipeline.innerHTML = `
+        <div class="p-5 rounded-xl bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/50">
+          <div class="text-xs font-mono font-bold text-rose-700 dark:text-rose-400 mb-1">1. STRESSOR (X)</div>
+          <h4 class="font-bold text-sm mb-2">Händelse / Scenario</h4>
+          <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${sc.stressor}</p>
+        </div>
+        <div class="p-5 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50">
+          <div class="text-xs font-mono font-bold text-amber-700 dark:text-amber-400 mb-1">2. ATTRAKTÖR: IMPACT & DETECTION</div>
+          <h4 class="font-bold text-sm mb-2">Påverkan & Upptäckt</h4>
+          <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed mb-2">${sc.impact}</p>
+          <p class="text-xs font-mono text-slate-500 dark:text-slate-400">Upptäckt: ${sc.detection}</p>
+        </div>
+        <div class="p-5 rounded-xl bg-sky-50/70 dark:bg-sky-950/20 border border-sky-200 dark:border-sky-900/50">
+          <div class="text-xs font-mono font-bold text-sky-700 dark:text-sky-400 mb-1">3. ATTRAKTÖR: REACTION</div>
+          <h4 class="font-bold text-sm mb-2">Verksamhetens reaktion</h4>
+          <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${sc.reaction}</p>
+        </div>
+        <div class="p-5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border-2 border-emerald-400/60 dark:border-emerald-700/60">
+          <div class="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400 mb-1">4. RESIDUE (DELTA / R)</div>
+          <h4 class="font-bold text-sm mb-2">Arkitektonisk rest</h4>
+          <p class="text-xs sm:text-sm text-slate-800 dark:text-slate-200 font-medium leading-relaxed">${sc.residue}</p>
+        </div>
+      `;
+    }
+
+    function renderScenarioButtons() {
+      stressorButtons.innerHTML = stressorScenarios.map(sc => {
+        const isActive = sc.id === activeScenarioId;
+        return `
+          <button type="button" data-sc-id="${sc.id}" class="sc-btn text-left p-3 rounded-xl border transition ${
+            isActive
+              ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/50 text-slate-900 dark:text-white shadow-sm'
+              : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
+          }">
+            <span class="text-[10px] font-mono uppercase tracking-wider text-sky-600 dark:text-sky-400 block">${sc.tag}</span>
+            <span class="text-xs sm:text-sm font-semibold">${sc.title}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.sc-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeScenarioId = btn.getAttribute('data-sc-id');
+          renderScenarioButtons();
+          renderScenario(activeScenarioId);
+        });
+      });
+    }
+
+    renderScenarioButtons();
+    renderScenario(activeScenarioId);
+
+    // -----------------------------------------------------------------------
+    // 6. SEKTION 4: INTERAKTIV INCIDENCE MATRIX
+    // -----------------------------------------------------------------------
+    const componentNames = [
+      'Kundportal',
+      'Inloggning',
+      'Ansökningsmotor',
+      'Kreditupplysning',
+      'Delningstjänst',
+      'Databaslager'
+    ];
+
+    const initialMatrixRows = [
+      { name: '1. En ny version av MSSQL Server släpps (och den gamla tappar support)', values: [0, 0, 1, 0, 0, 1] },
+      { name: '2. Windows Server får en kritisk sårbarhet och måste patchas/bytas ut mot Linux', values: [1, 1, 1, 1, 1, 0] },
+      { name: '3. NTLM behöver tas bort p.g.a. skärpta säkerhetskrav', values: [1, 1, 0, 0, 1, 0] },
+      { name: '4. Bootstrap ska uppgraderas till en ny major version', values: [1, 0, 0, 0, 0, 0] },
+      { name: '5. .NET / Blazor får en breaking change i en ny LTS-version', values: [1, 1, 1, 1, 1, 0] },
+      { name: '6. Ett centralt NuGet-paket för PDF-/datagenerering överges av skaparen', values: [0, 0, 1, 0, 1, 0] },
+      { name: '7. Policykrav: Kunden ska med ett klick kunna dela sitt datapaket med andra banker', values: [1, 1, 0, 0, 1, 1] }
+    ];
+
+    let matrixRows = JSON.parse(JSON.stringify(initialMatrixRows));
+
+    const matrixBody = document.getElementById('matrixBody');
+    const matrixFoot = document.getElementById('matrixFoot');
+    const matrixDiagnosis = document.getElementById('matrixDiagnosis');
+
+    function renderMatrix() {
+      // Beräkna kolumnsummor
+      const colSums = new Array(componentNames.length).fill(0);
+      matrixRows.forEach(row => {
+        row.values.forEach((val, cIdx) => {
+          colSums[cIdx] += val;
+        });
+      });
+
+      // Rendera rader
+      matrixBody.innerHTML = matrixRows.map((row, rIdx) => {
+        const rowSum = row.values.reduce((acc, v) => acc + v, 0);
+        const cellsHtml = row.values.map((val, cIdx) => {
+          const isHit = val === 1;
+          return `
+            <td class="p-1.5 text-center">
+              <button type="button" data-r="${rIdx}" data-c="${cIdx}" aria-label="Växla värde för ${row.name} och ${componentNames[cIdx]}" class="matrix-cell w-10 h-10 rounded-lg font-mono font-bold text-sm transition cursor-pointer ${
+                isHit
+                  ? 'bg-rose-100 dark:bg-rose-950/80 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800 shadow-xs'
+                  : 'bg-slate-50 dark:bg-slate-900/60 text-slate-400 dark:text-slate-600 border border-slate-200/70 dark:border-slate-800 hover:border-slate-400'
+              }">
+                ${val}
+              </button>
+            </td>
+          `;
+        }).join('');
+
+        return `
+          <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/30 transition">
+            <td class="p-3.5 text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200">${row.name}</td>
+            ${cellsHtml}
+            <td class="p-2 text-center font-mono font-bold text-sky-700 dark:text-sky-300">${rowSum}</td>
+            <td class="p-2 text-center">
+              <button type="button" data-del-row="${rIdx}" title="Ta bort stressor" class="text-slate-400 hover:text-rose-500 p-1 rounded transition text-xs font-mono">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Rendera summeringsrad längst ner
+      const totalHits = colSums.reduce((a, b) => a + b, 0);
+      matrixFoot.innerHTML = `
+        <tr>
+          <td class="p-3.5 text-xs sm:text-sm">Summa (Kritikalitet per komponent)</td>
+          ${colSums.map(sum => {
+            const highRisk = sum >= 4;
+            return `<td class="p-2 text-center ${highRisk ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">${sum}</td>`;
+          }).join('')}
+          <td class="p-2 text-center text-sky-700 dark:text-sky-300">${totalHits}</td>
+          <td></td>
+        </tr>
+      `;
+
+      // Uppdatera live-diagnos
+      const maxColVal = Math.max(...colSums);
+      const mostExposed = componentNames.filter((_, idx) => colSums[idx] === maxColVal && maxColVal > 0);
+      const minColVal = Math.min(...colSums);
+      const bestIsolated = componentNames.filter((_, idx) => colSums[idx] === minColVal);
+
+      matrixDiagnosis.innerHTML = `
+        <div class="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <div class="text-xs font-mono text-rose-600 dark:text-rose-400 font-bold">MEST UTSATTA KOMPONENTER (${maxColVal} träffar)</div>
+          <div class="font-semibold mt-0.5">${mostExposed.length ? mostExposed.join(', ') : 'Inga'}</div>
+          <p class="text-xs text-slate-500 mt-1">Här finns dolda kopplingar där tekniska och affärsmässiga stressorer krockar.</p>
+        </div>
+        <div class="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <div class="text-xs font-mono text-emerald-600 dark:text-emerald-400 font-bold">BÄST ISOLERADE RESTER (${minColVal} träffar)</div>
+          <div class="font-semibold mt-0.5">${bestIsolated.join(', ')}</div>
+          <p class="text-xs text-slate-500 mt-1">Dessa komponenter står stabilt när omgivande teknikstack förändras.</p>
+        </div>
+        <div class="text-xs font-mono text-slate-500">
+          Total kopplingsgrad i matrisen: <strong>${totalHits}</strong> beroendepunkter.
+        </div>
+      `;
+
+      // Koppla klick-event på celler och ta-bort-knappar
+      document.querySelectorAll('.matrix-cell').forEach(cell => {
+        cell.addEventListener('click', () => {
+          const r = parseInt(cell.getAttribute('data-r'), 10);
+          const c = parseInt(cell.getAttribute('data-c'), 10);
+          matrixRows[r].values[c] = matrixRows[r].values[c] === 1 ? 0 : 1;
+          renderMatrix();
+        });
+      });
+
+      document.querySelectorAll('[data-del-row]').forEach(delBtn => {
+        delBtn.addEventListener('click', () => {
+          const r = parseInt(delBtn.getAttribute('data-del-row'), 10);
+          matrixRows.splice(r, 1);
+          renderMatrix();
+        });
+      });
+    }
+
+    // Lägg till egen stressor
+    document.getElementById('addStressorForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const input = document.getElementById('newStressorInput');
+      const text = input.value.trim();
+      if (!text) return;
+      const nextNum = matrixRows.length + 1;
+      matrixRows.push({
+        name: `${nextNum}. ${text}`,
+        values: [0, 0, 0, 0, 0, 0]
+      });
+      input.value = '';
+      renderMatrix();
+    });
+
+    // Simulera effekten av att införa Rester (minskar spridningen dramatiskt)
+    document.getElementById('applyResiduesPresetBtn').addEventListener('click', () => {
+      matrixRows = [
+        { name: '1. En ny version av MSSQL Server släpps (isolerad i Databaslager)', values: [0, 0, 0, 0, 0, 1] },
+        { name: '2. Windows Server får en kritisk sårbarhet (isolerad via Containrar)', values: [0, 1, 0, 0, 0, 0] },
+        { name: '3. NTLM behöver tas bort (isolerad i Gatekeeper-rest)', values: [0, 1, 0, 0, 0, 0] },
+        { name: '4. Bootstrap ska uppgraderas (stannar i Kundportal)', values: [1, 0, 0, 0, 0, 0] },
+        { name: '5. .NET / Blazor får en breaking change (endast UI-lager)', values: [1, 0, 0, 0, 0, 0] },
+        { name: '6. Ett centralt NuGet-paket överges (isolerat via ACL)', values: [0, 0, 1, 0, 0, 0] },
+        { name: '7. Policykrav: Ett-klicksdelning (hanteras av Delningstjänst-rest)', values: [1, 0, 0, 0, 1, 0] }
+      ];
+      renderMatrix();
+    });
+
+    document.getElementById('resetMatrixBtn').addEventListener('click', () => {
+      matrixRows = JSON.parse(JSON.stringify(initialMatrixRows));
+      renderMatrix();
+    });
+
+    renderMatrix();
+
+    // -----------------------------------------------------------------------
+    // 7. SEKTION 5: KUNSKAPSTEST / QUIZ
+    // -----------------------------------------------------------------------
+    const quizQuestions = [
+      {
+        question: '1. Vad utmärker ett antifragilt mjukvarusystem jämfört med ett resilient system?',
+        options: [
+          'Det går aldrig sönder oavsett hur hård belastningen blir.',
+          'Det återhämtar sig exakt till sitt ursprungliga tillstånd efter en krasch.',
+          'Det blir starkare, mer anpassningsbart och får bättre struktur när det utsätts för stress och oväntade förändringar.'
+        ],
+        correct: 2,
+        explanation: 'Rätt! Ett resilient system (som ett träd) återhämtar sig till samma tillstånd som innan, medan ett antifragilt system (som muskler eller immunförsvaret) växer och förstärks av påfrestningar.'
+      },
+      {
+        question: '2. Vad menas med en "Rest" (Residue) i Residuality Theory?',
+        options: [
+          'Den tekniska skuld som blir kvar efter ett stressigt sprintavslut.',
+          'Den minsta arkitektoniska beståndsdel som överlever stress och förändring och bär upp systemet.',
+          'De krav i kravspecifikationen som man inte hann implementera.'
+        ],
+        correct: 1,
+        explanation: 'Helt rätt! Kopplat till grekiskans arché (urämne/minsta beståndsdel) är en rest den arkitektoniska kärna som återstår och hanterar systemets attraktörer.'
+      },
+      {
+        question: '3. Vilket tankesätt lyfts fram som arkitektens nyckelkompetens (enligt Edward de Bono)?',
+        options: [
+          'Lateralt tänkande – att utforska sidospår, ställa "Tänk om..."-frågor och ge "Det beror på"-svar.',
+          'Strikt linjärt tänkande – att bevisa varje mellansteg matematiskt innan man går vidare.',
+          'Reduktionistiskt tänkande – att bryta ner allt i isolerade databasfält.'
+        ],
+        correct: 0,
+        explanation: 'Korrekt! Utvecklaren behöver främst linjärt tänkande (Polya) för att skriva felfri kod, medan arkitekten måste bemästra lateralt tänkande för att utforska osäkerhet.'
+      },
+      {
+        question: '4. Vad är "High dimensionality-förbannelsen" vid stressoranalys?',
+        options: [
+          'Att man använder för många kolumner i sin Incidence Matrix.',
+          'Att man bara väljer stressorer man tror är sannolika, och därmed missar viktiga attraktörer.',
+          'Att databasen har för många tabeller kopplade till varandra.'
+        ],
+        correct: 1,
+        explanation: 'Precis! Om vi bara testar det vi redan tror är sannolikt upprepar vi bara våra befintliga antaganden. De osannolika stressorerna avslöjar de viktigaste attraktorerna.'
+      },
+      {
+        question: '5. Vad innebär "Mathematical Leverage" (matematisk hävstång) i Residuality Theory?',
+        options: [
+          'Att en liten uppsättning väl utformade rester hanterar flera attraktörer och därmed hundratals olika stressorer.',
+          'Att man skriver så få rader kod som möjligt genom komplexa algoritmer.',
+          'Att man köper dubbelt så kraftfull hårdvara för att hantera trafiktoppar.'
+        ],
+        correct: 0,
+        explanation: 'Rätt! Genom att designa rätt rester slipper vi bygga skräddarsydda lösningar för varje enskild händelse – en rest ger hävstång över många scenarier.'
+      },
+      {
+        question: '6. Hur mäter man empiriskt att en residual arkitektur (R) slår en naiv arkitektur (N)?',
+        options: [
+          'Genom att räkna antalet mikrotjänster i produktionsmiljön.',
+          'Genom formeln Ri = (Y − X) / S där målet är att Ri > 0 när systemen utsätts för okända stressorer.',
+          'Genom att mäta hur många sidor lång kravspecifikationen är.'
+        ],
+        correct: 1,
+        explanation: 'Klockrent! När Ri > 0 visar det empiriskt att den residuala arkitekturen klarar okända påfrestningar bättre än den naiva utgångsarkitekturen.'
+      }
+    ];
+
+    const quizContainer = document.getElementById('quizContainer');
+    const quizScoreText = document.getElementById('quizScoreText');
+    const quizSummaryMsg = document.getElementById('quizSummaryMsg');
+    let userAnswers = {};
+
+    function renderQuiz() {
+      let score = 0;
+      Object.keys(userAnswers).forEach(qIdx => {
+        if (userAnswers[qIdx] === quizQuestions[qIdx].correct) score++;
+      });
+      quizScoreText.textContent = `${score} / ${quizQuestions.length}`;
+
+      if (Object.keys(userAnswers).length === quizQuestions.length) {
+        quizSummaryMsg.innerHTML = `<strong class="text-emerald-600 dark:text-emerald-400">Klart!</strong> Du fick ${score} av ${quizQuestions.length} rätt.`;
+      } else {
+        quizSummaryMsg.textContent = `Besvarat ${Object.keys(userAnswers).length} av ${quizQuestions.length} frågor.`;
+      }
+
+      quizContainer.innerHTML = quizQuestions.map((q, qIdx) => {
+        const answered = userAnswers[qIdx] !== undefined;
+        const chosen = userAnswers[qIdx];
+        const isCorrect = chosen === q.correct;
+
+        const optionsHtml = q.options.map((opt, oIdx) => {
+          let btnStyle = 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/50 hover:border-sky-400';
+          if (answered) {
+            if (oIdx === q.correct) {
+              btnStyle = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 font-medium';
+            } else if (oIdx === chosen) {
+              btnStyle = 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200';
+            } else {
+              btnStyle = 'border-slate-200 dark:border-slate-800 opacity-60';
+            }
+          }
+
+          return `
+            <button type="button" data-q="${qIdx}" data-o="${oIdx}" class="quiz-opt w-full text-left p-3.5 rounded-xl border text-sm transition flex items-start gap-3 ${btnStyle}">
+              <span class="font-mono text-xs px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 mt-0.5">${String.fromCharCode(65 + oIdx)}</span>
+              <span>${opt}</span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="py-6 space-y-3">
+            <h3 class="font-bold text-base text-slate-900 dark:text-white">${q.question}</h3>
+            <div class="space-y-2">${optionsHtml}</div>
+            ${answered ? `
+              <div class="p-3.5 rounded-xl text-xs sm:text-sm ${isCorrect ? 'bg-emerald-50/80 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900' : 'bg-amber-50/80 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-900'}">
+                ${q.explanation}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.quiz-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const q = parseInt(btn.getAttribute('data-q'), 10);
+          const o = parseInt(btn.getAttribute('data-o'), 10);
+          userAnswers[q] = o;
+          renderQuiz();
+        });
+      });
+    }
+
+    document.getElementById('resetQuizBtn').addEventListener('click', () => {
+      userAnswers = {};
+      renderQuiz();
+    });
+
+    renderQuiz();
+  </script>
+</body>
+</html>

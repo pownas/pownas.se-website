@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kommunicera Arkitektur — Interaktiv Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        paper: '#F7F6F2',
+                        paperDark: '#EFECE6',
+                        ink: '#1C1B18',
+                        inkMuted: '#5C5A52',
+                        line: '#D8D5CE',
+                        terracotta: '#C84B31',
+                        blueprint: '#1E3A5F',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Helvetica Neue', 'Arial', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F7F6F2;
+            color: #1C1B18;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Blueprint-rutnät som kan slås av/på */
+        .blueprint-grid {
+            background-size: 40px 40px;
+            background-image: 
+                linear-gradient(to right, rgba(30, 58, 95, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(30, 58, 95, 0.05) 1px, transparent 1px);
+        }
+
+        .blueprint-grid-major {
+            background-size: 200px 200px, 200px 200px, 40px 40px, 40px 40px;
+            background-image: 
+                linear-gradient(to right, rgba(30, 58, 95, 0.09) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(30, 58, 95, 0.09) 1px, transparent 1px),
+                linear-gradient(to right, rgba(30, 58, 95, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(30, 58, 95, 0.04) 1px, transparent 1px);
+        }
+
+        /* Arkitektoniska hårkors i hörn */
+        .crosshair-tl::before {
+            content: '+';
+            position: absolute;
+            top: -9px;
+            left: -5px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: #9A968C;
+            pointer-events: none;
+        }
+
+        /* Anpassad scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F7F6F2;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D8D5CE;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9A968C;
+        }
+
+        .tab-active {
+            border-bottom: 2px solid #C84B31;
+            color: #1C1B18;
+            font-weight: 600;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="blueprint-grid-major min-h-screen flex flex-col transition-all duration-300" id="app-body">
+
+    <!-- Topp-header / Ritningshuvud -->
+    <header class="border-b border-line bg-paper/90 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-4 gap-3">
+                <div class="flex items-start sm:items-center justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 text-xs font-mono text-blueprint tracking-wider uppercase mb-0.5">
+                            <span>DOK. 01 // KOMMUNIKERA ARKITEKTUR</span>
+                            <span class="hidden sm:inline text-line">|</span>
+                            <span class="hidden sm:inline text-inkMuted">SKALA 1:1</span>
+                        </div>
+                        <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-ink">
+                            Kommunicera arkitektur
+                        </h1>
+                    </div>
+
+                    <!-- Rutnätsväxlare mobil -->
+                    <button id="grid-toggle-mobile" onclick="toggleGrid()" title="Slå av/på ritningsrutnät"
+                        class="md:hidden flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono border border-line rounded bg-paper hover:border-blueprint text-inkMuted transition-colors">
+                        <span class="w-2 h-2 rounded-full bg-blueprint" id="grid-dot-mobile"></span>
+                        <span>RUTNÄT</span>
+                    </button>
+                </div>
+
+                <!-- Höger metadata + Rutnätsväxlare desktop -->
+                <div class="hidden md:flex items-center gap-4">
+                    <div class="text-right font-mono text-[11px] text-inkMuted leading-tight border-r border-line pr-4">
+                        <div>ÄMNE: GESTALTNING & DIALOG</div>
+                        <div>FÖRLAG / KÄLLA: SVENSK BYGGTJÄNST / P-J. DAHL M.FL.</div>
+                    </div>
+                    <button id="grid-toggle-desktop" onclick="toggleGrid()"
+                        class="flex items-center gap-2 px-3 py-1.5 text-xs font-mono border border-line rounded bg-paper hover:border-blueprint text-ink transition-colors">
+                        <span class="w-2 h-2 rounded-full bg-blueprint transition-colors" id="grid-dot-desktop"></span>
+                        <span id="grid-label">RUTNÄT: PÅ</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Huvudnavigering (Flikar) -->
+            <nav class="flex overflow-x-auto no-scrollbar -mb-px space-x-1 sm:space-x-6 border-t border-line/60 pt-1" aria-label="Sektioner">
+                <button onclick="switchTab('overview')" id="tab-overview"
+                    class="nav-tab tab-active whitespace-nowrap py-3 px-2 text-sm text-inkMuted hover:text-ink transition-colors flex items-center gap-2">
+                    <span class="font-mono text-xs text-terracotta">01</span>
+                    <span>Översikt & Översättare</span>
+                </button>
+                <button onclick="switchTab('media')" id="tab-media"
+                    class="nav-tab whitespace-nowrap py-3 px-2 text-sm text-inkMuted hover:text-ink transition-colors flex items-center gap-2">
+                    <span class="font-mono text-xs text-terracotta">02</span>
+                    <span>Verktyg & Medier</span>
+                </button>
+                <button onclick="switchTab('audience')" id="tab-audience"
+                    class="nav-tab whitespace-nowrap py-3 px-2 text-sm text-inkMuted hover:text-ink transition-colors flex items-center gap-2">
+                    <span class="font-mono text-xs text-terracotta">03</span>
+                    <span>Målgruppssimulator</span>
+                </button>
+                <button onclick="switchTab('process')" id="tab-process"
+                    class="nav-tab whitespace-nowrap py-3 px-2 text-sm text-inkMuted hover:text-ink transition-colors flex items-center gap-2">
+                    <span class="font-mono text-xs text-terracotta">04</span>
+                    <span>Processens faser</span>
+                </button>
+                <button onclick="switchTab('checklist')" id="tab-checklist"
+                    class="nav-tab whitespace-nowrap py-3 px-2 text-sm text-inkMuted hover:text-ink transition-colors flex items-center gap-2">
+                    <span class="font-mono text-xs text-terracotta">05</span>
+                    <span>Presentationscheck</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Huvudinnehåll -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+
+        <!-- ========================================================= -->
+        <!-- SEKTION 1: ÖVERSIKT & JARGONG-ÖVERSÄTTARE                 -->
+        <!-- ========================================================= -->
+        <section id="section-overview" class="tab-section fade-in space-y-10">
+            <!-- Introduktionskort -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-7 bg-paper border border-line rounded-lg p-6 sm:p-8 relative crosshair-tl shadow-sm">
+                    <div class="font-mono text-xs text-terracotta uppercase tracking-wider mb-2">Kärnidé // Arkitekturens översättningsproblem</div>
+                    <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight mb-4">
+                        Att bygga en bro mellan ritbordet och den levda verkligheten
+                    </h2>
+                    <p class="text-inkMuted leading-relaxed mb-4">
+                        Boken <em>Kommunicera arkitektur</em> belyser en av arkitekturens mest avgörande utmaningar: arkitekter är tränade i att tänka och kommunicera abstrakt genom projektioner, skalor och fackbegrepp, medan beställare, politiker, entreprenörer och medborgare upplever arkitektur genom kropp, sinnen, vardagsfunktion och ekonomi.
+                    </p>
+                    <p class="text-inkMuted leading-relaxed">
+                        God arkitekturkommunikation handlar inte om att "sälja in" en färdig fasad med glättiga bilder. Det handlar om att <strong>skapa delaktighet, tydliggöra värden och bjuda in till kvalificerad dialog</strong> i rätt skede av processen.
+                    </p>
+                </div>
+
+                <!-- Tre pelare -->
+                <div class="lg:col-span-5 grid grid-cols-1 gap-4">
+                    <div class="bg-paper border border-line rounded-lg p-5 flex items-start gap-4">
+                        <div class="w-8 h-8 rounded bg-blueprint/10 text-blueprint font-mono text-xs flex items-center justify-center shrink-0 font-semibold">VIS</div>
+                        <div>
+                            <h3 class="font-semibold text-sm mb-1">Visuell kommunikation</h3>
+                            <p class="text-xs text-inkMuted leading-relaxed">Hur skisser, diagram, modeller och renderingar styr vad betraktaren ser – och vad som lämnas öppet för tolkning.</p>
+                        </div>
+                    </div>
+                    <div class="bg-paper border border-line rounded-lg p-5 flex items-start gap-4">
+                        <div class="w-8 h-8 rounded bg-terracotta/10 text-terracotta font-mono text-xs flex items-center justify-center shrink-0 font-semibold">VER</div>
+                        <div>
+                            <h3 class="font-semibold text-sm mb-1">Verbal & narrativ kommunikation</h3>
+                            <p class="text-xs text-inkMuted leading-relaxed">Att ersätta intern akademisk jargong med berättelser om hur människor rör sig, möts och använder rummen.</p>
+                        </div>
+                    </div>
+                    <div class="bg-paper border border-line rounded-lg p-5 flex items-start gap-4">
+                        <div class="w-8 h-8 rounded bg-ink/10 text-ink font-mono text-xs flex items-center justify-center shrink-0 font-semibold">RUM</div>
+                        <div>
+                            <h3 class="font-semibold text-sm mb-1">Rumslig & kroppslig förankring</h3>
+                            <p class="text-xs text-inkMuted leading-relaxed">Att göra skala, dagsljus, akustik och materialitet begriplig genom referenser och fysiska upplevelser.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interaktiv Jargong-översättare -->
+            <div class="bg-paper border border-line rounded-lg p-6 sm:p-8 relative crosshair-tl">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-line">
+                    <div>
+                        <span class="font-mono text-xs text-blueprint uppercase tracking-wider">Interaktivt verktyg // 1.1</span>
+                        <h3 class="text-xl font-semibold mt-1">Arkitekt-översättaren</h3>
+                        <p class="text-sm text-inkMuted mt-1">Välj ett arkitektbegrepp nedan för att se hur du översätter det till tydligt, värdeskapande språk för beställare och medborgare.</p>
+                    </div>
+                    <div class="font-mono text-xs text-inkMuted bg-paperDark px-3 py-1.5 rounded border border-line">
+                        KLICKA PÅ ETT BEGREPP
+                    </div>
+                </div>
+
+                <!-- Begreppsknappar -->
+                <div class="flex flex-wrap gap-2.5 my-6" id="jargon-buttons">
+                    <!-- Genereras med JS -->
+                </div>
+
+                <!-- Resultatkort -->
+                <div id="jargon-result" class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-paperDark/60 border border-line rounded-lg p-5 sm:p-6 transition-all">
+                    <!-- Fylls i av JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SEKTION 2: KOMMUNIKATIONSVERKTYG & MEDIER                 -->
+        <!-- ========================================================= -->
+        <section id="section-media" class="tab-section hidden fade-in space-y-8">
+            <div class="max-w-3xl">
+                <span class="font-mono text-xs text-terracotta uppercase tracking-wider">Representationsmedier // 02</span>
+                <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight mt-1">Varje medium styr samtalet</h2>
+                <p class="text-inkMuted mt-2 leading-relaxed">
+                    En central tes i <em>Kommunicera arkitektur</em> är att representationsmediet aldrig är neutralt. En lös blyertsskiss bjuder in till samarbete, medan en fotorealistisk 3D-rendering signalerar att alla beslut redan är fattade. Utforska verktygens styrkor och fallgropar nedan.
+                </p>
+            </div>
+
+            <!-- Väljare för medier -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3" id="media-selector">
+                <!-- Fylls av JS -->
+            </div>
+
+            <!-- Detaljvy för valt medium -->
+            <div id="media-detail" class="bg-paper border border-line rounded-lg p-6 sm:p-8 relative crosshair-tl">
+                <!-- Fylls av JS -->
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SEKTION 3: MÅLGRUPPSANPASSNING (SIMULATOR)                -->
+        <!-- ========================================================= -->
+        <section id="section-audience" class="tab-section hidden fade-in space-y-8">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+                <div class="max-w-2xl">
+                    <span class="font-mono text-xs text-blueprint uppercase tracking-wider">Målgruppssimulator // 03</span>
+                    <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight mt-1">Samma projekt — fyra olika samtal</h2>
+                    <p class="text-inkMuted mt-2 leading-relaxed">
+                        Ett framgångsrikt arkitekturprojekt skapar värde på många plan samtidigt, men olika mottagare lyssnar efter olika saker. Testa hur presentationen av ett och samma projekt bör ställas om beroende på vem som sitter i rummet.
+                    </p>
+                </div>
+
+                <!-- Projektväljare -->
+                <div class="flex items-center gap-2 bg-paper border border-line rounded-lg p-1.5 self-start">
+                    <span class="text-xs font-mono text-inkMuted pl-2">PROJEKT:</span>
+                    <button onclick="setProject('kulturhus')" id="proj-kulturhus" class="px-3 py-1.5 text-xs font-medium rounded bg-blueprint text-white transition-colors">
+                        Nytt Kulturhus
+                    </button>
+                    <button onclick="setProject('bostader')" id="proj-bostader" class="px-3 py-1.5 text-xs font-medium rounded text-inkMuted hover:text-ink transition-colors">
+                        Träbostadskvarter
+                    </button>
+                </div>
+            </div>
+
+            <!-- Målgruppsflikar -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="audience-buttons">
+                <!-- Fylls av JS -->
+            </div>
+
+            <!-- Simulatorresultat -->
+            <div id="audience-output" class="bg-paper border border-line rounded-lg p-6 sm:p-8 relative crosshair-tl">
+                <!-- Fylls av JS -->
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SEKTION 4: PROCESSENS FASER (TIDSLINJE)                   -->
+        <!-- ========================================================= -->
+        <section id="section-process" class="tab-section hidden fade-in space-y-8">
+            <div class="max-w-3xl">
+                <span class="font-mono text-xs text-terracotta uppercase tracking-wider">Process & Skeden // 04</span>
+                <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight mt-1">Kommunikation genom byggprocessens skeden</h2>
+                <p class="text-inkMuted mt-2 leading-relaxed">
+                    Kommunikationens syfte förändras radikalt från idé till färdig byggnad. I början handlar det om att ställa öppna frågor och utforska möjligheter; i slutet om precision, entydighet och kvalitetssäkring.
+                </p>
+            </div>
+
+            <!-- Interaktiv Tidslinje -->
+            <div class="bg-paper border border-line rounded-lg p-6 sm:p-8">
+                <div class="grid grid-cols-1 sm:grid-cols-5 gap-3 mb-8" id="timeline-steps">
+                    <!-- Fylls av JS -->
+                </div>
+
+                <div id="timeline-detail" class="border-t border-line pt-6">
+                    <!-- Fylls av JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SEKTION 5: SJÄLVTEST / CHECKLISTA                         -->
+        <!-- ========================================================= -->
+        <section id="section-checklist" class="tab-section hidden fade-in space-y-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div class="max-w-2xl">
+                    <span class="font-mono text-xs text-blueprint uppercase tracking-wider">Kvalitetssäkring // 05</span>
+                    <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight mt-1">Checklista inför arkitekturpresentationen</h2>
+                    <p class="text-inkMuted mt-2 leading-relaxed">
+                        Bocka av punkterna nedan inför ditt nästa möte, samråd eller jurybedömning för att utvärdera om ditt material är tydligt, inkluderande och övertygande.
+                    </p>
+                </div>
+                <button onclick="resetChecklist()" class="self-start md:self-auto px-3 py-1.5 text-xs font-mono border border-line rounded bg-paper hover:border-terracotta text-inkMuted hover:text-terracotta transition-colors">
+                    NOLLSTÄLL LISTA
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Checklista -->
+                <div class="lg:col-span-7 space-y-3" id="checklist-items">
+                    <!-- Fylls av JS -->
+                </div>
+
+                <!-- Live-bedömning -->
+                <div class="lg:col-span-5 bg-paper border border-line rounded-lg p-6 sm:p-7 sticky top-28 relative crosshair-tl">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="font-mono text-xs text-inkMuted uppercase">BEREDSKAPSBEDÖMNING</span>
+                        <span id="score-badge" class="font-mono text-xs px-2.5 py-1 rounded bg-paperDark border border-line text-ink">0 / 8</span>
+                    </div>
+
+                    <!-- Progressbar -->
+                    <div class="w-full h-2 bg-paperDark rounded-full overflow-hidden border border-line mb-6">
+                        <div id="score-bar" class="h-full bg-blueprint transition-all duration-300" style="width: 0%"></div>
+                    </div>
+
+                    <div id="score-feedback" class="space-y-3">
+                        <!-- Fylls av JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Sidfot -->
+    <footer class="border-t border-line bg-paper mt-12">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-inkMuted">
+            <div>KOMMUNIKERA ARKITEKTUR // INTERAKTIV KUNSKAPSÖVERSIKT</div>
+            <div>GESTALTNING • DIALOG • VISUALISERING • PROCESS</div>
+        </div>
+    </footer>
+
+    <script>
+        // ==========================================
+        // DATAFÖRRÅD FÖR APPLIKATIONEN
+        // ==========================================
+
+        const jargonData = [
+            {
+                term: "Rumslig sekvens",
+                category: "UPPLEVELSE & RÖRELSE",
+                architectSpeak: "”Byggnaden artikulerar en tydlig rumslig sekvens från det publika förplatsrummet via en komprimerad entrézon till ett vertikalt expanderat atrium.”",
+                plainLanguage: "”När du kliver in från torget möts du först av en låg, ombonad entré som gör att den ljusa och luftiga innergården precis innanför känns extra pampig och välkomnande.”",
+                whyItMatters: "Beställare förstår känslan av överraskning, orienterbarhet och hur en byggnad välkomnar besökare utan att behöva läsa en sektion."
+            },
+            {
+                term: "Taktilitet & materialitet",
+                category: "SINNEN & HÅLLBARHET",
+                architectSpeak: "”Vi eftersträvar hög taktilitet i mötet mellan handslaget tegel och obehandlad furu som patineras värdigt över livscykeln.”",
+                plainLanguage: "”Vi väljer material som är sköna att ta på och som bara blir vackrare med åren – som varmt trä i räcken och tegel som åldras utan dyrt underhåll.”",
+                whyItMatters: "Kopplar estetiska val direkt till mänsklig trivsel och långsiktig driftsekonomi."
+            },
+            {
+                term: "Tektonik",
+                category: "KONSTRUKTION & UTTRYCK",
+                architectSpeak: "”Projektets tektoniska ärlighet synliggör det bärande limträskelettet och dess knutpunkter i fasadens rytmik.”",
+                plainLanguage: "”Man ser direkt hur huset är byggt och vad som bär upp taket. Träbalkarna är både stomme och det som ger fasaden sitt vackra mönster.”",
+                whyItMatters: "Gör konstruktionen begriplig och visar hur arkitektur och ingenjörskonst samverkar utan onödiga påklistrade kulisser."
+            },
+            {
+                term: "Kontextuell förankring",
+                category: "PLATS & STADSBYGGNAD",
+                architectSpeak: "”Volymstudien responderar på den befintliga kvartersstrukturens skala, taklandskap och siktlinjer.”",
+                plainLanguage: "”Huset är ritat för att passa in bland grannhusen – vi har anpassat höjden efter takåsarna intill och lämnat en öppning så att man fortfarande ser bort mot parken.”",
+                whyItMatters: "Minskar oro vid samråd genom att visa respekt för närområdet och befintliga kvaliteter."
+            },
+            {
+                term: "Flödesdynamik & tröskelvärden",
+                category: "FUNKTION & FLÖDEN",
+                architectSpeak: "”Planlösningen optimerar flödesdynamiken genom mjuka tröskelvärden mellan privata arbetszoner och semioffentliga samarbetsytor.”",
+                plainLanguage: "”Det är lätt att hitta rätt i huset: längst ut finns livliga ytor för spontana möten, och ju längre in du går desto lugnare blir det för fokuserat arbete.”",
+                whyItMatters: "Översätter abstrakt zonering till konkret vardagsnytta för medarbetare och verksamhet."
+            },
+            {
+                term: "Dagsljusföring",
+                category: "LJUS & HÄLSA",
+                architectSpeak: "”Genom zenitalt ljusinsläpp och djupa fönsternischer minimeras bländning samtidigt som dagsljusfaktorn maximeras.”",
+                plainLanguage: "”Takfönster och djupa fönsterkarmar sprider ett mjukt, jämnt dagsljus långt in i rummet så att man slipper bländas vid skärmen och sparar el.”",
+                whyItMatters: "Förenar välmående, arbetsmiljö och energieffektivitet i ett enda argument."
+            }
+        ];
+
+        const mediaData = [
+            {
+                id: "sketch",
+                code: "MED-01",
+                title: "Handskiss & Diagram",
+                subtitle: "Tidigt utforskande & principer",
+                strengths: [
+                    "Bjuder in beställare och brukare till dialog eftersom inget ser 'färdigt' ut.",
+                    "Renodlar huvudidén (t.ex. solinstrålning, flöden, siktlinjer) utan störande detaljer.",
+                    "Snabbt att ändra live under ett möte för att testa nya tankar tillsammans."
+                ],
+                pitfalls: [
+                    "Kan upplevas som oprofessionellt eller otydligt av ovana beställare som vill se exakt hur det blir.",
+                    "Risk för missförstånd kring verkliga proportioner och ytor."
+                ],
+                bestPhase: "Programskede & tidigt skisskede",
+                tip: "Använd enkla konceptdiagram för att förklara 'varför' innan du visar en enda planritning."
+            },
+            {
+                id: "plan2d",
+                code: "MED-02",
+                title: "Plan, Sektion & Fasad (2D)",
+                subtitle: "Precision, samband & skala",
+                strengths: [
+                    "Visar exakt hur rum hänger ihop, möblerbarhet, mått och rumshöjder.",
+                    "Sektionen avslöjar dagsljus, våningshöjder och kontakt mellan våningsplan på ett unikt sätt.",
+                    "Juridiskt och tekniskt bindande underlag i senare skeden."
+                ],
+                pitfalls: [
+                    "Upp till 70–80 % av lekmän har svårt att läsa 2D-ritningar och översätta dem till rumslig upplevelse.",
+                    "För mycket teknisk text och måttlinjer i tidiga skeden skymmer helhetsidén."
+                ],
+                bestPhase: "Alla skeden (med anpassad detaljeringsgrad)",
+                tip: "Lägg alltid in möbler, växter och mänskliga silhuetter i plan och sektion för att ge omedelbar skalförståelse."
+            },
+            {
+                id: "model",
+                code: "MED-03",
+                title: "Fysisk & Digital Modell",
+                subtitle: "Volym, skuggor & helhetsgrepp",
+                strengths: [
+                    "Ger omedelbar, intuitiv förståelse för volym, proportioner och hur byggnaden möter marken.",
+                    "Fysiska modeller samlar människor runt ett bord och skapar ett gemensamt samtal.",
+                    "Enkelt att testa hur solen vandrar och hur skuggor faller på granntomter."
+                ],
+                pitfalls: [
+                    "Fysiska modeller är tidskrävande att bygga om vid stora ändringar.",
+                    "Vita volymmodeller kan ibland uppfattas som kalla eller abstrakta om materialiteten inte förklaras."
+                ],
+                bestPhase: "Skisskede, samråd & detaljplanearbete",
+                tip: "Låt modellen vara något ofärdig (t.ex. i kartong eller trä) i tidiga skeden så att deltagare vågar peka och flytta på delar."
+            },
+            {
+                id: "render",
+                code: "MED-04",
+                title: "Visualisering & Rendering",
+                subtitle: "Atmosfär, ljus & materialkänsla",
+                strengths: [
+                    "Förmedlar stämning, årstid, dagsljus och materialens samspel i ögonhöjd.",
+                    "Mycket effektivt för att engagera allmänhet, politiker och hyresgäster.",
+                    "Gör komplexa arkitektoniska visioner tillgängliga för alla utan förkunskaper."
+                ],
+                pitfalls: [
+                    "FÖR TIDIG FOTOREALISM: Om en bild ser ut som ett foto i skisskedet låser sig diskussionen vid fel detaljer (t.ex. färgen på en stol eller molnen på himlen).",
+                    "Kan skapa orealistiska förväntningar om bilden är överdrivet dramatisk eller 'säljig'."
+                ],
+                bestPhase: "Systemhandling, marknadsföring & slutpresentation",
+                tip: "Använd collage- eller akvarelliknande stil i tidiga skeden, och spara fotorealismen tills material och former är förankrade."
+            },
+            {
+                id: "story",
+                code: "MED-05",
+                title: "Berättelse & Brukarresa",
+                subtitle: "Det mänskliga perspektivet",
+                strengths: [
+                    "Skapar emotionell koppling genom att beskriva en vanlig dag i byggnaden för olika personer.",
+                    "Binder ihop ritningar, bilder och fakta till en begriplig röd tråd.",
+                    "Tvingar arkitekten att testa om planlösningen faktiskt fungerar i vardagen."
+                ],
+                pitfalls: [
+                    "Får inte ersätta konkret fakta om ekonomi, yteffektivitet och teknik i beslutsfattande möten.",
+                    "Kan upplevas som flummigt om berättelsen inte förankras tydligt i ritningen."
+                ],
+                bestPhase: "Alla skeden — som röd tråd genom presentationen",
+                tip: "Följ en konkret person (t.ex. 'Så här upplever 8-åriga Maja och bibliotekarien Erik huset en regnig tisdag i november')."
+            }
+        ];
+
+        const audienceData = {
+            kulturhus: {
+                name: "Nytt Kulturhus vid hamnen",
+                audiences: [
+                    {
+                        id: "client",
+                        role: "Beställare & Kommunledning",
+                        icon: "01",
+                        focus: "Långsiktigt värde, flexibilitet, driftskostnad & varumärke",
+                        keyMessage: "”Kulturhuset är utformat med en flexibel stomme som gör att lokalerna kan ställas om från konsert till mässa på två timmar, vilket maximerar nyttjandegraden och säkrar intäkter över tid.”",
+                        visuals: "Yteffektivitetsdiagram, flexibla planlösningar i tre scenarier, livscykelanalys och ikonisk översiktsbild.",
+                        avoid: "Långa utläggningar om enskilda inredningsdetaljer eller interna arkitekturteoretiska referenser."
+                    },
+                    {
+                        id: "public",
+                        role: "Medborgare & Samråd",
+                        icon: "02",
+                        focus: "Tillgänglighet, trygghet, offentliga rum & påverkan på närområdet",
+                        keyMessage: "”Bottenvåningen öppnar sig mot kajen med ett gratis vardagsrum för alla – med läsplatser, kafé och vindskyddade sittplatser i kvällssolen.”",
+                        visuals: "Perspektiv i ögonhöjd med vardagsliv, skuggstudier, fysisk modell att gå runt och tydliga siktlinjer mot vattnet.",
+                        avoid: "Oläsbara tekniska plankartor utan förklaringar, samt ett försvarande tonfall vid kritik."
+                    },
+                    {
+                        id: "contractor",
+                        role: "Entreprenör & Konstruktör",
+                        icon: "03",
+                        focus: "Byggbarhet, logistik, toleranser, fuktsäkerhet & tidplan",
+                        keyMessage: "”Hela fasaden bygger på tre standardiserade prefabricerade trämoduler med tydliga montagefogar, vilket kortar byggtiden på kajen med fyra veckor.”",
+                        visuals: "Detaljsektioner 1:5, 3D-samordningsmodell (BIM), montageordning och tydliga gränsdragningslistor.",
+                        avoid: "Vaga formuleringar som 'löses på plats' eller otydliga anslutningar mellan olika material."
+                    },
+                    {
+                        id: "jury",
+                        role: "Kollegor & Arkitekturjury",
+                        icon: "04",
+                        focus: "Konceptuell skärpa, rumslig kvalitet, tektonik & platsanalys",
+                        keyMessage: "”Genom att vrida takvolymen fångar vi det nordiska släpljuset samtidigt som vi skapar en tydlig urban port mellan stenstaden och det öppna hamninloppet.”",
+                        visuals: "Renodlade konceptdiagram, ljussektioner, materialprover och skarpt utvalda nyckelperspektiv.",
+                        avoid: "Överlastade planscher där för många småbilder konkurrerar om uppmärksamheten."
+                    }
+                ]
+            },
+            bostader: {
+                name: "Hållbart Träbostadskvarter",
+                audiences: [
+                    {
+                        id: "client",
+                        role: "Bostadsutvecklare & Investerare",
+                        icon: "01",
+                        focus: "Boarea (BOA/BTA), försäljningsvärde, klimatprofil & produktionsekonomi",
+                        keyMessage: "”Genom smarta trapphuslösningar uppnår vi 84 % yteffektivitet samtidigt som varje lägenhet får genomgående dagsljus och balkong i söder- eller västerläge.”",
+                        visuals: "Nyckeltalstabell, typplan med möblerbarhet, klimatberäkning (CO2/m²) och säljande gårdsperspektiv.",
+                        avoid: "Unika speciallösningar för varje enskild lägenhet som driver upp projekterings- och byggkostnaden."
+                    },
+                    {
+                        id: "public",
+                        role: "Grannar & Boende i området",
+                        icon: "02",
+                        focus: "Insyn, skuggning, parkering, grönska & kvartersliv",
+                        keyMessage: "”Vi trappar ner byggnadshöjden mot villagatan i norr så att grannarnas trädgårdar behåller sin eftermiddagssol, och öppnar en ny grön gångväg mot skogen.”",
+                        visuals: "Solvandringsdiagram, sektion som visar avstånd till grannhus, och bilder på den gröna innergården.",
+                        avoid: "Att enbart visa huset från sin 'bästa' vinkel och dölja hur det möter befintliga grannfastigheter."
+                    },
+                    {
+                        id: "contractor",
+                        role: "Entreprenör & Trästommeleverantör",
+                        icon: "03",
+                        focus: "Akustik, fuktskydd under byggtid, installationer & repetitivitet",
+                        keyMessage: "”Våtrummen är staplade vertikalt i schakt direkt intill trapphuset, vilket ger korta installationssträckor och minimalt antal håltagningar i KL-träbjälklagen.”",
+                        visuals: "Schakt- och installationsprinciper, akustikdetaljer vid lägenhetsskiljande vägg och väderskyddsstrategi.",
+                        avoid: "Ogenomtänkta ursparingar i bärande träbalkar eller sena ändringar i stamplacering."
+                    },
+                    {
+                        id: "jury",
+                        role: "Kollegor & Stadsbyggnadsnämnd",
+                        icon: "04",
+                        focus: "Stadsmässighet, gårdskvalitet, klimatanpassning & arkitektoniskt uttryck",
+                        keyMessage: "”Kvarteret förenar den slutna stadsgatans tydliga rumslighet med en porös, dagvattenhanterande innergård som stärker den biologiska mångfalden.”",
+                        visuals: "Situationsplan med flöden och dagvatten, fasadutsnitt med materialmöten och atmosfäriska gårdsbilder.",
+                        avoid: "Generiska fasadupprepningar utan variation eller bristande koppling mellan bottenvåning och gaturum."
+                    }
+                ]
+            }
+        };
+
+        const timelineData = [
+            {
+                step: "01",
+                name: "Programskede",
+                goal: "Ställa rätt frågor & ringa in behov",
+                description: "Här formas projektets grundläggande syfte. Arkitektens viktigaste kommunikativa uppgift är att lyssna aktivt, utmana förutfattade meningar och översätta verksamhetens mål till rumsliga samband.",
+                deliverables: ["Funktionsprogram", "Flödesdiagram", "Platsanalys", "Referensbilder"],
+                keyQuestion: "”Vilket problem ska byggnaden lösa om tio år – inte bara idag?”"
+            },
+            {
+                step: "02",
+                name: "Skisskede",
+                goal: "Utforska alternativ & väcka engagemang",
+                description: "Idéer prövas brett genom volymstudier, skisser och enkla modeller. Kommunikationen måste vara öppen och inbjudande så att beställare och brukare vågar tycka till innan kostsamma beslut låses.",
+                deliverables: ["Volymstudier", "Handskisser", "Enkla fysiska modeller", "Konceptdiagram"],
+                keyQuestion: "”Vilka av dessa tre huvudgrepp skapar mest värde för platsen och brukarna?”"
+            },
+            {
+                step: "03",
+                name: "Systemhandling",
+                goal: "Förankra helhet, teknik & ekonomi",
+                description: "Nu samordnas arkitektur med konstruktion, installationer och kalkyl. Kommunikationen skiftar från utforskande till beslutsunderlag där konsekvenserna av olika val tydliggörs.",
+                deliverables: ["Planer, sektioner & fasader (1:100)", "Materialpalett", "Visualiseringar", "Rumssamband"],
+                keyQuestion: "”Är vi överens om materialnivå, rumsliga kvaliteter och budgetramar innan detaljprojekteringen startar?”"
+            },
+            {
+                step: "04",
+                name: "Bygghandling",
+                goal: "Entydig precision utan tolkningsutrymme",
+                description: "Mottagaren är nu produktionen på byggarbetsplatsen. Varje linje, kod och detaljritning måste vara kristallklar, samordnad och fri från motsägelser.",
+                deliverables: ["Detaljritningar (1:20 / 1:5)", "BIM-modell", "Rumsbeskrivningar", "Dörr- & fönsterscheman"],
+                keyQuestion: "”Kan en yrkesarbetare bygga denna knutpunkt korrekt utan att behöva ringa och fråga?”"
+            },
+            {
+                step: "05",
+                name: "Färdig byggnad & Utvärdering",
+                goal: "Återkoppling, lärande & berättande",
+                description: "När byggnaden tas i bruk börjar dess verkliga liv. Genom att följa upp hur rummen används och kommunicera arkitekturens tankar till de nya brukarna skapas långsiktig stolthet och kunskap.",
+                deliverables: ["Brukarhandbok", "Utvärdering (POE)", "Arkitekturfotografi", "Visningar"],
+                keyQuestion: "”Fungerar rummen så som vi tänkte – och vad tar vi med oss till nästa projekt?”"
+            }
+        ];
+
+        const checklistData = [
+            {
+                id: "c1",
+                title: "Börjar jag med 'Varför' innan 'Hur'?",
+                desc: "Förklarar jag platsens förutsättningar och projektets huvudidé innan jag visar enskilda planlösningar?"
+            },
+            {
+                id: "c2",
+                title: "Är fackspråket översatt till mänskligt värde?",
+                desc: "Har jag bytt ut intern jargong (t.ex. 'rumslig sekvens') mot hur människor faktiskt upplever och använder platsen?"
+            },
+            {
+                id: "c3",
+                title: "Finns mänsklig skala med i bilderna?",
+                desc: "Innehåller planer, sektioner och perspektiv människor, möbler och vardagliga föremål som gör storleken begriplig?"
+            },
+            {
+                id: "c4",
+                title: "Matchar bildernas detaljeringsgrad projektets fas?",
+                desc: "Undviker jag fotorealistiska renderingar i ett tidigt skede där vi egentligen vill ha en öppen dialog?"
+            },
+            {
+                id: "c5",
+                title: "Visar jag hur byggnaden möter sin omgivning?",
+                desc: "Framgår det tydligt hur förslaget förhåller sig till grannhus, gaturum, sol/skugga och befintlig grönska?"
+            },
+            {
+                id: "c6",
+                title: "Finns en tydlig röd tråd (berättelse)?",
+                desc: "Kan en åhörare återberätta projektets tre viktigaste kvaliteter i en enda mening efter presentationen?"
+            },
+            {
+                id: "c7",
+                title: "Är materialet rensat från visuellt brus?",
+                desc: "Har jag tagit bort överflödig text, oläsbara måttlinjer och för många småbilder på samma plansch?"
+            },
+            {
+                id: "c8",
+                title: "Har jag avsatt tid och frågor för dialog?",
+                desc: "Avslutar jag med konkreta frågor som bjuder in mottagaren att bidra med sin kunskap?"
+            }
+        ];
+
+        // ==========================================
+        // STATE & INTERAKTIONSLOGIK
+        // ==========================================
+
+        let currentJargonIndex = 0;
+        let currentMediaId = "sketch";
+        let currentProject = "kulturhus";
+        let currentAudienceId = "client";
+        let currentTimelineIndex = 0;
+        let checkedItems = new Set();
+        let gridEnabled = true;
+
+        // Växla blueprint-rutnät
+        function toggleGrid() {
+            gridEnabled = !gridEnabled;
+            const body = document.getElementById('app-body');
+            const label = document.getElementById('grid-label');
+            const dotDesktop = document.getElementById('grid-dot-desktop');
+            const dotMobile = document.getElementById('grid-dot-mobile');
+
+            if (gridEnabled) {
+                body.classList.add('blueprint-grid-major');
+                if (label) label.textContent = 'RUTNÄT: PÅ';
+                if (dotDesktop) dotDesktop.classList.replace('bg-line', 'bg-blueprint');
+                if (dotMobile) dotMobile.classList.replace('bg-line', 'bg-blueprint');
+            } else {
+                body.classList.remove('blueprint-grid-major');
+                if (label) label.textContent = 'RUTNÄT: AV';
+                if (dotDesktop) dotDesktop.classList.replace('bg-blueprint', 'bg-line');
+                if (dotMobile) dotMobile.classList.replace('bg-blueprint', 'bg-line');
+            }
+        }
+
+        // Byt flik/sektion
+        function switchTab(tabId) {
+            // Uppdatera knappar
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('text-inkMuted');
+            });
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.add('tab-active');
+                activeBtn.classList.remove('text-inkMuted');
+            }
+
+            // Visa rätt sektion
+            document.querySelectorAll('.tab-section').forEach(sec => {
+                sec.classList.add('hidden');
+            });
+            const activeSec = document.getElementById(`section-${tabId}`);
+            if (activeSec) {
+                activeSec.classList.remove('hidden');
+            }
+        }
+
+        // ==========================================
+        // RENDERING AV SEKTION 1: JARGONG-ÖVERSÄTTARE
+        // ==========================================
+        function renderJargon() {
+            const btnContainer = document.getElementById('jargon-buttons');
+            const resultContainer = document.getElementById('jargon-result');
+
+            btnContainer.innerHTML = jargonData.map((item, idx) => {
+                const isActive = idx === currentJargonIndex;
+                return `
+                    <button onclick="selectJargon(${idx})"
+                        class="px-3.5 py-2 rounded text-sm font-medium border transition-all ${
+                            isActive 
+                            ? 'bg-blueprint text-white border-blueprint shadow-sm' 
+                            : 'bg-paper text-ink border-line hover:border-blueprint'
+                        }">
+                        ${item.term}
+                    </button>
+                `;
+            }).join('');
+
+            const selected = jargonData[currentJargonIndex];
+            resultContainer.innerHTML = `
+                <div class="space-y-2 border-b md:border-b-0 md:border-r border-line pb-4 md:pb-0 md:pr-6">
+                    <div class="flex items-center justify-between">
+                        <span class="font-mono text-[11px] text-inkMuted uppercase">INTERN ARKITEKTJARGONG</span>
+                        <span class="font-mono text-[11px] text-terracotta">${selected.category}</span>
+                    </div>
+                    <p class="text-sm sm:text-base text-inkMuted italic leading-relaxed">
+                        ${selected.architectSpeak}
+                    </p>
+                </div>
+                <div class="space-y-3">
+                    <div class="font-mono text-[11px] text-blueprint uppercase font-semibold">
+                        ÖVERSATT TILL BESTÄLLARE / MEDBORGARE
+                    </div>
+                    <p class="text-sm sm:text-base text-ink font-medium leading-relaxed">
+                        ${selected.plainLanguage}
+                    </p>
+                    <div class="pt-2 border-t border-line/70 flex items-start gap-2 text-xs text-inkMuted">
+                        <span class="font-mono text-terracotta font-semibold shrink-0">EFFEKT:</span>
+                        <span>${selected.whyItMatters}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectJargon(idx) {
+            currentJargonIndex = idx;
+            renderJargon();
+        }
+
+        // ==========================================
+        // RENDERING AV SEKTION 2: VERKTYG & MEDIER
+        // ==========================================
+        function renderMedia() {
+            const selector = document.getElementById('media-selector');
+            const detail = document.getElementById('media-detail');
+
+            selector.innerHTML = mediaData.map(m => {
+                const isActive = m.id === currentMediaId;
+                return `
+                    <button onclick="selectMedia('${m.id}')"
+                        class="text-left p-3.5 rounded-lg border transition-all flex flex-col justify-between ${
+                            isActive
+                            ? 'bg-blueprint text-white border-blueprint shadow-sm'
+                            : 'bg-paper text-ink border-line hover:border-blueprint'
+                        }">
+                        <span class="font-mono text-[11px] ${isActive ? 'text-white/75' : 'text-terracotta'}">${m.code}</span>
+                        <span class="font-semibold text-sm mt-1 leading-snug">${m.title}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const current = mediaData.find(m => m.id === currentMediaId);
+            detail.innerHTML = `
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-6 border-b border-line">
+                    <div>
+                        <div class="font-mono text-xs text-terracotta">${current.code} // REPRESENTATIONSMEDIUM</div>
+                        <h3 class="text-xl sm:text-2xl font-semibold mt-0.5">${current.title}</h3>
+                        <p class="text-sm text-inkMuted">${current.subtitle}</p>
+                    </div>
+                    <div class="bg-paperDark border border-line rounded px-3.5 py-2 self-start md:self-auto">
+                        <div class="font-mono text-[10px] text-inkMuted uppercase">REKOMMENDERAD FAS</div>
+                        <div class="text-xs font-semibold text-blueprint mt-0.5">${current.bestPhase}</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-6">
+                    <!-- Styrkor -->
+                    <div class="bg-paperDark/40 border border-line rounded-lg p-5">
+                        <h4 class="font-mono text-xs uppercase text-blueprint font-semibold mb-3 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-blueprint"></span>
+                            Styrkor & kommunikativt värde
+                        </h4>
+                        <ul class="space-y-2.5 text-sm text-ink">
+                            ${current.strengths.map(s => `
+                                <li class="flex items-start gap-2.5">
+                                    <span class="font-mono text-blueprint font-bold">+</span>
+                                    <span class="leading-relaxed">${s}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+
+                    <!-- Risker / Fallgropar -->
+                    <div class="bg-paperDark/40 border border-line rounded-lg p-5">
+                        <h4 class="font-mono text-xs uppercase text-terracotta font-semibold mb-3 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+                            Risker & vanliga fallgropar
+                        </h4>
+                        <ul class="space-y-2.5 text-sm text-ink">
+                            ${current.pitfalls.map(p => `
+                                <li class="flex items-start gap-2.5">
+                                    <span class="font-mono text-terracotta font-bold">!</span>
+                                    <span class="leading-relaxed">${p}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="bg-blueprint/5 border border-blueprint/20 rounded-lg p-4 flex items-start gap-3">
+                    <span class="font-mono text-xs font-semibold text-blueprint bg-white px-2 py-0.5 rounded border border-blueprint/20 shrink-0">PRAKTISKT RÅD</span>
+                    <p class="text-sm text-ink leading-relaxed">${current.tip}</p>
+                </div>
+            `;
+        }
+
+        function selectMedia(id) {
+            currentMediaId = id;
+            renderMedia();
+        }
+
+        // ==========================================
+        // RENDERING AV SEKTION 3: MÅLGRUPPSSIMULATOR
+        // ==========================================
+        function setProject(projKey) {
+            currentProject = projKey;
+            const btnKultur = document.getElementById('proj-kulturhus');
+            const btnBostad = document.getElementById('proj-bostader');
+
+            if (projKey === 'kulturhus') {
+                btnKultur.className = "px-3 py-1.5 text-xs font-medium rounded bg-blueprint text-white transition-colors";
+                btnBostad.className = "px-3 py-1.5 text-xs font-medium rounded text-inkMuted hover:text-ink transition-colors";
+            } else {
+                btnBostad.className = "px-3 py-1.5 text-xs font-medium rounded bg-blueprint text-white transition-colors";
+                btnKultur.className = "px-3 py-1.5 text-xs font-medium rounded text-inkMuted hover:text-ink transition-colors";
+            }
+            renderAudience();
+        }
+
+        function selectAudience(audId) {
+            currentAudienceId = audId;
+            renderAudience();
+        }
+
+        function renderAudience() {
+            const proj = audienceData[currentProject];
+            const btnContainer = document.getElementById('audience-buttons');
+            const outputContainer = document.getElementById('audience-output');
+
+            btnContainer.innerHTML = proj.audiences.map(aud => {
+                const isActive = aud.id === currentAudienceId;
+                return `
+                    <button onclick="selectAudience('${aud.id}')"
+                        class="text-left p-4 rounded-lg border transition-all ${
+                            isActive
+                            ? 'bg-terracotta text-white border-terracotta shadow-sm'
+                            : 'bg-paper text-ink border-line hover:border-terracotta'
+                        }">
+                        <div class="font-mono text-xs ${isActive ? 'text-white/80' : 'text-inkMuted'}">MÅLGRUPP ${aud.icon}</div>
+                        <div class="font-semibold text-sm mt-1">${aud.role}</div>
+                    </button>
+                `;
+            }).join('');
+
+            const activeAud = proj.audiences.find(a => a.id === currentAudienceId);
+            outputContainer.innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-line">
+                    <div>
+                        <span class="font-mono text-xs text-blueprint uppercase">PROJEKT: ${proj.name}</span>
+                        <h3 class="text-xl font-semibold mt-0.5">Anpassning för ${activeAud.role}</h3>
+                    </div>
+                    <span class="font-mono text-xs bg-paperDark px-3 py-1 rounded border border-line text-inkMuted self-start sm:self-auto">
+                        FOKUS: ${activeAud.focus}
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
+                    <div class="lg:col-span-7 bg-paperDark/60 border border-line rounded-lg p-5 space-y-2">
+                        <div class="font-mono text-xs text-terracotta uppercase font-semibold">KÄRNBUDSKAP I RUMMET</div>
+                        <p class="text-base sm:text-lg font-medium text-ink leading-relaxed">
+                            ${activeAud.keyMessage}
+                        </p>
+                    </div>
+
+                    <div class="lg:col-span-5 space-y-4">
+                        <div class="bg-paper border border-line rounded-lg p-4">
+                            <div class="font-mono text-[11px] text-blueprint uppercase font-semibold mb-1">RÄTT VISUELLT UNDERLAG</div>
+                            <p class="text-sm text-inkMuted leading-relaxed">${activeAud.visuals}</p>
+                        </div>
+                        <div class="bg-paper border border-line rounded-lg p-4">
+                            <div class="font-mono text-[11px] text-terracotta uppercase font-semibold mb-1">UNDVIK I DETTA MÖTE</div>
+                            <p class="text-sm text-inkMuted leading-relaxed">${activeAud.avoid}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // RENDERING AV SEKTION 4: PROCESSENS FASER
+        // ==========================================
+        function selectTimeline(idx) {
+            currentTimelineIndex = idx;
+            renderTimeline();
+        }
+
+        function renderTimeline() {
+            const stepsContainer = document.getElementById('timeline-steps');
+            const detailContainer = document.getElementById('timeline-detail');
+
+            stepsContainer.innerHTML = timelineData.map((item, idx) => {
+                const isActive = idx === currentTimelineIndex;
+                return `
+                    <button onclick="selectTimeline(${idx})"
+                        class="text-left p-4 rounded-lg border transition-all relative ${
+                            isActive
+                            ? 'bg-blueprint text-white border-blueprint shadow-sm'
+                            : 'bg-paperDark/40 text-ink border-line hover:border-blueprint'
+                        }">
+                        <div class="font-mono text-xs ${isActive ? 'text-white/75' : 'text-terracotta'}">FAS ${item.step}</div>
+                        <div class="font-semibold text-sm mt-1">${item.name}</div>
+                        <div class="text-xs mt-1.5 line-clamp-1 ${isActive ? 'text-white/85' : 'text-inkMuted'}">${item.goal}</div>
+                    </button>
+                `;
+            }).join('');
+
+            const current = timelineData[currentTimelineIndex];
+            detailContainer.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <div class="lg:col-span-7 space-y-3">
+                        <div class="inline-flex items-center gap-2 font-mono text-xs text-terracotta uppercase">
+                            <span>SKEDE ${current.step}</span>
+                            <span>//</span>
+                            <span>${current.goal}</span>
+                        </div>
+                        <h3 class="text-xl sm:text-2xl font-semibold">${current.name}</h3>
+                        <p class="text-inkMuted leading-relaxed text-sm sm:text-base">
+                            ${current.description}
+                        </p>
+                        <div class="pt-3">
+                            <div class="bg-paperDark border-l-2 border-terracotta px-4 py-3 rounded-r">
+                                <div class="font-mono text-[10px] text-inkMuted uppercase mb-1">NYCKELFRÅGA ATT STÄLLA</div>
+                                <p class="text-sm font-medium text-ink italic">${current.keyQuestion}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 bg-paperDark/50 border border-line rounded-lg p-5">
+                        <div class="font-mono text-xs text-blueprint uppercase font-semibold mb-3">
+                            TYPISKA KOMMUNIKATIONSVERKTYG I FASEN
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            ${current.deliverables.map(d => `
+                                <span class="px-3 py-1.5 bg-paper border border-line rounded text-xs font-medium text-ink">
+                                    ${d}
+                                </span>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // RENDERING AV SEKTION 5: CHECKLISTA
+        // ==========================================
+        function toggleCheckItem(id) {
+            if (checkedItems.has(id)) {
+                checkedItems.delete(id);
+            } else {
+                checkedItems.add(id);
+            }
+            renderChecklist();
+        }
+
+        function resetChecklist() {
+            checkedItems.clear();
+            renderChecklist();
+        }
+
+        function renderChecklist() {
+            const container = document.getElementById('checklist-items');
+            container.innerHTML = checklistData.map(item => {
+                const isChecked = checkedItems.has(item.id);
+                return `
+                    <label onclick="toggleCheckItem('${item.id}')"
+                        class="flex items-start gap-4 p-4 rounded-lg border cursor-pointer transition-all select-none ${
+                            isChecked
+                            ? 'bg-blueprint/5 border-blueprint'
+                            : 'bg-paper border-line hover:border-inkMuted'
+                        }">
+                        <div class="mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors ${
+                            isChecked ? 'bg-blueprint border-blueprint text-white' : 'border-inkMuted bg-white'
+                        }">
+                            ${isChecked ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>' : ''}
+                        </div>
+                        <div>
+                            <div class="font-semibold text-sm ${isChecked ? 'text-blueprint' : 'text-ink'}">${item.title}</div>
+                            <p class="text-xs text-inkMuted mt-1 leading-relaxed">${item.desc}</p>
+                        </div>
+                    </label>
+                `;
+            }).join('');
+
+            // Uppdatera poäng & feedback
+            const total = checklistData.length;
+            const count = checkedItems.size;
+            const pct = Math.round((count / total) * 100);
+
+            document.getElementById('score-badge').textContent = `${count} / ${total}`;
+            const bar = document.getElementById('score-bar');
+            bar.style.width = `${pct}%`;
+
+            const feedback = document.getElementById('score-feedback');
+            if (count === 0) {
+                bar.className = "h-full bg-blueprint transition-all duration-300";
+                feedback.innerHTML = `
+                    <h4 class="font-semibold text-base text-ink">Börja bocka av dina förberedelser</h4>
+                    <p class="text-sm text-inkMuted leading-relaxed">Gå igenom punkterna till vänster för att se hur väl förberedd din presentation är för att skapa förståelse och engagemang.</p>
+                `;
+            } else if (count <= 3) {
+                bar.className = "h-full bg-terracotta transition-all duration-300";
+                feedback.innerHTML = `
+                    <h4 class="font-semibold text-base text-terracotta">Tidigt utkast — risk för missförstånd</h4>
+                    <p class="text-sm text-inkMuted leading-relaxed">Du har en grund på plats, men riskerar att fastna i tekniska ritningar eller fackspråk. Se över hur du tydligare lyfter fram den mänskliga upplevelsen.</p>
+                `;
+            } else if (count <= 6) {
+                bar.className = "h-full bg-blueprint transition-all duration-300";
+                feedback.innerHTML = `
+                    <h4 class="font-semibold text-base text-blueprint">God grund — finslipa dialogen</h4>
+                    <p class="text-sm text-inkMuted leading-relaxed">Presentationen har en tydlig struktur och bra visuellt stöd. Dubbelkolla de sista punkterna för att säkerställa att mottagaren enkelt kan bidra i samtalet.</p>
+                `;
+            } else {
+                bar.className = "h-full bg-emerald-700 transition-all duration-300";
+                feedback.innerHTML = `
+                    <h4 class="font-semibold text-base text-emerald-800">Utmärkt kommunikativ skärpa!</h4>
+                    <p class="text-sm text-inkMuted leading-relaxed">Ditt material förenar arkitektonisk precision med mänsklig begriplighet. Du har alla förutsättningar för ett konstruktivt och inspirerande möte.</p>
+                `;
+            }
+        }
+
+        // Initiera alla sektioner vid sidladdning
+        window.onload = function() {
+            renderJargon();
+            renderMedia();
+            renderAudience();
+            renderTimeline();
+            renderChecklist();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Systemarkitektur – Bolåne- & Delningssystem</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Mermaid.js via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Anpassad bakgrundsraster för ritytan */
+        .canvas-grid-light {
+            background-color: #f8fafc;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        .canvas-grid-dark {
+            background-color: #0b1120;
+            background-image: radial-gradient(#1e293b 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        /* Förhindra markering vid panorering */
+        #viewport {
+            cursor: grab;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+        #viewport:active {
+            cursor: grabbing;
+        }
+
+        /* Tydlig styling av Mermaid-subgrafer (de 4 arkitekturlagren) */
+        #diagram-output svg {
+            max-width: none !important;
+            height: auto;
+            overflow: visible;
+        }
+
+        /* Ljust tema – Lagerfärger på subgrafer */
+        html:not(.dark) #diagram-output .cluster rect {
+            rx: 14px;
+            ry: 14px;
+            stroke-width: 2px !important;
+        }
+        html:not(.dark) #diagram-output #Aktorer rect {
+            fill: #eff6ff !important;
+            stroke: #3b82f6 !important;
+        }
+        html:not(.dark) #diagram-output #Granssnitt rect {
+            fill: #f0fdf4 !important;
+            stroke: #10b981 !important;
+        }
+        html:not(.dark) #diagram-output #Karnsystem rect {
+            fill: #fefce8 !important;
+            stroke: #eab308 !important;
+        }
+        html:not(.dark) #diagram-output #Data rect {
+            fill: #faf5ff !important;
+            stroke: #a855f7 !important;
+        }
+
+        /* Mörkt tema – Lagerfärger på subgrafer */
+        html.dark #diagram-output .cluster rect {
+            rx: 14px;
+            ry: 14px;
+            stroke-width: 2px !important;
+        }
+        html.dark #diagram-output #Aktorer rect {
+            fill: rgba(30, 58, 138, 0.28) !important;
+            stroke: #60a5fa !important;
+        }
+        html.dark #diagram-output #Granssnitt rect {
+            fill: rgba(6, 78, 59, 0.28) !important;
+            stroke: #34d399 !important;
+        }
+        html.dark #diagram-output #Karnsystem rect {
+            fill: rgba(113, 63, 18, 0.28) !important;
+            stroke: #facc15 !important;
+        }
+        html.dark #diagram-output #Data rect {
+            fill: rgba(88, 28, 135, 0.28) !important;
+            stroke: #c084fc !important;
+        }
+
+        /* Subgraf-rubriker */
+        #diagram-output .cluster-label span {
+            font-weight: 700 !important;
+            font-size: 14px !important;
+            letter-spacing: 0.01em;
+        }
+        html.dark #diagram-output .cluster-label span {
+            color: #f1f5f9 !important;
+        }
+        html:not(.dark) #diagram-output .cluster-label span {
+            color: #0f172a !important;
+        }
+
+        /* Noder */
+        #diagram-output .node rect,
+        #diagram-output .node polygon,
+        #diagram-output .node path {
+            rx: 8px;
+            ry: 8px;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans transition-colors duration-200">
+
+    <!-- Toppbar / Verktygsfält -->
+    <header class="h-16 shrink-0 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-4 flex items-center justify-between gap-2 z-30 shadow-sm">
+        <!-- Vänster: Titel & Badge -->
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
+                </svg>
+            </div>
+            <div class="truncate">
+                <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">Systemarkitektur – Bolåne- & Delningssystem</h1>
+                <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block truncate">Interaktiv Mermaid-visualisering • 4 arkitekturlager</p>
+            </div>
+        </div>
+
+        <!-- Höger: Åtgärder -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <!-- Export SVG -->
+            <button id="btn-export-svg" title="Ladda ner som vektorbaserad SVG" class="px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span>SVG</span>
+            </button>
+
+            <!-- Export PNG -->
+            <button id="btn-export-png" title="Ladda ner som högupplöst PNG" class="px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span>PNG</span>
+            </button>
+
+            <div class="h-6 w-px bg-slate-200 dark:bg-slate-700 mx-0.5"></div>
+
+            <!-- Tema-växlare -->
+            <button id="btn-theme" title="Växla mellan ljust och mörkt tema" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" aria-label="Växla tema">
+                <!-- Sol (visas i mörkt läge) -->
+                <svg id="icon-sun" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                <!-- Måne (visas i ljust läge) -->
+                <svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+            </button>
+
+            <!-- Öppna/stäng Mermaid-kodpanel -->
+            <button id="btn-toggle-code" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-1.5 shadow-sm transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                </svg>
+                <span>Mermaid-kod</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Huvudområde: Rityta + Hopfällbar Kodpanel -->
+    <main class="flex-1 flex relative overflow-hidden">
+
+        <!-- Interaktiv Rityta (Viewport) -->
+        <div id="viewport" class="flex-1 relative overflow-hidden canvas-grid-light dark:canvas-grid-dark flex items-center justify-center">
+            
+            <!-- Transform-container för Zoom & Pan -->
+            <div id="canvas-transform" class="origin-center transition-transform duration-75 ease-out will-change-transform p-12">
+                <div id="diagram-output" class="flex items-center justify-center"></div>
+            </div>
+
+            <!-- Lager-legend (uppe till vänster) -->
+            <div class="hidden md:flex flex-col gap-1.5 absolute top-4 left-4 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm pointer-events-none">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-0.5">Arkitekturlager</span>
+                <div class="flex items-center gap-2 text-xs font-medium">
+                    <span class="w-3 h-3 rounded-full bg-blue-500 inline-block"></span>
+                    <span>1. Aktörer & Externa Parter</span>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-medium">
+                    <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span>
+                    <span>2. Presentations- & Integrationslager</span>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-medium">
+                    <span class="w-3 h-3 rounded-full bg-yellow-500 inline-block"></span>
+                    <span>3. Kärnsystem & Affärslogik</span>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-medium">
+                    <span class="w-3 h-3 rounded-full bg-purple-500 inline-block"></span>
+                    <span>4. Data & Dokumenthantering</span>
+                </div>
+            </div>
+
+            <!-- Flytande Zoom-kontroller (nere till vänster/mitten) -->
+            <div class="absolute bottom-5 left-1/2 -translate-x-1/2 md:left-5 md:translate-x-0 flex items-center gap-1 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-2xl p-1.5 shadow-lg z-20">
+                <button id="btn-zoom-out" title="Zooma ut" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4" />
+                    </svg>
+                </button>
+                <span id="zoom-level" class="text-xs font-mono font-semibold w-12 text-center select-none">100%</span>
+                <button id="btn-zoom-in" title="Zooma in" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                </button>
+                <div class="h-5 w-px bg-slate-200 dark:bg-slate-700 mx-1"></div>
+                <button id="btn-zoom-reset" title="Återställ och centrera vy" class="px-2.5 py-1.5 rounded-xl text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
+                    Återställ vy
+                </button>
+            </div>
+
+            <!-- Hjälptips nere till höger -->
+            <div class="hidden lg:block absolute bottom-5 right-5 text-xs text-slate-400 dark:text-slate-500 bg-white/80 dark:bg-slate-900/80 backdrop-blur px-3 py-1.5 rounded-xl border border-slate-200/60 dark:border-slate-800/60 pointer-events-none">
+                Dra med musen för att panorera • Scrolla för att zooma
+            </div>
+        </div>
+
+        <!-- Hopfällbar Sidopanel för Mermaid-kod -->
+        <aside id="code-drawer" class="w-full sm:w-[420px] md:w-[460px] shrink-0 border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col z-20 transition-all duration-300 shadow-2xl fixed inset-y-16 right-0 sm:static sm:inset-auto translate-x-full sm:translate-x-0 hidden">
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div>
+                    <h2 class="text-sm font-bold">Mermaid-källkod</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Redigera koden för att uppdatera diagrammet i realtid</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button id="btn-copy-code" title="Kopiera Mermaid-kod" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">
+                        Kopiera
+                    </button>
+                    <button id="btn-reset-code" title="Återställ originalkod" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">
+                        Original
+                    </button>
+                    <button id="btn-close-code" title="Stäng panel" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Felmeddelande vid ogiltig syntax -->
+            <div id="syntax-error" class="hidden mx-4 mt-3 p-3 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-xs text-red-700 dark:text-red-300 font-mono"></div>
+
+            <!-- Kodredigerare -->
+            <div class="flex-1 p-4 flex flex-col">
+                <textarea id="mermaid-editor" spellcheck="false" class="flex-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-3.5 font-mono text-xs leading-relaxed text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
+            </div>
+        </aside>
+
+        <!-- Notis / Toast-meddelande -->
+        <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+            Meddelande
+        </div>
+    </main>
+
+    <script>
+        // Exakt Mermaid-kod som ska renderas direkt vid start
+        const INITIAL_MERMAID_CODE = `flowchart TD
+    subgraph Aktorer["1. Aktörer & Externa Parter"]
+        KT["Kundtjänst & Handläggare"]
+        PK["Privatkund"]
+        FO["Företag / Partner"]
+        AB["Andra Banker"]
+    end
+
+    subgraph Granssnitt["2. Presentations- & Integrationslager"]
+        IGUI["Internt GUI (Handläggarportal)"]
+        EGUI["Externt GUI (Kund- & Partnerwebb)"]
+        EAPI["Externt API (API Gateway & Bank-hubb)"]
+    end
+
+    subgraph Karnsystem["3. Kärnsystem & Affärslogik"]
+        AH["Ärendehantering (Case Management)"]
+        IAPI["Internt API (Orchestrator)"]
+        BER["Beräknaren (KALP & LTV)"]
+    end
+
+    subgraph Data["4. Data & Dokumenthantering"]
+        DOK["Inskanning & Utskrift (OCR / PDF)"]
+        DB[("Databas (Ansökningar, Bud & Bilagor)")]
+    end
+
+    KT <-->|"Telefon / Stöd"| PK
+    KT --> IGUI
+    PK --> EGUI
+    FO --> EGUI
+    FO -->|"B2B API"| EAPI
+    EAPI <-->|"Delar ansökan / Bud"| AB
+
+    IGUI --> IAPI
+    EGUI --> EAPI
+    EAPI --> IAPI
+
+    IAPI <--> AH
+    IAPI <--> BER
+
+    IGUI <-->|"Skanna / Skriv ut"| DOK
+    AH <-->|"Bilagor & PDF"| DOK
+    AH --> DB
+    IAPI <--> DB
+    DOK --> DB`;
+
+        // DOM-element
+        const htmlEl = document.documentElement;
+        const editorEl = document.getElementById('mermaid-editor');
+        const outputEl = document.getElementById('diagram-output');
+        const syntaxErrorEl = document.getElementById('syntax-error');
+        const viewportEl = document.getElementById('viewport');
+        const transformEl = document.getElementById('canvas-transform');
+        const zoomLevelEl = document.getElementById('zoom-level');
+        const codeDrawerEl = document.getElementById('code-drawer');
+        const toastEl = document.getElementById('toast');
+
+        // Tillstånd för Zoom & Panorering
+        let scale = 1;
+        let translateX = 0;
+        let translateY = 0;
+        let isDragging = false;
+        let startX = 0;
+        let startY = 0;
+        let renderCounter = 0;
+
+        // Visa diskret notis
+        function showToast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.remove('opacity-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toastEl.classList.add('opacity-0');
+            }, 2400);
+        }
+
+        // Initiera Mermaid beroende på valt tema
+        function initMermaid(isDark) {
+            mermaid.initialize({
+                startOnLoad: false,
+                securityLevel: 'loose',
+                theme: isDark ? 'dark' : 'base',
+                fontFamily: 'Inter, system-ui, sans-serif',
+                flowchart: {
+                    useMaxWidth: false,
+                    htmlLabels: true,
+                    curve: 'basis',
+                    padding: 20,
+                    nodeSpacing: 45,
+                    rankSpacing: 65
+                },
+                themeVariables: isDark ? {
+                    primaryColor: '#1e293b',
+                    primaryTextColor: '#f8fafc',
+                    primaryBorderColor: '#64748b',
+                    lineColor: '#94a3b8',
+                    secondaryColor: '#0f172a',
+                    tertiaryColor: '#1e293b',
+                    edgeLabelBackground: '#0f172a',
+                    fontSize: '14px'
+                } : {
+                    primaryColor: '#ffffff',
+                    primaryTextColor: '#0f172a',
+                    primaryBorderColor: '#94a3b8',
+                    lineColor: '#475569',
+                    secondaryColor: '#f8fafc',
+                    tertiaryColor: '#f1f5f9',
+                    edgeLabelBackground: '#ffffff',
+                    fontSize: '14px'
+                }
+            });
+        }
+
+        // Rendera Mermaid-kod till SVG
+        async function renderDiagram(code, fitAfterRender = false) {
+            try {
+                syntaxErrorEl.classList.add('hidden');
+                renderCounter++;
+                const id = `mermaid-svg-${renderCounter}`;
+                const { svg } = await mermaid.render(id, code.trim());
+                outputEl.innerHTML = svg;
+
+                // Säkerställ att SVG har tydliga dimensioner för export och centrering
+                const svgEl = outputEl.querySelector('svg');
+                if (svgEl) {
+                    const bbox = svgEl.getBBox();
+                    if (!svgEl.getAttribute('viewBox') && bbox.width > 0 && bbox.height > 0) {
+                        svgEl.setAttribute('viewBox', `${bbox.x - 16} ${bbox.y - 16} ${bbox.width + 32} ${bbox.height + 32}`);
+                    }
+                    if (fitAfterRender) {
+                        fitDiagramToViewport();
+                    }
+                }
+            } catch (err) {
+                syntaxErrorEl.textContent = 'Syntaxfel i Mermaid-koden: ' + (err.message || err);
+                syntaxErrorEl.classList.remove('hidden');
+            }
+        }
+
+        // Anpassa zoom så att diagrammet får plats snyggt i fönstret vid start / återställning
+        function fitDiagramToViewport() {
+            const svgEl = outputEl.querySelector('svg');
+            if (!svgEl) return;
+
+            const vw = viewportEl.clientWidth;
+            const vh = viewportEl.clientHeight;
+            const rect = svgEl.getBoundingClientRect();
+            const rawW = rect.width / scale;
+            const rawH = rect.height / scale;
+
+            if (rawW > 0 && rawH > 0) {
+                const padding = 80;
+                const scaleX = (vw - padding) / rawW;
+                const scaleY = (vh - padding) / rawH;
+                scale = Math.min(Math.max(Math.min(scaleX, scaleY), 0.35), 1.15);
+            } else {
+                scale = 0.9;
+            }
+            translateX = 0;
+            translateY = 0;
+            updateTransform();
+        }
+
+        // Uppdatera CSS-transform för zoom och panorering
+        function updateTransform() {
+            transformEl.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+            zoomLevelEl.textContent = `${Math.round(scale * 100)}%`;
+        }
+
+        // Zooma mot centrum
+        function zoomBy(delta) {
+            scale = Math.min(Math.max(scale + delta, 0.25), 3.0);
+            updateTransform();
+        }
+
+        // Mus-panorering
+        viewportEl.addEventListener('mousedown', (e) => {
+            if (e.button !== 0) return;
+            isDragging = true;
+            startX = e.clientX - translateX;
+            startY = e.clientY - translateY;
+            transformEl.classList.remove('transition-transform', 'duration-75');
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            translateX = e.clientX - startX;
+            translateY = e.clientY - startY;
+            updateTransform();
+        });
+
+        window.addEventListener('mouseup', () => {
+            if (isDragging) {
+                isDragging = false;
+                transformEl.classList.add('transition-transform', 'duration-75');
+            }
+        });
+
+        // Touch-panorering för mobil/surfplatta
+        viewportEl.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) {
+                isDragging = true;
+                startX = e.touches[0].clientX - translateX;
+                startY = e.touches[0].clientY - translateY;
+                transformEl.classList.remove('transition-transform', 'duration-75');
+            }
+        }, { passive: true });
+
+        viewportEl.addEventListener('touchmove', (e) => {
+            if (!isDragging || e.touches.length !== 1) return;
+            translateX = e.touches[0].clientX - startX;
+            translateY = e.touches[0].clientY - startY;
+            updateTransform();
+        }, { passive: true });
+
+        viewportEl.addEventListener('touchend', () => {
+            isDragging = false;
+            transformEl.classList.add('transition-transform', 'duration-75');
+        });
+
+        // Scrollhjul för zoom
+        viewportEl.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const zoomFactor = e.deltaY < 0 ? 0.1 : -0.1;
+            zoomBy(zoomFactor);
+        }, { passive: false });
+
+        // Zoom-knappar
+        document.getElementById('btn-zoom-in').addEventListener('click', () => zoomBy(0.15));
+        document.getElementById('btn-zoom-out').addEventListener('click', () => zoomBy(-0.15));
+        document.getElementById('btn-zoom-reset').addEventListener('click', () => {
+            fitDiagramToViewport();
+            showToast('Vyn återställd');
+        });
+
+        // Tema-hantering (Systempreference + manuell växling)
+        function setTheme(dark) {
+            if (dark) {
+                htmlEl.classList.add('dark');
+                document.getElementById('icon-sun').classList.remove('hidden');
+                document.getElementById('icon-moon').classList.add('hidden');
+            } else {
+                htmlEl.classList.remove('dark');
+                document.getElementById('icon-sun').classList.add('hidden');
+                document.getElementById('icon-moon').classList.remove('hidden');
+            }
+            initMermaid(dark);
+            renderDiagram(editorEl.value, false);
+        }
+
+        document.getElementById('btn-theme').addEventListener('click', () => {
+            const isCurrentlyDark = htmlEl.classList.contains('dark');
+            setTheme(!isCurrentlyDark);
+        });
+
+        // Sidopanel för Mermaid-kod
+        const btnToggleCode = document.getElementById('btn-toggle-code');
+        function toggleCodeDrawer(forceOpen = null) {
+            const isHidden = codeDrawerEl.classList.contains('hidden');
+            const shouldOpen = forceOpen !== null ? forceOpen : isHidden;
+
+            if (shouldOpen) {
+                codeDrawerEl.classList.remove('hidden');
+                requestAnimationFrame(() => {
+                    codeDrawerEl.classList.remove('translate-x-full');
+                });
+            } else {
+                codeDrawerEl.classList.add('translate-x-full');
+                setTimeout(() => {
+                    codeDrawerEl.classList.add('hidden');
+                }, 250);
+            }
+        }
+
+        btnToggleCode.addEventListener('click', () => toggleCodeDrawer());
+        document.getElementById('btn-close-code').addEventListener('click', () => toggleCodeDrawer(false));
+
+        // Realtidsredigering av Mermaid-kod (med debounce)
+        let debounceTimer;
+        editorEl.addEventListener('input', () => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                renderDiagram(editorEl.value, false);
+            }, 350);
+        });
+
+        // Kopiera kod (med fallback enligt säkerhetskrav)
+        document.getElementById('btn-copy-code').addEventListener('click', () => {
+            editorEl.select();
+            try {
+                document.execCommand('copy');
+                showToast('Mermaid-kod kopierad till urklipp');
+            } catch (e) {
+                showToast('Kunde inte kopiera automatiskt');
+            }
+        });
+
+        // Återställ originalkod
+        document.getElementById('btn-reset-code').addEventListener('click', () => {
+            editorEl.value = INITIAL_MERMAID_CODE;
+            renderDiagram(INITIAL_MERMAID_CODE, true);
+            showToast('Originalkoden återställd');
+        });
+
+        // Förbered fristående SVG-sträng med inbäddad styling för export
+        function getStyledSvgString() {
+            const svgEl = outputEl.querySelector('svg');
+            if (!svgEl) return null;
+
+            const clone = svgEl.cloneNode(true);
+            const isDark = htmlEl.classList.contains('dark');
+
+            // Säkerställ xmlns
+            clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+
+            // Bädda in lagerfärger direkt i SVG:en så att nedladdad fil ser likadan ut
+            const styleTag = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+            styleTag.textContent = `
+                svg { font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; background-color: ${isDark ? '#0b1120' : '#ffffff'}; }
+                .cluster rect { rx: 14px; ry: 14px; stroke-width: 2px; }
+                #Aktorer rect { fill: ${isDark ? '#172554' : '#eff6ff'} !important; stroke: ${isDark ? '#60a5fa' : '#3b82f6'} !important; }
+                #Granssnitt rect { fill: ${isDark ? '#064e3b' : '#f0fdf4'} !important; stroke: ${isDark ? '#34d399' : '#10b981'} !important; }
+                #Karnsystem rect { fill: ${isDark ? '#422006' : '#fefce8'} !important; stroke: ${isDark ? '#facc15' : '#eab308'} !important; }
+                #Data rect { fill: ${isDark ? '#3b0764' : '#faf5ff'} !important; stroke: ${isDark ? '#c084fc' : '#a855f7'} !important; }
+            `;
+            clone.insertBefore(styleTag, clone.firstChild);
+
+            // Beräkna dimensioner
+            const bbox = svgEl.getBBox();
+            const width = Math.ceil(bbox.width + 48);
+            const height = Math.ceil(bbox.height + 48);
+            clone.setAttribute('viewBox', `${bbox.x - 24} ${bbox.y - 24} ${width} ${height}`);
+            clone.setAttribute('width', width);
+            clone.setAttribute('height', height);
+
+            const serializer = new XMLSerializer();
+            return {
+                svgString: serializer.serializeToString(clone),
+                width,
+                height,
+                isDark
+            };
+        }
+
+        // Exportera som SVG
+        document.getElementById('btn-export-svg').addEventListener('click', () => {
+            const data = getStyledSvgString();
+            if (!data) return;
+
+            const blob = new Blob([data.svgString], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'bolanesystem-arkitektur.svg';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('SVG-fil nedladdad');
+        });
+
+        // Exportera som högupplöst PNG (3x skala)
+        document.getElementById('btn-export-png').addEventListener('click', () => {
+            const data = getStyledSvgString();
+            if (!data) return;
+
+            const scaleFactor = 3; // Hög upplösning för presentationer/slides
+            const canvas = document.createElement('canvas');
+            canvas.width = data.width * scaleFactor;
+            canvas.height = data.height * scaleFactor;
+            const ctx = canvas.getContext('2d');
+
+            const img = new Image();
+            // Använd UTF-8 SVG data-URI för säker rendering utan CORS-taint
+            const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(data.svgString);
+
+            img.onload = () => {
+                ctx.fillStyle = data.isDark ? '#0b1120' : '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                canvas.toBlob((blob) => {
+                    if (!blob) return;
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'bolanesystem-arkitektur.png';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    showToast('Högupplöst PNG nedladdad');
+                }, 'image/png');
+            };
+
+            img.onerror = () => {
+                showToast('Kunde inte generera PNG – prova SVG-exporten');
+            };
+
+            img.src = svgDataUrl;
+        });
+
+        // Initiera vid sidladdning
+        window.addEventListener('DOMContentLoaded', () => {
+            editorEl.value = INITIAL_MERMAID_CODE;
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            setTheme(prefersDark);
+            setTimeout(fitDiagramToViewport, 120);
+        });
+
+        window.addEventListener('resize', () => {
+            fitDiagramToViewport();
+        });
+    </script>
+</body>
+</html>

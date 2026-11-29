@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="sv" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NKP-nätverk & Residuality Theory – Interaktiv Arkitektursimulator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            blueprint: {
+              50: '#f4f7fa',
+              100: '#e6edf4',
+              200: '#c7d8e8',
+              300: '#97b7d4',
+              400: '#6092bd',
+              500: '#3b74a5',
+              600: '#2b5b8a',
+              700: '#244970',
+              800: '#213f5e',
+              900: '#1f364f',
+              950: '#0d1824',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Arkitektoniskt bakgrundsrutnät */
+    .arch-grid-light {
+      background-size: 24px 24px;
+      background-image: 
+        linear-gradient(to right, rgba(30, 58, 138, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 58, 138, 0.04) 1px, transparent 1px);
+    }
+    .arch-grid-dark {
+      background-size: 24px 24px;
+      background-image: 
+        linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+    }
+
+    /* Anpassade skjutreglage */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      margin-top: -6px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Pulsering för aktiva noder */
+    @keyframes nodePulse {
+      0% { transform: scale(1); opacity: 0.75; }
+      70% { transform: scale(1.55); opacity: 0; }
+      100% { transform: scale(1.55); opacity: 0; }
+    }
+    .node-pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: nodePulse 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+
+    /* Stressor-blixt animering */
+    @keyframes stressorFlash {
+      0% { stroke-width: 8px; opacity: 1; }
+      100% { stroke-width: 1px; opacity: 0; }
+    }
+    .stressor-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: stressorFlash 0.8s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 arch-grid-light dark:arch-grid-dark min-h-screen transition-colors duration-200 selection:bg-blueprint-500 selection:text-white">
+
+  <!-- TOPPNAVIGERING -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-blueprint-600 dark:bg-blueprint-500 flex items-center justify-center text-white font-mono font-bold shadow-sm">
+          NKP
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+            NKP-nätverk &amp; Residuality Theory
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
+            Interaktiv simulator för komplexitet, attraktorer &amp; antifragil mjukvaruarkitektur
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a href="#teori-sektion" class="hidden md:inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          Teori &amp; Arkitekturkoppling
+        </a>
+        <!-- Temaväxlare -->
+        <button id="themeToggle" type="button" aria-label="Växla ljust/mörkt tema" class="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition shadow-sm">
+          <!-- Sol-ikon (visas i mörkt läge) -->
+          <svg id="sunIcon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+          </svg>
+          <!-- Mån-ikon (visas i ljust läge) -->
+          <svg id="moonIcon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- SNABBVAL / PRESETS -->
+    <section aria-label="Arkitekturscenarier" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-blueprint-600 dark:text-blueprint-400 font-semibold">Arkitektoniska Arketyper (Presets)</span>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Välj ett typfall för att se hur kopplingsgrad (K) och känslighet (P) styr systemets stabilitet.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+          <button type="button" data-preset="edge" class="preset-btn text-left p-2.5 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-emerald-900 dark:text-emerald-300">Edge of Chaos</span>
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-200/70 dark:bg-emerald-800 text-emerald-900 dark:text-emerald-200">N=12 K=2 P=0.50</span>
+            </div>
+            <p class="text-[11px] text-emerald-700 dark:text-emerald-400 mt-0.5">Antifragil balans &amp; tydliga attraktorer</p>
+          </button>
+
+          <button type="button" data-preset="monolith" class="preset-btn text-left p-2.5 rounded-xl border border-rose-200 dark:border-rose-800/60 bg-rose-50/70 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-rose-900 dark:text-rose-300">Monolit / Spagetti</span>
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-200/70 dark:bg-rose-800 text-rose-900 dark:text-rose-200">N=14 K=6 P=0.50</span>
+            </div>
+            <p class="text-[11px] text-rose-700 dark:text-rose-400 mt-0.5">Kaotisk lavineffekt vid minsta ändring</p>
+          </button>
+
+          <button type="button" data-preset="rigid" class="preset-btn text-left p-2.5 rounded-xl border border-sky-200 dark:border-sky-800/60 bg-sky-50/70 dark:bg-sky-950/30 hover:bg-sky-100 dark:hover:bg-sky-900/40 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-sky-900 dark:text-sky-300">Stelt / Överreglerat</span>
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-200/70 dark:bg-sky-800 text-sky-900 dark:text-sky-200">N=12 K=1 P=0.15</span>
+            </div>
+            <p class="text-[11px] text-sky-700 dark:text-sky-400 mt-0.5">Fruset system – anpassar sig inte</p>
+          </button>
+
+          <button type="button" data-preset="residual" class="preset-btn text-left p-2.5 rounded-xl border border-amber-200 dark:border-amber-800/60 bg-amber-50/70 dark:bg-amber-950/30 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-amber-900 dark:text-amber-300">Residual Kluster</span>
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-200/70 dark:bg-amber-800 text-amber-900 dark:text-amber-200">N=12 K=2 (Isolerad)</span>
+            </div>
+            <p class="text-[11px] text-amber-700 dark:text-amber-400 mt-0.5">Frikopplade rester stoppar spridning</p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- HUVUDARBETSOMRÅDE: 3-KOLUMNS LAYOUT PÅ DESKTOP -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- KOLUMN 1: REGLAGE & FASREGIM (4 kolumner) -->
+      <div class="lg:col-span-4 space-y-6">
+
+        <!-- Parametrar N, K, P -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">1. Nätverksparametrar</h2>
+            <span id="topologyBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Slumpgraf</span>
+          </div>
+
+          <!-- Reglage N -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between items-baseline">
+              <label for="sliderN" class="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                N – Noder (Komponenter)
+              </label>
+              <span id="valN" class="font-mono text-sm font-bold text-blueprint-600 dark:text-blueprint-400 bg-blueprint-50 dark:bg-blueprint-950 px-2 py-0.5 rounded">12</span>
+            </div>
+            <input id="sliderN" type="range" min="4" max="20" value="12" class="w-full accent-blueprint-600 bg-slate-200 dark:bg-slate-700 rounded-lg" />
+            <p class="text-xs text-slate-500 dark:text-slate-400">Antal tjänster, moduler eller arkitektoniska byggstenar (4–20).</p>
+          </div>
+
+          <!-- Reglage K -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between items-baseline">
+              <label for="sliderK" class="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                K – Kopplingar (Beroenden)
+              </label>
+              <span id="valK" class="font-mono text-sm font-bold text-blueprint-600 dark:text-blueprint-400 bg-blueprint-50 dark:bg-blueprint-950 px-2 py-0.5 rounded">2</span>
+            </div>
+            <input id="sliderK" type="range" min="1" max="8" value="2" class="w-full accent-blueprint-600 bg-slate-200 dark:bg-slate-700 rounded-lg" />
+            <p class="text-xs text-slate-500 dark:text-slate-400">Antal inkommande beroenden som styr varje komponents tillstånd.</p>
+          </div>
+
+          <!-- Reglage P -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between items-baseline">
+              <label for="sliderP" class="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                P – Bias (Aktiveringssannolikhet)
+              </label>
+              <span id="valP" class="font-mono text-sm font-bold text-blueprint-600 dark:text-blueprint-400 bg-blueprint-50 dark:bg-blueprint-950 px-2 py-0.5 rounded">0.50</span>
+            </div>
+            <input id="sliderP" type="range" min="0.05" max="0.95" step="0.05" value="0.50" class="w-full accent-blueprint-600 bg-slate-200 dark:bg-slate-700 rounded-lg" />
+            <p class="text-xs text-slate-500 dark:text-slate-400">Sannolikhet att en boolesk regel ger utdata <code class="font-mono">1</code> (hög volatilitet vid 0.50).</p>
+          </div>
+
+          <!-- Åtgärdsknappar -->
+          <div class="pt-2 grid grid-cols-2 gap-2.5">
+            <button id="btnPlayPause" type="button" class="col-span-2 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-semibold text-sm bg-blueprint-600 hover:bg-blueprint-700 text-white shadow-sm transition">
+              <span id="playPauseIcon">▶</span>
+              <span id="playPauseText">Starta simulering</span>
+            </button>
+
+            <button id="btnStep" type="button" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl font-medium text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 transition">
+              <span>⏭</span>
+              <span>Stega (+1 tick)</span>
+            </button>
+
+            <button id="btnStressor" type="button" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl font-semibold text-xs sm:text-sm bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition">
+              <span>⚡</span>
+              <span>Injicera Stressor</span>
+            </button>
+
+            <button id="btnRegenerate" type="button" class="col-span-2 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl font-medium text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-dashed border-slate-300 dark:border-slate-700 transition">
+              <span>↻</span>
+              <span>Slumpa nytt nätverk (N, K, P)</span>
+            </button>
+          </div>
+
+          <!-- Hastighetsreglage -->
+          <div class="pt-1 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span>Simuleringshastighet:</span>
+            <div class="flex gap-1">
+              <button type="button" data-speed="900" class="speed-btn px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Långsam</button>
+              <button type="button" data-speed="450" class="speed-btn px-2 py-1 rounded bg-blueprint-100 dark:bg-blueprint-900 text-blueprint-700 dark:text-blueprint-300 font-semibold">Normal</button>
+              <button type="button" data-speed="160" class="speed-btn px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Snabb</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- FASREGIM-INDIKATOR (K vs Kc) -->
+        <div id="regimeCard" class="bg-white dark:bg-slate-900 rounded-2xl border-2 border-emerald-400/70 dark:border-emerald-600/60 p-5 shadow-sm transition-colors">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Fasregim (Kauffman)</span>
+            <span id="regimeBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200">
+              Edge of Chaos
+            </span>
+          </div>
+
+          <h3 id="regimeTitle" class="text-base font-bold text-slate-900 dark:text-white">
+            Kritiskt / Gränsen mot kaos (K ≈ K<sub>c</sub>)
+          </h3>
+          <p id="regimeDesc" class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+            Optimal balans mellan stabilitet och anpassningsförmåga. Störningar sprider sig kontrollerat och nätverket landar i tydliga attraktorer.
+          </p>
+
+          <!-- Matematisk jämförelse -->
+          <div class="mt-4 p-3 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 font-mono text-xs space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="text-slate-500 dark:text-slate-400">Kritisk tröskel K<sub>c</sub> = 1 / 2P(1-P):</span>
+              <span id="valKc" class="font-bold text-slate-900 dark:text-white">2.00</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-slate-500 dark:text-slate-400">Aktuellt K / Kritiskt K<sub>c</sub>:</span>
+              <span id="valRatio" class="font-bold text-emerald-600 dark:text-emerald-400">1.00 (Kritisk)</span>
+            </div>
+            <!-- Visuell mätare -->
+            <div class="pt-1">
+              <div class="h-2.5 w-full rounded-full bg-gradient-to-r from-sky-400 via-emerald-400 to-rose-500 relative overflow-hidden">
+                <div id="regimeMarker" class="absolute top-0 bottom-0 w-1.5 bg-slate-900 dark:bg-white shadow ring-2 ring-white dark:ring-slate-900 transition-all duration-300" style="left: 50%;"></div>
+              </div>
+              <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                <span>Fruset (K &lt; K<sub>c</sub>)</span>
+                <span>Edge (K ≈ K<sub>c</sub>)</span>
+                <span>Kaotiskt (K &gt; K<sub>c</sub>)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KOLUMN 2: INTERAKTIV NÄTVERKSGRAF (5 kolumner) -->
+      <div class="lg:col-span-5 space-y-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">2. Komponentnätverk</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Klicka på valfri nod för att flippa tillstånd (injicera stressor)</p>
+            </div>
+            <div class="flex items-center gap-3 text-xs font-mono">
+              <span class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block shadow-sm"></span>
+                <span>Aktiv (1)</span>
+              </span>
+              <span class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-slate-300 dark:bg-slate-700 border border-slate-400 dark:border-slate-500 inline-block"></span>
+                <span>Inaktiv (0)</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- SVG Grafbehållare -->
+          <div class="relative w-full aspect-square max-h-[460px] mx-auto my-2 select-none">
+            <svg id="networkSvg" viewBox="0 0 500 500" class="w-full h-full overflow-visible">
+              <defs>
+                <!-- Pilspetsar för riktade beroenden -->
+                <marker id="arrow-normal" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 10 5 L 0 8.5 z" class="fill-slate-400/60 dark:fill-slate-500/60" />
+                </marker>
+                <marker id="arrow-active" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 10 5 L 0 8.5 z" class="fill-emerald-500 dark:fill-emerald-400" />
+                </marker>
+                <marker id="arrow-highlight" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 10 5 L 0 8.5 z" class="fill-amber-500" />
+                </marker>
+              </defs>
+              <g id="edgesLayer"></g>
+              <g id="nodesLayer"></g>
+            </svg>
+
+            <!-- Flytande statusindikator i hörnet -->
+            <div class="absolute bottom-1 left-1 right-1 flex items-center justify-between pointer-events-none text-[11px] font-mono text-slate-500 dark:text-slate-400 bg-white/80 dark:bg-slate-900/80 backdrop-blur px-2.5 py-1.5 rounded-lg border border-slate-200/70 dark:border-slate-800">
+              <span>Steg (Tick): <strong id="tickCounter" class="text-slate-900 dark:text-white">0</strong></span>
+              <span>Aktiva noder: <strong id="activeRatio" class="text-emerald-600 dark:text-emerald-400">0/12</strong></span>
+              <span>Ändrade sist: <strong id="hammingDist" class="text-amber-600 dark:text-amber-400">0</strong></span>
+            </div>
+          </div>
+
+          <!-- Nod-inspektör (visas vid hovring/klick) -->
+          <div id="nodeInspector" class="mt-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-slate-700 dark:text-slate-200">Nodinspektör</span>
+              <span class="text-[11px] text-slate-400">Hovra eller klicka på en nod i grafen</span>
+            </div>
+            <p id="inspectorBody" class="text-slate-500 dark:text-slate-400 mt-1">
+              Varje nod har en slumpad boolesk sanningstabell baserad på sina K inkommande kopplingar och aktiveringsbias P.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- KOLUMN 3: TILLSTÅNDSHISTORIK & ATTRAKTORSPÅRARE (3 kolumner) -->
+      <div class="lg:col-span-3 space-y-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm flex flex-col">
+          <div class="pb-3 border-b border-slate-100 dark:border-slate-800">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">3. Attraktorspårare</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Tillståndshistorik (senaste 25 ticks)</p>
+          </div>
+
+          <!-- Attraktor-statusruta -->
+          <div id="attractorBox" class="mt-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 transition-colors">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Systemtillstånd</span>
+              <span id="attractorBadge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">
+                Söker...
+              </span>
+            </div>
+            <p id="attractorTitle" class="text-sm font-bold text-slate-900 dark:text-white mt-1">
+              Transient fas (Övergång)
+            </p>
+            <p id="attractorDetail" class="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-snug">
+              Stega eller starta simuleringen för att se om systemet landar i en stabil attraktor.
+            </p>
+          </div>
+
+          <!-- Bit-grid / State Matrix -->
+          <div class="mt-4">
+            <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-1.5 px-1">
+              <span>Tick</span>
+              <span>Noder (C1 → C<span id="matrixMaxN">12</span>)</span>
+            </div>
+            <div id="stateMatrixContainer" class="space-y-1 max-h-[370px] overflow-y-auto pr-1 font-mono text-[10px]">
+              <!-- Rader genereras dynamiskt med JS -->
+            </div>
+          </div>
+
+          <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+            <strong>Tips:</strong> När systemet hittat en attraktor (markerad i lila/grönt), klicka på <em>Injicera Stressor</em>. Återgår systemet till samma attraktor (resilient) eller hoppar det till en ny (attraktorbyte)?
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- PEDAGOGISK SEKTION: KOPPLING TILL MJUKVARUARKITEKTUR & RESIDUALITY THEORY -->
+    <section id="teori-sektion" class="pt-4 space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+        <div class="max-w-3xl">
+          <span class="text-xs font-mono uppercase tracking-wider text-blueprint-600 dark:text-blueprint-400 font-semibold">Teoretisk grund &amp; Arkitekturtillämpning</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-1">
+            Hur NKP-modellen förklarar Antifragil Mjukvaruarkitektur
+          </h2>
+          <p class="text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+            Inom komplexitetsvetenskap skapade biologen <strong>Stuart Kauffman</strong> <em>Random Boolean Networks (NK-modeller)</em> för att förstå hur gener reglerar varandra och skapar stabila celltyper. <strong>Barry O'Reilly</strong> överförde detta till mjukvaruarkitektur i <em>Residuality Theory</em>: ett mjukvarusystem är ett komplext nätverk där komponenter påverkar varandra under ständig press från omvärlden.
+          </p>
+        </div>
+
+        <!-- 3 kort för N, K och P -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
+          <div class="p-5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
+            <div class="w-9 h-9 rounded-lg bg-blueprint-100 dark:bg-blueprint-900/60 text-blueprint-700 dark:text-blueprint-300 font-mono font-bold flex items-center justify-center mb-3">
+              N
+            </div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Noder = Komponenter &amp; Rester</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+              Representerar de arkitektoniska byggstenarna i ditt system – till exempel mikrotjänster, moduler, databaser eller isolerade <strong>rester (residues)</strong>. Varje nod kan befinna sig i ett aktivt/påverkat tillstånd (<code class="font-mono">1</code>) eller ett vilande/opåverkat tillstånd (<code class="font-mono">0</code>).
+            </p>
+          </div>
+
+          <div class="p-5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
+            <div class="w-9 h-9 rounded-lg bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 font-mono font-bold flex items-center justify-center mb-3">
+              K
+            </div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Kopplingar = Beroenden &amp; Coupling</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+              Antalet andra komponenter som en nod lyssnar på eller är beroende av. När <strong>K är högt</strong> (tät koppling / monolit) skapar en enda ändring kaskadeffekter genom hela arkitekturen. Genom att bryta ut <em>rester</em> sänker vi det effektiva K-värdet och isolerar fel.
+            </p>
+          </div>
+
+          <div class="p-5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
+            <div class="w-9 h-9 rounded-lg bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300 font-mono font-bold flex items-center justify-center mb-3">
+              P
+            </div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Bias = Känslighet &amp; Förändringsbenägenhet</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+              Sannolikheten att en komponents interna logik triggar en tillståndsförändring utifrån sina indata. Vid <strong>P = 0.50</strong> är systemet maximalt känsligt för förändringar i indata, medan extremt lågt eller högt P (t.ex. 0.10 eller 0.90) skapar tröghet och dämpar signaler.
+            </p>
+          </div>
+        </div>
+
+        <!-- Förklaring av Attraktorer & Stressorer -->
+        <div class="mt-6 pt-6 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="space-y-2">
+            <h4 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+              Vad är en Attraktor i ett mjukvarusystem?
+            </h4>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              Trots att ett nätverk med <code class="font-mono">N = 12</code> noder har <code class="font-mono">2¹² = 4 096</code> möjliga tillstånd, besöker systemet bara en bråkdel av dem. Efter en övergångsfas (transient) faller systemet in i ett begränsat, återkommande beteendemönster – en <strong>attraktor</strong> (antingen ett helt statiskt tillstånd eller en cykel av längd <em>L</em>). I en verksamhet motsvarar attraktorer systemets faktiska driftlägen (t.ex. <em>normaldrift</em>, <em>köhantering vid hög last</em> eller <em>manuellt reservläge</em>).
+            </p>
+          </div>
+
+          <div class="space-y-2">
+            <h4 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+              Stressorer &amp; Design av Rester (Residues)
+            </h4>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              När du klickar på en nod eller trycker på <strong>Injicera Stressor</strong> simulerar du en oväntad händelse (t.ex. en ny lagregel, ett API-bortfall eller en plötslig trafikspik). Om systemet befinner sig vid <em>Edge of Chaos</em> (<code class="font-mono">K ≈ K<sub>c</sub></code>) har det precis lagom många attraktorer för att absorbera chocken utan att kollapsa i kaos – och de komponenter som bär upp systemet tvärs över dessa attraktorer utgör arkitekturens <strong>rester</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400 dark:text-slate-500">
+    Interaktiv pedagogisk simulator baserad på Stuart Kauffmans NK-modell &amp; Barry O'Reillys Residuality Theory.
+  </footer>
+
+  <script>
+    /**
+     * NKP-NÄTVERK SIMULATOR (Random Boolean Network)
+     * Hanterar tillstånd, booleska sanningstabeller, attraktordetektering och SVG-rendering.
+     */
+    (function () {
+      // --- DOM-referenser ---
+      const htmlEl = document.documentElement;
+      const themeToggle = document.getElementById('themeToggle');
+
+      const sliderN = document.getElementById('sliderN');
+      const sliderK = document.getElementById('sliderK');
+      const sliderP = document.getElementById('sliderP');
+      const valN = document.getElementById('valN');
+      const valK = document.getElementById('valK');
+      const valP = document.getElementById('valP');
+      const topologyBadge = document.getElementById('topologyBadge');
+
+      const btnPlayPause = document.getElementById('btnPlayPause');
+      const playPauseIcon = document.getElementById('playPauseIcon');
+      const playPauseText = document.getElementById('playPauseText');
+      const btnStep = document.getElementById('btnStep');
+      const btnStressor = document.getElementById('btnStressor');
+      const btnRegenerate = document.getElementById('btnRegenerate');
+      const speedBtns = document.querySelectorAll('.speed-btn');
+      const presetBtns = document.querySelectorAll('.preset-btn');
+
+      const regimeCard = document.getElementById('regimeCard');
+      const regimeBadge = document.getElementById('regimeBadge');
+      const regimeTitle = document.getElementById('regimeTitle');
+      const regimeDesc = document.getElementById('regimeDesc');
+      const valKc = document.getElementById('valKc');
+      const valRatio = document.getElementById('valRatio');
+      const regimeMarker = document.getElementById('regimeMarker');
+
+      const edgesLayer = document.getElementById('edgesLayer');
+      const nodesLayer = document.getElementById('nodesLayer');
+      const tickCounter = document.getElementById('tickCounter');
+      const activeRatio = document.getElementById('activeRatio');
+      const hammingDist = document.getElementById('hammingDist');
+      const inspectorBody = document.getElementById('inspectorBody');
+
+      const attractorBox = document.getElementById('attractorBox');
+      const attractorBadge = document.getElementById('attractorBadge');
+      const attractorTitle = document.getElementById('attractorTitle');
+      const attractorDetail = document.getElementById('attractorDetail');
+      const matrixMaxN = document.getElementById('matrixMaxN');
+      const stateMatrixContainer = document.getElementById('stateMatrixContainer');
+
+      // --- Simuleringsstate ---
+      let state = {
+        N: 12,
+        K: 2,
+        P: 0.50,
+        clusteredMode: false, // Används för "Residual Kluster"-preset
+        nodes: [],            // [{ id, state, inputs: [], truthTable: [], x, y }]
+        tick: 0,
+        history: [],          // [{ tick, bits: [...], hash: "...", isAttractor: false, cycleLen: 0 }]
+        isRunning: false,
+        intervalMs: 450,
+        timerId: null,
+        lastHamming: 0,
+        hoveredNodeId: null,
+        flashedNodeId: null
+      };
+
+      // Arkitektoniska komponentnamn för pedagogisk tydlighet
+      const componentNames = [
+        'PortalUI', 'AuthGate', 'LoanEngine', 'CreditCheck',
+        'ShareAPI', 'CoreDB', 'RiskCalc', 'NotifySvc',
+        'DocParser', 'AuditLog', 'RateFeed', 'ConsentMgr',
+        'Ledger', 'CacheNode', 'QueueBus', 'Billing',
+        'KYC_Svc', 'Scoring', 'PartnerGW', 'Archive'
+      ];
+
+      // --- Temahantering (Systempreferens + Manuell växling) ---
+      function initTheme() {
+        const savedTheme = localStorage.getItem('nkp-theme');
+        if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          htmlEl.classList.add('dark');
+        } else {
+          htmlEl.classList.remove('dark');
+        }
+      }
+
+      themeToggle.addEventListener('click', () => {
+        htmlEl.classList.toggle('dark');
+        localStorage.setItem('nkp-theme', htmlEl.classList.contains('dark') ? 'dark' : 'light');
+        renderGraph();
+      });
+
+      // --- Generera NKP-nätverk ---
+      function buildNetwork(clustered = false) {
+        state.clusteredMode = clustered;
+        const { N, K, P } = state;
+
+        // Se till att K inte överstiger N - 1
+        const effectiveK = Math.min(K, N - 1);
+        if (effectiveK !== K) {
+          state.K = effectiveK;
+          sliderK.value = effectiveK;
+          valK.textContent = effectiveK;
+        }
+        sliderK.max = Math.min(8, N - 1);
+
+        topologyBadge.textContent = clustered ? 'Isolerade kluster (Rester)' : 'Slumpgraf (RBN)';
+
+        const newNodes = [];
+        const centerX = 250;
+        const centerY = 250;
+        const radius = N > 15 ? 195 : 180;
+
+        // Dela in i 3 kluster om clusteredMode är aktivt
+        const clusterCount = 3;
+
+        for (let i = 0; i < N; i++) {
+          const angle = (2 * Math.PI * i) / N - Math.PI / 2;
+          const x = centerX + radius * Math.cos(angle);
+          const y = centerY + radius * Math.sin(angle);
+
+          // Välj K distinkta inkommande noder
+          let candidates = [];
+          if (clustered) {
+            const myCluster = i % clusterCount;
+            candidates = Array.from({ length: N }, (_, idx) => idx)
+              .filter(idx => idx !== i && (idx % clusterCount === myCluster));
+            // Fallback om klustret är för litet
+            if (candidates.length < effectiveK) {
+              candidates = Array.from({ length: N }, (_, idx) => idx).filter(idx => idx !== i);
+            }
+          } else {
+            candidates = Array.from({ length: N }, (_, idx) => idx).filter(idx => idx !== i);
+          }
+
+          // Blanda kandidater och ta K stycken
+          for (let j = candidates.length - 1; j > 0; j--) {
+            const r = Math.floor(Math.random() * (j + 1));
+            [candidates[j], candidates[r]] = [candidates[r], candidates[j]];
+          }
+          const inputs = candidates.slice(0, effectiveK).sort((a, b) => a - b);
+
+          // Skapa boolesk sanningstabell med 2^K rader baserat på bias P
+          const tableSize = Math.pow(2, effectiveK);
+          const truthTable = new Array(tableSize);
+          for (let t = 0; t < tableSize; t++) {
+            truthTable[t] = Math.random() < P ? 1 : 0;
+          }
+
+          // Initialtillstånd (balanserat så det finns aktivitet att observera)
+          const initialState = Math.random() < 0.5 ? 1 : 0;
+
+          newNodes.push({
+            id: i,
+            name: componentNames[i] || `Comp_${i + 1}`,
+            cluster: i % clusterCount,
+            state: initialState,
+            inputs,
+            truthTable,
+            x,
+            y
+          });
+        }
+
+        state.nodes = newNodes;
+        state.tick = 0;
+        state.history = [];
+        state.lastHamming = 0;
+        matrixMaxN.textContent = N;
+
+        recordCurrentState();
+        updateRegimeUI();
+        renderAll();
+      }
+
+      // --- Beräkna nästa steg (1 tick) ---
+      function stepSimulation() {
+        const nextStates = new Array(state.N);
+        let changedCount = 0;
+
+        for (let i = 0; i < state.N; i++) {
+          const node = state.nodes[i];
+          // Bygg binärt index från inkommande noders nuvarande tillstånd
+          let tableIndex = 0;
+          for (let bit = 0; bit < node.inputs.length; bit++) {
+            const sourceId = node.inputs[bit];
+            const sourceVal = state.nodes[sourceId].state;
+            tableIndex = (tableIndex << 1) | sourceVal;
+          }
+          const newVal = node.truthTable[tableIndex];
+          nextStates[i] = newVal;
+          if (newVal !== node.state) {
+            changedCount++;
+          }
+        }
+
+        // Applicera uppdatering synkront
+        for (let i = 0; i < state.N; i++) {
+          state.nodes[i].state = nextStates[i];
+        }
+
+        state.tick++;
+        state.lastHamming = changedCount;
+        recordCurrentState();
+        renderAll();
+      }
+
+      // --- Spara tillstånd i historik & detektera attraktorer ---
+      function recordCurrentState() {
+        const bits = state.nodes.map(n => n.state);
+        const hash = bits.join('');
+
+        // Kontrollera om exakt detta tillstånd redan förekommit i historiken
+        let foundIndex = -1;
+        for (let i = state.history.length - 1; i >= 0; i--) {
+          if (state.history[i].hash === hash) {
+            foundIndex = i;
+            break;
+          }
+        }
+
+        let isAttractor = false;
+        let cycleLen = 0;
+
+        if (foundIndex !== -1) {
+          isAttractor = true;
+          cycleLen = state.history.length - foundIndex;
+          // Markera alla steg i denna cykel som del av attraktorn
+          for (let i = foundIndex; i < state.history.length; i++) {
+            state.history[i].isAttractor = true;
+            state.history[i].cycleLen = cycleLen;
+          }
+        }
+
+        state.history.push({
+          tick: state.tick,
+          bits,
+          hash,
+          isAttractor,
+          cycleLen
+        });
+
+        // Behåll de senaste 25 stegen för tydlig visning
+        if (state.history.length > 25) {
+          state.history.shift();
+        }
+      }
+
+      // --- Injicera Stressor (Flippa specifik nod eller slumpnod) ---
+      function injectStressor(targetNodeId = null) {
+        const id = targetNodeId !== null
+          ? targetNodeId
+          : Math.floor(Math.random() * state.N);
+
+        const node = state.nodes[id];
+        if (!node) return;
+
+        node.state = node.state === 1 ? 0 : 1;
+        state.flashedNodeId = id;
+        state.lastHamming = 1;
+
+        // Nollställ attraktormarkering på senaste posten eftersom en extern störning skett
+        recordCurrentState();
+        renderAll();
+
+        setTimeout(() => {
+          state.flashedNodeId = null;
+        }, 850);
+      }
+
+      // --- Uppdatera Fasregim (K vs Kc) ---
+      function updateRegimeUI() {
+        const { K, P } = state;
+        const denominator = 2 * P * (1 - P);
+        const Kc = denominator > 0 ? 1 / denominator : 99;
+        const ratio = K / Kc;
+
+        valKc.textContent = Kc.toFixed(2);
+
+        // Positionera markören på mätaren (0% = ratio 0.2, 50% = ratio 1.0, 100% = ratio 2.2)
+        const clampedPercent = Math.max(4, Math.min(96, ((ratio - 0.2) / 2.0) * 100));
+        regimeMarker.style.left = `${clampedPercent}%`;
+
+        // Rensa gamla ramfärger
+        regimeCard.classList.remove(
+          'border-sky-400/70', 'dark:border-sky-600/60',
+          'border-emerald-400/70', 'dark:border-emerald-600/60',
+          'border-rose-400/70', 'dark:border-rose-600/60'
+        );
+        regimeBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full';
+
+        if (ratio < 0.82) {
+          // FRUSET / ORDNAT
+          regimeCard.classList.add('border-sky-400/70', 'dark:border-sky-600/60');
+          regimeBadge.classList.add('bg-sky-100', 'dark:bg-sky-900/60', 'text-sky-800', 'dark:text-sky-200');
+          regimeBadge.textContent = 'Ordnat / Fruset';
+          regimeTitle.innerHTML = 'Fruset tillstånd (K &lt; K<sub>c</sub>)';
+          regimeDesc.textContent = 'Störningar dör ut nästan omedelbart. Arkitekturen är stabil men stel och oförmögen att anpassa sig till nya krav.';
+          valRatio.className = 'font-bold text-sky-600 dark:text-sky-400';
+          valRatio.textContent = `${ratio.toFixed(2)} (Under kritisk)`;
+        } else if (ratio <= 1.25) {
+          // EDGE OF CHAOS
+          regimeCard.classList.add('border-emerald-400/70', 'dark:border-emerald-600/60');
+          regimeBadge.classList.add('bg-emerald-100', 'dark:bg-emerald-900/60', 'text-emerald-800', 'dark:text-emerald-200');
+          regimeBadge.textContent = 'Edge of Chaos';
+          regimeTitle.innerHTML = 'Kritiskt / Gränsen mot kaos (K ≈ K<sub>c</sub>)';
+          regimeDesc.textContent = 'Optimal balans mellan ordning och flexibilitet. Systemet skapar meningsfulla attraktorer och kan absorbera stressorer genom rester.';
+          valRatio.className = 'font-bold text-emerald-600 dark:text-emerald-400';
+          valRatio.textContent = `${ratio.toFixed(2)} (Kritisk balans)`;
+        } else {
+          // KAOTISKT
+          regimeCard.classList.add('border-rose-400/70', 'dark:border-rose-600/60');
+          regimeBadge.classList.add('bg-rose-100', 'dark:bg-rose-900/60', 'text-rose-800', 'dark:text-rose-200');
+          regimeBadge.textContent = 'Kaotiskt';
+          regimeTitle.innerHTML = 'Kaotiskt tillstånd (K &gt; K<sub>c</sub>)';
+          regimeDesc.textContent = 'Fjärilseffekt! Minsta stressor i en komponent skapar okontrollerade laviner genom hela systemet utan stabila attraktorer.';
+          valRatio.className = 'font-bold text-rose-600 dark:text-rose-400';
+          valRatio.textContent = `${ratio.toFixed(2)} (Över kritisk)`;
+        }
+      }
+
+      // --- Rendera SVG-graf ---
+      function renderGraph() {
+        const isDark = htmlEl.classList.contains('dark');
+        edgesLayer.innerHTML = '';
+        nodesLayer.innerHTML = '';
+
+        const hovered = state.hoveredNodeId;
+
+        // 1. Rita riktade kopplingar (Edges)
+        state.nodes.forEach(targetNode => {
+          targetNode.inputs.forEach(sourceId => {
+            const sourceNode = state.nodes[sourceId];
+            if (!sourceNode) return;
+
+            const isHighlighted = hovered !== null && (hovered === targetNode.id || hovered === sourceNode.id);
+            const isSourceActive = sourceNode.state === 1;
+
+            // Beräkna en lätt böjd kurva så dubbelriktade pilar inte överlappar
+            const dx = targetNode.x - sourceNode.x;
+            const dy = targetNode.y - sourceNode.y;
+            const mx = (sourceNode.x + targetNode.x) / 2 - dy * 0.12;
+            const my = (sourceNode.y + targetNode.y) / 2 + dx * 0.12;
+
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', `M ${sourceNode.x} ${sourceNode.y} Q ${mx} ${my} ${targetNode.x} ${targetNode.y}`);
+            path.setAttribute('fill', 'none');
+
+            if (isHighlighted) {
+              path.setAttribute('stroke', '#f59e0b');
+              path.setAttribute('stroke-width', '2.5');
+              path.setAttribute('marker-end', 'url(#arrow-highlight)');
+            } else if (isSourceActive) {
+              path.setAttribute('stroke', isDark ? 'rgba(52, 211, 153, 0.55)' : 'rgba(16, 185, 129, 0.55)');
+              path.setAttribute('stroke-width', '1.8');
+              path.setAttribute('marker-end', 'url(#arrow-active)');
+            } else {
+              path.setAttribute('stroke', isDark ? 'rgba(148, 163, 184, 0.22)' : 'rgba(100, 116, 139, 0.25)');
+              path.setAttribute('stroke-width', '1.2');
+              path.setAttribute('marker-end', 'url(#arrow-normal)');
+            }
+
+            edgesLayer.appendChild(path);
+          });
+        });
+
+        // 2. Rita Noder
+        const nodeRadius = state.N > 15 ? 18 : 22;
+
+        state.nodes.forEach(node => {
+          const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          g.setAttribute('class', 'cursor-pointer transition-transform');
+          g.addEventListener('click', () => injectStressor(node.id));
+          g.addEventListener('mouseenter', () => {
+            state.hoveredNodeId = node.id;
+            updateInspector(node);
+            renderGraph();
+          });
+          g.addEventListener('mouseleave', () => {
+            state.hoveredNodeId = null;
+            renderGraph();
+          });
+
+          // Pulserande ring om noden är aktiv (1)
+          if (node.state === 1) {
+            const pulse = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            pulse.setAttribute('cx', node.x);
+            pulse.setAttribute('cy', node.y);
+            pulse.setAttribute('r', nodeRadius);
+            pulse.setAttribute('fill', 'none');
+            pulse.setAttribute('stroke', '#10b981');
+            pulse.setAttribute('stroke-width', '2.5');
+            pulse.setAttribute('class', 'node-pulse-ring');
+            g.appendChild(pulse);
+          }
+
+          // Stressor-blixtring om noden precis flippades
+          if (state.flashedNodeId === node.id) {
+            const flash = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            flash.setAttribute('cx', node.x);
+            flash.setAttribute('cy', node.y);
+            flash.setAttribute('r', nodeRadius + 6);
+            flash.setAttribute('fill', 'none');
+            flash.setAttribute('stroke', '#f59e0b');
+            flash.setAttribute('class', 'stressor-ring');
+            g.appendChild(flash);
+          }
+
+          // Kluster-markering (ytterring i Residual-läge)
+          if (state.clusteredMode) {
+            const clusterColors = ['#3b82f6', '#a855f7', '#f59e0b'];
+            const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            ring.setAttribute('cx', node.x);
+            ring.setAttribute('cy', node.y);
+            ring.setAttribute('r', nodeRadius + 4);
+            ring.setAttribute('fill', 'none');
+            ring.setAttribute('stroke', clusterColors[node.cluster % clusterColors.length]);
+            ring.setAttribute('stroke-width', '1.5');
+            ring.setAttribute('stroke-dasharray', '3 2');
+            g.appendChild(ring);
+          }
+
+          // Huvudcirkel
+          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          circle.setAttribute('cx', node.x);
+          circle.setAttribute('cy', node.y);
+          circle.setAttribute('r', nodeRadius);
+
+          if (node.state === 1) {
+            circle.setAttribute('fill', isDark ? '#059669' : '#10b981');
+            circle.setAttribute('stroke', isDark ? '#6ee7b7' : '#047857');
+          } else {
+            circle.setAttribute('fill', isDark ? '#1e293b' : '#f1f5f9');
+            circle.setAttribute('stroke', isDark ? '#475569' : '#94a3b8');
+          }
+          circle.setAttribute('stroke-width', state.hoveredNodeId === node.id ? '3' : '2');
+          g.appendChild(circle);
+
+          // Tillståndstext (1 eller 0) i mitten
+          const stateText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          stateText.setAttribute('x', node.x);
+          stateText.setAttribute('y', node.y + 4);
+          stateText.setAttribute('text-anchor', 'middle');
+          stateText.setAttribute('font-family', 'JetBrains Mono, monospace');
+          stateText.setAttribute('font-size', '12');
+          stateText.setAttribute('font-weight', '700');
+          stateText.setAttribute('fill', node.state === 1 ? '#ffffff' : (isDark ? '#cbd5e1' : '#334155'));
+          stateText.textContent = node.state;
+          g.appendChild(stateText);
+
+          // Komponentetikett utanför cirkeln
+          const angle = Math.atan2(node.y - 250, node.x - 250);
+          const labelDist = nodeRadius + 16;
+          const lx = node.x + labelDist * Math.cos(angle);
+          const ly = node.y + labelDist * Math.sin(angle) + 3;
+
+          const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          label.setAttribute('x', lx);
+          label.setAttribute('y', ly);
+          label.setAttribute('text-anchor', Math.cos(angle) > 0.2 ? 'start' : (Math.cos(angle) < -0.2 ? 'end' : 'middle'));
+          label.setAttribute('font-family', 'Inter, sans-serif');
+          label.setAttribute('font-size', '10');
+          label.setAttribute('font-weight', '600');
+          label.setAttribute('fill', isDark ? '#94a3b8' : '#475569');
+          label.textContent = `C${node.id + 1}:${node.name}`;
+          g.appendChild(label);
+
+          nodesLayer.appendChild(g);
+        });
+      }
+
+      // --- Uppdatera Nod-inspektör ---
+      function updateInspector(node) {
+        const inputNames = node.inputs.map(id => `C${id + 1} (${state.nodes[id].state})`).join(', ');
+        const onesCount = node.truthTable.filter(v => v === 1).length;
+        inspectorBody.innerHTML = `
+          <span class="font-mono font-bold text-slate-900 dark:text-white">C${node.id + 1}: ${node.name}</span> — 
+          Tillstånd: <strong class="${node.state === 1 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500'}">${node.state}</strong>.<br/>
+          Lyssnar på (${node.inputs.length} st): <span class="font-mono text-[11px]">${inputNames || 'Inga'}</span>. 
+          Sanningstabell: <span class="font-mono">${onesCount}/${node.truthTable.length}</span> regler ger 1.
+        `;
+      }
+
+      // --- Rendera Tillståndshistorik & Attraktorstatus ---
+      function renderHistory() {
+        const activeCount = state.nodes.filter(n => n.state === 1).length;
+        tickCounter.textContent = state.tick;
+        activeRatio.textContent = `${activeCount}/${state.N}`;
+        hammingDist.textContent = state.lastHamming;
+
+        const latest = state.history[state.history.length - 1];
+
+        // Uppdatera Attraktor-rutan
+        attractorBox.classList.remove(
+          'border-purple-400', 'dark:border-purple-600', 'bg-purple-50/70', 'dark:bg-purple-950/30',
+          'border-slate-200', 'dark:border-slate-700', 'bg-slate-50', 'dark:bg-slate-800/60'
+        );
+
+        if (latest && latest.isAttractor) {
+          attractorBox.classList.add('border-purple-400', 'dark:border-purple-600', 'bg-purple-50/70', 'dark:bg-purple-950/30');
+          attractorBadge.className = 'text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-purple-200 dark:bg-purple-800 text-purple-900 dark:text-purple-100';
+          attractorBadge.textContent = latest.cycleLen === 1 ? 'Fast punkt (L=1)' : `Cykel (L=${latest.cycleLen})`;
+          attractorTitle.textContent = latest.cycleLen === 1
+            ? 'Attraktor hittad: Statisk jämvikt'
+            : `Attraktor hittad: Cykel av längd ${latest.cycleLen}`;
+          attractorDetail.textContent = latest.cycleLen === 1
+            ? 'Systemet har stabiliserats i ett fast driftläge. Injicera en stressor för att testa om det återhämtar sig!'
+            : `Systemet pendlar nu stabilt mellan ${latest.cycleLen} återkommande tillstånd.`;
+        } else {
+          attractorBox.classList.add('border-slate-200', 'dark:border-slate-700', 'bg-slate-50', 'dark:bg-slate-800/60');
+          attractorBadge.className = 'text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200';
+          attractorBadge.textContent = 'Transient';
+          attractorTitle.textContent = 'Övergångsfas (Söker attraktor)';
+          attractorDetail.textContent = state.K > 3 && state.P > 0.3 && state.P < 0.7
+            ? 'Högt K gör att systemet vandrar länge eller fastnar i kaos utan korta attraktorer.'
+            : 'Nätverket bearbetar tillståndsförändringar på väg mot en stabil attraktor.';
+        }
+
+        // Rendera Bit-grid (nyaste överst)
+        stateMatrixContainer.innerHTML = '';
+        const reversed = [...state.history].reverse();
+
+        reversed.forEach((entry, idx) => {
+          const row = document.createElement('div');
+          row.className = `flex items-center justify-between gap-2 px-1.5 py-1 rounded ${
+            idx === 0
+              ? 'bg-blueprint-50 dark:bg-blueprint-950/80 ring-1 ring-blueprint-300 dark:ring-blueprint-700 font-bold'
+              : entry.isAttractor
+                ? 'bg-purple-50/60 dark:bg-purple-950/30'
+                : ''
+          }`;
+
+          const tickLabel = document.createElement('span');
+          tickLabel.className = 'w-9 shrink-0 text-slate-500 dark:text-slate-400';
+          tickLabel.textContent = `#${entry.tick}`;
+
+          const cellsWrap = document.createElement('div');
+          cellsWrap.className = 'flex-1 grid gap-0.5';
+          cellsWrap.style.gridTemplateColumns = `repeat(${state.N}, minmax(0, 1fr))`;
+
+          entry.bits.forEach(bit => {
+            const cell = document.createElement('div');
+            cell.className = `h-3.5 rounded-[2px] flex items-center justify-center text-[9px] ${
+              bit === 1
+                ? (entry.isAttractor ? 'bg-purple-500 text-white' : 'bg-emerald-500 text-white')
+                : 'bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-600'
+            }`;
+            cell.textContent = state.N <= 14 ? bit : '';
+            cellsWrap.appendChild(cell);
+          });
+
+          row.appendChild(tickLabel);
+          row.appendChild(cellsWrap);
+          stateMatrixContainer.appendChild(row);
+        });
+      }
+
+      function renderAll() {
+        renderGraph();
+        renderHistory();
+      }
+
+      // --- Starta / Pausa automatisk simulering ---
+      function setRunning(run) {
+        state.isRunning = run;
+        if (state.timerId) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+        }
+        if (run) {
+          playPauseIcon.textContent = '⏸';
+          playPauseText.textContent = 'Pausa simulering';
+          btnPlayPause.classList.remove('bg-blueprint-600', 'hover:bg-blueprint-700');
+          btnPlayPause.classList.add('bg-slate-700', 'hover:bg-slate-800');
+          state.timerId = setInterval(stepSimulation, state.intervalMs);
+        } else {
+          playPauseIcon.textContent = '▶';
+          playPauseText.textContent = 'Starta simulering';
+          btnPlayPause.classList.remove('bg-slate-700', 'hover:bg-slate-800');
+          btnPlayPause.classList.add('bg-blueprint-600', 'hover:bg-blueprint-700');
+        }
+      }
+
+      // --- Event Listeners för Reglage & Knappar ---
+      sliderN.addEventListener('input', (e) => {
+        state.N = parseInt(e.target.value, 10);
+        valN.textContent = state.N;
+        buildNetwork(state.clusteredMode);
+      });
+
+      sliderK.addEventListener('input', (e) => {
+        state.K = parseInt(e.target.value, 10);
+        valK.textContent = state.K;
+        buildNetwork(state.clusteredMode);
+      });
+
+      sliderP.addEventListener('input', (e) => {
+        state.P = parseFloat(e.target.value);
+        valP.textContent = state.P.toFixed(2);
+        buildNetwork(state.clusteredMode);
+      });
+
+      btnPlayPause.addEventListener('click', () => {
+        setRunning(!state.isRunning);
+      });
+
+      btnStep.addEventListener('click', () => {
+        if (state.isRunning) setRunning(false);
+        stepSimulation();
+      });
+
+      btnStressor.addEventListener('click', () => {
+        injectStressor(null);
+      });
+
+      btnRegenerate.addEventListener('click', () => {
+        buildNetwork(state.clusteredMode);
+      });
+
+      speedBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.intervalMs = parseInt(btn.dataset.speed, 10);
+          speedBtns.forEach(b => {
+            b.className = 'speed-btn px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700';
+          });
+          btn.className = 'speed-btn px-2 py-1 rounded bg-blueprint-100 dark:bg-blueprint-900 text-blueprint-700 dark:text-blueprint-300 font-semibold';
+          if (state.isRunning) {
+            setRunning(true);
+          }
+        });
+      });
+
+      // Presets
+      presetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const preset = btn.dataset.preset;
+          let clustered = false;
+
+          if (preset === 'edge') {
+            state.N = 12; state.K = 2; state.P = 0.50;
+          } else if (preset === 'monolith') {
+            state.N = 14; state.K = 6; state.P = 0.50;
+          } else if (preset === 'rigid') {
+            state.N = 12; state.K = 1; state.P = 0.15;
+          } else if (preset === 'residual') {
+            state.N = 12; state.K = 2; state.P = 0.50;
+            clustered = true;
+          }
+
+          sliderN.value = state.N;
+          valN.textContent = state.N;
+          sliderK.max = Math.min(8, state.N - 1);
+          sliderK.value = state.K;
+          valK.textContent = state.K;
+          sliderP.value = state.P;
+          valP.textContent = state.P.toFixed(2);
+
+          buildNetwork(clustered);
+          if (!state.isRunning) {
+            setRunning(true);
+          }
+        });
+      });
+
+      // --- Initiera applikationen ---
+      initTheme();
+      buildNetwork(false);
+    })();
+  </script>
+</body>
+</html>
