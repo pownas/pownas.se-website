@@ -90,6 +90,9 @@
       }
 
       .page-shell > header nav label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
         padding: 0.55rem 0.8rem;
         border: 1px solid var(--line);
         border-radius: 999px;
@@ -97,6 +100,33 @@
         color: var(--ink);
         cursor: pointer;
         font-size: 0.85rem;
+      }
+
+      .page-shell > header nav label svg {
+        width: 1.15rem;
+        height: 1.15rem;
+        overflow: visible;
+      }
+
+      .page-shell > header nav label .sun,
+      .page-shell > header nav label .moon {
+        transform-origin: center;
+        transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+
+      .page-shell > header nav label .moon {
+        transform: rotate(35deg) scale(0.5);
+        opacity: 0;
+      }
+
+      #theme-toggle:checked ~ .page-shell > header nav label .sun {
+        transform: rotate(-35deg) scale(0.5);
+        opacity: 0;
+      }
+
+      #theme-toggle:checked ~ .page-shell > header nav label .moon {
+        transform: none;
+        opacity: 1;
       }
 
       #theme-toggle:focus-visible ~ .page-shell > header nav label,
@@ -136,7 +166,8 @@
         gap: 1.25rem;
       }
 
-      .page-shell > main section {
+      .page-shell > main section,
+      .page-shell > main > nav {
         min-width: 0;
         padding: clamp(1.25rem, 3vw, 1.75rem);
         border: 1px solid var(--line);
@@ -150,9 +181,36 @@
         background: linear-gradient(135deg, var(--surface) 30%, var(--hover-bg));
       }
 
+      .page-shell > main > nav {
+        grid-column: 1 / -1;
+        padding: clamp(1.5rem, 4vw, 2.25rem);
+      }
+
+      .page-shell > main > nav ul {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+      }
+
       .page-shell > main h2 {
         margin: 0 0 0.6rem;
         font-size: 1.2rem;
+      }
+
+      .page-shell > main > nav li {
+        border: 1px solid var(--line);
+        border-radius: 0.8rem;
+        background: var(--surface);
+        transition: border-color 0.2s, background-color 0.2s, transform 0.2s;
+      }
+
+      .page-shell > main > nav li:hover,
+      .page-shell > main > nav li:focus-within {
+        position: relative;
+        z-index: 1;
+        transform: translateY(-2px);
+        border-color: var(--accent);
+        background: var(--hover-bg);
       }
 
       .page-shell > main p {
@@ -198,6 +256,40 @@
         color: var(--accent);
       }
 
+      .page-shell > main > nav li + li {
+        border-top: 0;
+      }
+
+      .page-shell > main > nav li a {
+        position: relative;
+        min-height: 9.5rem;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-start;
+        gap: 0.5rem;
+        padding: 1.1rem;
+      }
+
+      .page-shell > main > nav li a strong {
+        padding-right: 1.5rem;
+        font-size: 1.05rem;
+      }
+
+      .page-shell > main > nav li a span:nth-child(2) {
+        color: var(--muted);
+        font-size: 0.9rem;
+        font-weight: 400;
+        line-height: 1.5;
+      }
+
+      .page-shell > main > nav li a span:last-child {
+        position: absolute;
+        top: 0.9rem;
+        right: 1rem;
+        color: var(--accent);
+        font-size: 1.1rem;
+      }
+
       .page-shell > main section:first-child > a {
         display: inline-flex;
         align-items: center;
@@ -241,6 +333,24 @@
         .page-shell > main section:first-child {
           grid-column: auto;
         }
+
+        .page-shell > main > nav {
+          grid-column: auto;
+        }
+
+        .page-shell > main > nav ul {
+          grid-template-columns: 1fr;
+        }
+
+        .page-shell > main > nav li a {
+          min-height: 7rem;
+        }
+      }
+
+      @media (min-width: 641px) and (max-width: 860px) {
+        .page-shell > main > nav ul {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -264,14 +374,23 @@
             <img src="/favicon.svg" alt="">
             <span>Pownas.se</span>
           </a>
-          <label for="theme-toggle">Växla färgtema</label>
+          <label for="theme-toggle">
+            <span>Växla färgtema</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <g class="sun">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41m13.14-14.14-1.41 1.41"></path>
+              </g>
+              <path class="moon" d="M20.35 15.35A9 9 0 0 1 8.65 3.65 9 9 0 1 0 20.35 15.35Z"></path>
+            </svg>
+          </label>
         </nav>
 
         <p>Jonas Arvidson · utvecklare</p>
         <h1>Teknik, idéer och verktyg.</h1>
         <p>
           En samling projekt, anteckningar och verktyg från det jag utforskar.
-          Välkommen in.
+          Välkommen&nbsp;in!
         </p>
       </header>
 
@@ -289,15 +408,46 @@
           </a>
         </section>
 
-        <section aria-labelledby="explore-heading">
+        <nav aria-labelledby="explore-heading">
           <h2 id="explore-heading">Utforska</h2>
           <ul>
-            <li><a href="https://blog.pownas.se" target="_blank" rel="noopener noreferrer"><span>Blogg</span><span aria-hidden="true">↗</span></a></li>
-            <li><a href="/verktyg/"><span>Verktyg och experiment</span><span aria-hidden="true">→</span></a></li>
-            <li><a href="https://cv.pownas.se" target="_blank" rel="noopener noreferrer"><span>Curriculum Vitae</span><span aria-hidden="true">↗</span></a></li>
-            <li><a href="https://interest.pownas.se" target="_blank" rel="noopener noreferrer"><span>Räntekalkylator</span><span aria-hidden="true">↗</span></a></li>
+            <li>
+              <a href="/kurs/">
+                <strong>Kurser</strong>
+                <span>Sammanfattningar och fördjupningar från kurser jag gått.</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://blog.pownas.se" target="_blank" rel="noopener noreferrer">
+                <strong>Blogg</strong>
+                <span>Artiklar, reflektioner och nya idéer.</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://cv.pownas.se" target="_blank" rel="noopener noreferrer">
+                <strong>CV</strong>
+                <span>Min erfarenhet och professionella bakgrund.</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+            <li>
+              <a href="/verktyg">
+                <strong>Verktyg och experiment</strong>
+                <span>Små verktyg och webbprojekt att utforska.</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://interest.pownas.se" target="_blank" rel="noopener noreferrer">
+                <strong>Räntekalkylator</strong>
+                <span>Räkna på ränta och utforska olika scenarier.</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
           </ul>
-        </section>
+        </nav>
 
         <section aria-labelledby="social-heading">
           <h2 id="social-heading">Hitta mig</h2>
@@ -311,7 +461,7 @@
       </main>
 
       <footer>
-        <p>© <span id="current-year"></span> <a href="https://github.com/pownas" target="_blank" rel="noopener noreferrer">Jonas Arvidson</a></p>
+        <p>© 2023–<span id="current-year"></span> <a href="https://github.com/pownas" target="_blank" rel="noopener noreferrer">Jonas Arvidson</a></p>
         <p>Byggd med HTML och CSS · <a href="https://github.com/pownas/pownas.se-website" target="_blank" rel="noopener noreferrer">GitHub Pages</a></p>
       </footer>
     </div>
