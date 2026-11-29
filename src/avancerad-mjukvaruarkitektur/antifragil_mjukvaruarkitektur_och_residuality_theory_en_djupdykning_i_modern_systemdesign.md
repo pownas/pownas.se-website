@@ -1,5 +1,7 @@
 # Från kaffekoppar till muskler: Så bygger du antifragil mjukvaruarkitektur med Residuality Theory
 
+> [← Tillbaka till kursöversikten: Advanced Software Architect](index.html)
+
 Vi lever i en tid där förändring inte längre är ett undantag – det är normalläget. Ändå bygger vi ofta mjukvarusystem som om vi visste exakt hur framtiden kommer att se ut. Vi samlar in krav, ritar prydliga lådor och hoppas att vår arkitektur ska hålla när verkligheten väl slår till.
 
 Men vad händer när ett nytt lagkrav förändrar spelplanen över en natt? När en konkurrent köps upp, ett tredjeparts-API går ner eller verksamheten plötsligt behöver expandera till ett nytt land?

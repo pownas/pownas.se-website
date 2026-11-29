@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sammanfattning och material från tredagarskursen Advanced Software Architect med Barry O'Reilly.">
+  <title>Advanced Software Architect – kursöversikt</title>
+  <link rel="canonical" href="https://www.pownas.se/avancerad-mjukvaruarkitektur/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="sv_SE">
+  <meta property="og:title" content="Advanced Software Architect – kursöversikt">
+  <meta property="og:description" content="Sammanfattning och interaktiva fördjupningar från tredagarskursen Advanced Software Architect med Barry O'Reilly.">
+  <meta property="og:url" content="https://www.pownas.se/avancerad-mjukvaruarkitektur/">
+  <meta name="twitter:card" content="summary">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f7fb;
+      --surface: #fff;
+      --surface-muted: #eaf0f7;
+      --text: #152238;
+      --muted: #52647a;
+      --line: #d7e0eb;
+      --accent: #176b67;
+      --accent-strong: #10534f;
+      --blue: #264c78;
+      --shadow: 0 18px 48px rgba(20, 42, 68, .09);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0c1421;
+        --surface: #131f2f;
+        --surface-muted: #1a2a3e;
+        --text: #edf4fb;
+        --muted: #afbdcd;
+        --line: #2a3b50;
+        --accent: #6ed0bd;
+        --accent-strong: #9ce5d4;
+        --blue: #9fc2ed;
+        --shadow: 0 18px 48px rgba(0, 0, 0, .2);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background:
+        linear-gradient(rgba(38, 76, 120, .035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(38, 76, 120, .035) 1px, transparent 1px),
+        var(--bg);
+      background-size: 32px 32px;
+      color: var(--text);
+      font: 16px/1.65 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    a { color: inherit; }
+
+    a:focus-visible {
+      outline: 3px solid #e5a84b;
+      outline-offset: 4px;
+      border-radius: 4px;
+    }
+
+    .wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+
+    .topbar {
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(12px);
+    }
+
+    .topbar-inner {
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      font-size: .9rem;
+      font-weight: 750;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #062c2a;
+      font: 750 .8rem/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    .topbar nav { display: flex; gap: 22px; }
+    .topbar nav a { color: var(--muted); font-size: .85rem; text-decoration: none; }
+    .topbar nav a:hover { color: var(--accent); }
+
+    .hero { padding: clamp(52px, 9vw, 100px) 0 52px; }
+
+    .eyebrow {
+      color: var(--accent);
+      font: 700 .75rem/1.4 ui-monospace, SFMono-Regular, Consolas, monospace;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1 {
+      max-width: 860px;
+      margin: 14px 0 20px;
+      font-size: clamp(2.5rem, 6vw, 5rem);
+      letter-spacing: -.055em;
+      line-height: 1.02;
+    }
+
+    .lead { max-width: 770px; color: var(--muted); font-size: clamp(1.05rem, 2vw, 1.25rem); }
+
+    .byline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 18px;
+      margin-top: 28px;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .byline a { color: var(--blue); font-weight: 700; text-underline-offset: 3px; }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      max-width: 760px;
+      margin-top: 42px;
+    }
+
+    .stat {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .stat strong { display: block; font-size: 1.4rem; letter-spacing: -.03em; }
+    .stat span { color: var(--muted); font-size: .78rem; }
+
+    main { padding-bottom: 74px; }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      margin: 0 0 20px;
+    }
+
+    .section-heading h2 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -.035em; }
+    .section-heading p { max-width: 520px; margin: 0; color: var(--muted); font-size: .92rem; }
+    .section { margin-top: 54px; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 18px;
+    }
+
+    .panel, .course-card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .panel { padding: clamp(22px, 4vw, 34px); }
+    .panel h3 { margin-bottom: 10px; font-size: 1.1rem; }
+    .panel p, .panel li { color: var(--muted); }
+    .panel ul { margin: 12px 0 0; padding-left: 20px; }
+    .panel li + li { margin-top: 8px; }
+
+    .method {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .method-step {
+      position: relative;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--surface-muted);
+    }
+
+    .method-step b {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--accent);
+      font: 700 .72rem/1.4 ui-monospace, SFMono-Regular, Consolas, monospace;
+      text-transform: uppercase;
+    }
+
+    .method-step strong { display: block; margin-bottom: 4px; }
+    .method-step span { color: var(--muted); font-size: .84rem; }
+
+    .resilience {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .resilience div { padding: 14px; border-left: 3px solid var(--accent); background: var(--surface-muted); }
+    .resilience strong { display: block; font-size: .9rem; }
+    .resilience span { color: var(--muted); font-size: .78rem; }
+
+    .path {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .path article { padding: 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+    .path b { color: var(--accent); font: 700 .72rem/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .path h3 { margin: 8px 0; font-size: 1.05rem; }
+    .path p { margin: 0; color: var(--muted); font-size: .9rem; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .course-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 215px;
+      padding: 22px;
+      box-shadow: none;
+      text-decoration: none;
+      transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+    }
+
+    .course-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      box-shadow: var(--shadow);
+    }
+
+    .card-top { display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      color: var(--accent);
+      font: 700 .68rem/1.4 ui-monospace, SFMono-Regular, Consolas, monospace;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    .arrow { color: var(--accent); font-size: 1.3rem; }
+    .course-card h3 { margin: 14px 0 7px; font-size: 1.12rem; letter-spacing: -.015em; }
+    .course-card p { margin: 0; color: var(--muted); font-size: .9rem; }
+    .card-meta { margin-top: auto; padding-top: 18px; color: var(--muted); font-size: .76rem; }
+
+    .note {
+      margin-top: 20px;
+      padding: 16px 18px;
+      border-left: 3px solid var(--blue);
+      background: var(--surface-muted);
+      color: var(--muted);
+      font-size: .88rem;
+    }
+
+    footer { border-top: 1px solid var(--line); padding: 24px 0 38px; color: var(--muted); font-size: .82rem; }
+
+    @media (max-width: 760px) {
+      .topbar nav { display: none; }
+      .summary-grid, .path { grid-template-columns: 1fr; }
+      .cards { grid-template-columns: 1fr; }
+      .resilience { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .section-heading { align-items: start; flex-direction: column; }
+    }
+
+    @media (max-width: 480px) {
+      .wrap { width: min(100% - 28px, 1120px); }
+      .hero-stats { gap: 8px; }
+      .stat { padding: 13px; }
+      .stat strong { font-size: 1.15rem; }
+      .stat span { font-size: .7rem; }
+      .method { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">AS</span>
+        <span>Advanced Software Architect</span>
+      </a>
+      <nav aria-label="Sidnavigering">
+        <a href="#sammanfattning">Kursens idéer</a>
+        <a href="#lasordning">Läsordning</a>
+        <a href="#material">Allt kursmaterial</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <section class="hero" aria-labelledby="page-title">
+      <span class="eyebrow">Kursöversikt · Arkitektur för en föränderlig värld</span>
+      <h1 id="page-title">Advanced Software Architect</h1>
+      <p class="lead">
+        En sammanfattning och samling interaktiva fördjupningar från en tredagarskurs om
+        komplexitet, Residuality Theory och antifragil mjukvaruarkitektur.
+      </p>
+      <div class="byline">
+        <span>Föreläsare:
+          <a href="https://www.linkedin.com/in/barry-o-reilly-b924657/" target="_blank" rel="noopener noreferrer">Barry O'Reilly</a>
+        </span>
+        <span>Genomförd tillsammans med 20 kollegor inom mjukvaruarkitektur</span>
+      </div>
+      <div class="hero-stats" aria-label="Kursfakta">
+        <div class="stat"><strong>3 dagar</strong><span>intensiv kurs och gemensamt lärande</span></div>
+        <div class="stat"><strong>20 kollegor</strong><span>mjukvaruarkitekter i kursgruppen</span></div>
+        <div class="stat"><strong>En röd tråd</strong><span>från osäkerhet till arkitektoniska val</span></div>
+      </div>
+    </section>
+
+    <section id="sammanfattning" class="section" aria-labelledby="summary-heading">
+      <div class="section-heading">
+        <h2 id="summary-heading">Kursens kärna</h2>
+        <p>Att designa arkitektur är inte att förutsäga framtiden perfekt, utan att förbereda system och organisationer på att möta den.</p>
+      </div>
+      <div class="summary-grid">
+        <article class="panel">
+          <h3>Från kravspecifikation till utforskande</h3>
+          <p>
+            I komplexa domäner går det inte alltid att härleda en lösning från en tydlig
+            orsak–verkan-kedja. Arkitektens arbete blir därför att formulera hypoteser,
+            utforska möjliga framtider och hitta strukturer som kan hantera förändring utan
+            att hela systemet måste byggas om.
+          </p>
+          <ul>
+            <li>Utmana antaganden med scenarier och stressorer, även sådana som verkar osannolika.</li>
+            <li>Förstå verksamhetens mål och reaktioner innan tekniska komponenter bestäms.</li>
+            <li>Gör beroenden synliga och minska hur långt en förändring kan sprida sig.</li>
+          </ul>
+        </article>
+        <article class="panel">
+          <h3>Systemets reaktion på påfrestning</h3>
+          <p>Robusthet och återhämtning är värdefulla, men kursens ambition är att även se hur ett system kan lära och bli bättre av förändring.</p>
+          <div class="resilience" aria-label="Fyra reaktioner på stress">
+            <div><strong>Fragilt</strong><span>skadas av störningar</span></div>
+            <div><strong>Robust</strong><span>står emot störningar</span></div>
+            <div><strong>Resilient</strong><span>återhämtar sig efteråt</span></div>
+            <div><strong>Antifragilt</strong><span>stärks genom variation</span></div>
+          </div>
+        </article>
+      </div>
+      <article class="panel" style="margin-top:18px">
+        <h3>Residuality Theory i praktiken</h3>
+        <p>
+          Börja med förändringar som kan drabba verksamheten. Följ hur de påverkar
+          affärsbeteenden och använd återkommande mönster för att hitta små, isolerade
+          arkitektoniska byggstenar – rester – som kan stödja flera möjliga framtider.
+        </p>
+        <div class="method" aria-label="Metodens tre steg">
+          <div class="method-step"><b>Steg 01</b><strong>Stressorer</strong><span>Vilka förändringar kan störa eller öppna nya möjligheter?</span></div>
+          <div class="method-step"><b>Steg 02</b><strong>Attraktorer</strong><span>Vilka affärsmål och reaktioner drar systemet mot nya tillstånd?</span></div>
+          <div class="method-step"><b>Steg 03</b><strong>Rester</strong><span>Vilka isolerade förmågor hjälper oss att möta flera scenarier?</span></div>
+        </div>
+      </article>
+    </section>
+
+    <section id="lasordning" class="section" aria-labelledby="path-heading">
+      <div class="section-heading">
+        <h2 id="path-heading">En möjlig läsordning</h2>
+        <p>Materialet samlar kursens idéer i artiklar, guider och simulatorer. Börja med helheten och gå sedan från metod till tillämpning.</p>
+      </div>
+      <div class="path">
+        <article><b>DEL 01 · ORIENTERA</b><h3>Förstå problemet</h3><p>Läs kursguiden och den längre sammanfattningen för att få grepp om komplexitet, antifragilitet och kursens språk.</p></article>
+        <article><b>DEL 02 · UTFORSKA</b><h3>Prova metoden</h3><p>Arbeta med stressorer, attraktorer och rester; använd NKP-simulatorn för att undersöka kopplingar och beteenden.</p></article>
+        <article><b>DEL 03 · TILLÄMPA</b><h3>Kommunicera och gestalta</h3><p>Följ bolånecaset, studera arkitekturvisualiseringen och använd guiden för att kommunicera arkitektur till olika målgrupper.</p></article>
+      </div>
+    </section>
+
+    <section id="material" class="section" aria-labelledby="materials-heading">
+      <div class="section-heading">
+        <h2 id="materials-heading">Allt kursmaterial</h2>
+        <p>Öppna en guide eller ett verktyg. Varje undersida har en tydlig länk tillbaka hit.</p>
+      </div>
+      <div class="cards">
+        <a class="course-card" href="kursguide_avancerad_mjukvarudesign_residuality_theory.html">
+          <div class="card-top"><span class="tag">Interaktiv kursguide</span><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Avancerad mjukvarudesign – kursguide</h3>
+          <p>En pedagogisk genomgång av kurskartan, antifragilitet, affär och omvärld, metoden, NKP, bolånecaset och centrala källor.</p>
+          <span class="card-meta">Bra start · stegvis upplägg och snabbquiz</span>
+        </a>
+        <a class="course-card" href="antifragil_mjukvaruarkitektur_och_residuality_theory_en_djupdykning_i_modern_systemdesign.md">
+          <div class="card-top"><span class="tag">Långläsning</span><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Från kaffekoppar till muskler</h3>
+          <p>En utförlig text om antifragil arkitektur, stressorer, attraktorer, rester, Incidence Matrix och vanliga fallgropar.</p>
+          <span class="card-meta">Artikel · teori och exempel från bolåneplattformen</span>
+        </a>
+        <a class="course-card" href="avancerad_mjukvarudesign_residuality_theory_antifragil_arkitektur_forbattrad.html">
+          <div class="card-top"><span class="tag">Fördjupad guide</span><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Residuality Theory – utökad kursversion</h3>
+          <p>En interaktiv, utökad guide med begreppssökning, komplexitet, affärsperspektiv, NKP, bolånecase och incidensmatris.</p>
+          <span class="card-meta">Fördjupning · sökbara begrepp och flera kurssektioner</span>
+        </a>
+        <a class="course-card" href="avancerad_mjukvarudesign_residuality_theory_antifragil_arkitektur.html">
+          <div class="card-top"><span class="tag">Interaktiv guide</span><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Avancerad mjukvarudesign och antifragil arkitektur</h3>
+          <p>Utforska arkitekturens kopplingar, rester och stressorer genom kursens interaktiva översikter och verktyg.</p>
+          <span class="card-meta">Fördjupning · Residuality Theory och systemdesign</span>
+        </a>
+        <a class="course-card" href="nkp_simulator_mjukvaruarkitektur_residuality_theory.html">
+          <div class="card-top"><span class="tag">Simulator</span><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>NKP-nätverk och Residuality Theory</h3>
+          <p>Experimentera med nätverkets noder, kopplingsgrad och känslighet och se hur olika arketyper reagerar på störningar.</p>
+          <span class="card-meta">Interaktivt verktyg · scenarier och nätverksbeteende</span>
+        </a>
+        <a class="course-card" href="antifragile_interaktiv_guide.html">
+          <div class="card-top"><span class="tag">Begreppsguide</span><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Antifragile – att vinna på oordning</h3>
+          <p>En interaktiv introduktion till skillnaden mellan fragilt, robust och antifragilt, med nyckelidéer och självtest.</p>
+          <span class="card-meta">Bakgrund · Talebs antifragilitetsbegrepp</span>
+        </a>
+        <a class="course-card" href="arkitekturvisualisering_bol_ne_delningssystem.html">
+          <div class="card-top"><span class="tag">Arkitekturvisualisering</span><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Bolåne- och delningssystemet</h3>
+          <p>En interaktiv Mermaid-visualisering av ett bolåne- och datadelningssystem uppdelat i fyra arkitekturlager.</p>
+          <span class="card-meta">Case · navigera i diagrammet och exportera SVG eller PNG</span>
+        </a>
+        <a class="course-card" href="kommunicera_arkitektur_interaktiv_guide.html">
+          <div class="card-top"><span class="tag">Kommunikation</span><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Kommunicera arkitektur</h3>
+          <p>En interaktiv guide till att anpassa arkitekturbudskap, välja verktyg och medier samt planera och kvalitetssäkra presentationer.</p>
+          <span class="card-meta">Praktik · målgruppssimulator och presentationscheck</span>
+        </a>
+      </div>
+      <div class="note">
+        Kursens poäng är inte att förutsäga varje framtida krav. Den är att bygga förståelse,
+        synliggöra beroenden och skapa handlingsutrymme när omvärlden förändras.
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">Kursanteckningar och interaktivt material från Advanced Software Architect · Barry O'Reilly</div>
+  </footer>
+</body>
+</html>
