@@ -700,6 +700,30 @@ h2 {
   gap: 0.75rem;
 }
 
+.home-page .page-shell > main section[aria-labelledby="social-heading"] {
+  grid-column: 1 / -1;
+}
+
+.home-page .page-shell > main section[aria-labelledby="social-heading"] ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.home-page .page-shell > main section[aria-labelledby="social-heading"] li {
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+.home-page .page-shell > main section[aria-labelledby="social-heading"] li + li {
+  border-top: 1px solid var(--line);
+}
+
+.home-page .page-shell > main section[aria-labelledby="social-heading"] li a {
+  padding: 0.85rem 1rem;
+}
+
 .home-page .page-shell > main section[aria-labelledby="social-heading"] svg {
   width: 1.25rem;
   height: 1.25rem;
@@ -759,10 +783,18 @@ h2 {
   .home-page .page-shell > main > nav li a {
     min-height: 7rem;
   }
+
+  .home-page .page-shell > main section[aria-labelledby="social-heading"] ul {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (min-width: 641px) and (max-width: 860px) {
   .home-page .page-shell > main > nav ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-page .page-shell > main section[aria-labelledby="social-heading"] ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
