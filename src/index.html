@@ -17,7 +17,7 @@
   </head>
   <body class="home-page" data-translations="/assets/translations/homepage.json">
     <a class="skip-link" href="#main-content" data-translation="skip-link">Hoppa till innehållet</a>
-    <input type="checkbox" id="theme-toggle" class="sr-only">
+    <input type="checkbox" id="theme-toggle" class="sr-only" data-theme-switcher>
 
     <div class="page-shell">
       <header>
@@ -156,19 +156,8 @@
     </div>
 
     <script type="module" src="/assets/js/translations.js"></script>
+    <script src="/assets/js/theme-switcher.js"></script>
     <script>
-      const themeToggle = document.getElementById("theme-toggle");
-      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
-      const syncTheme = event => {
-        themeToggle.checked = event.matches;
-      };
-
-      syncTheme(systemTheme);
-      if (systemTheme.addEventListener) {
-        systemTheme.addEventListener("change", syncTheme);
-      } else {
-        systemTheme.addListener(syncTheme);
-      }
       document.getElementById("current-year").textContent = new Date().getFullYear();
     </script>
   </body>
