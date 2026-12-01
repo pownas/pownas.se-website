@@ -16,7 +16,8 @@
 }
 
 /* Aktiveras dynamiskt via kryssrutan (som styrs av både klick och webbläsarens API) */
-html:has(#theme-toggle:checked) {
+html:has(#theme-toggle:checked),
+html[data-theme="dark"] {
   --bg: #090d16;
   --ink: #f9fafb; /* Högsta kontrast för text i dark mode */
   --muted: #9ca3af; /* WCAG AA godkänd grå för mörk bakgrund */
@@ -111,11 +112,13 @@ body {
 }
 
 /* Emojin visar vad man byter TILL om man klickar */
-html:has(#theme-toggle:checked) .theme-icon::before {
+html:has(#theme-toggle:checked) .theme-icon::before,
+html[data-theme="dark"] .theme-icon::before {
   content: "☀️ Light Mode";
 }
 
-html:not(:has(#theme-toggle:checked)) .theme-icon::before {
+html:not(:has(#theme-toggle:checked)):not([data-theme="dark"]) .theme-icon::before,
+html[data-theme="light"] .theme-icon::before {
   content: "🌙 Dark Mode";
 }
 

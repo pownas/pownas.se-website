@@ -129,7 +129,7 @@
           </div>
 
           <!-- Ljust / Mörkt läge-knapp -->
-          <button id="theme-toggle" type="button" aria-label="Växla ljust eller mörkt läge"
+          <button id="theme-toggle" type="button" data-theme-switcher aria-label="Växla ljust eller mörkt läge"
             class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors flex items-center gap-2 text-xs font-medium">
             <svg id="icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="4"></circle>
@@ -138,7 +138,7 @@
             <svg id="icon-moon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
             </svg>
-            <span class="hidden sm:inline" id="theme-label">Mörkt läge</span>
+            <span class="hidden sm:inline" id="theme-label" data-theme-switcher-label>Mörkt läge</span>
           </button>
         </div>
       </div>
@@ -1312,33 +1312,8 @@
   </footer>
 
   <!-- ==================== INTERAKTIV JAVASCRIPT-LOGIK ==================== -->
+  <script src="../../assets/js/theme-switcher.js"></script>
   <script>
-    /**
-     * 1. TEMAHANTERING (LJUST / MÖRKT LÄGE)
-     */
-    const htmlEl = document.documentElement;
-    const themeToggleBtn = document.getElementById('theme-toggle');
-    const themeLabel = document.getElementById('theme-label');
-
-    function initTheme() {
-      const savedTheme = localStorage.getItem('amd-theme');
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
-        htmlEl.classList.add('dark');
-        themeLabel.textContent = 'Ljust läge';
-      } else {
-        htmlEl.classList.remove('dark');
-        themeLabel.textContent = 'Mörkt läge';
-      }
-    }
-
-    themeToggleBtn.addEventListener('click', () => {
-      htmlEl.classList.toggle('dark');
-      const isDark = htmlEl.classList.contains('dark');
-      localStorage.setItem('amd-theme', isDark ? 'dark' : 'light');
-      themeLabel.textContent = isDark ? 'Ljust läge' : 'Mörkt läge';
-    });
-
     /**
      * 2. TOAST-MEDDELANDEN (ERSÄTTER ALERT/CONFIRM)
      */
@@ -2448,7 +2423,6 @@
      * 10. INITIALISERING VID SIDLADDNING
      */
     window.addEventListener('DOMContentLoaded', () => {
-      initTheme();
       switchTab('kurskarta');
       selectRoadmapStep(0);
       updateTriadSimulator(35);
