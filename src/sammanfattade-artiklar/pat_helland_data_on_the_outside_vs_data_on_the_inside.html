@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="sv" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data on the Outside vs. Data on the Inside — Interaktiv Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        inside: {
+                            light: '#0ea5e9',
+                            DEFAULT: '#0284c7',
+                            dark: '#0369a1',
+                        },
+                        outside: {
+                            light: '#fbbf24',
+                            DEFAULT: '#d97706',
+                            dark: '#b45309',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        /* Animation för flygande meddelandepaket i simulatorn */
+        @keyframes packetFly {
+            0% { transform: translateX(-20px) scale(0.9); opacity: 0; }
+            15% { opacity: 1; transform: translateX(0) scale(1); }
+            85% { opacity: 1; transform: translateX(100%) scale(1); }
+            100% { transform: translateX(120%) scale(0.9); opacity: 0; }
+        }
+        .packet-animate {
+            animation: packetFly 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes flashUpdate {
+            0% { background-color: rgba(14, 165, 233, 0.35); transform: scale(1.02); }
+            100% { background-color: transparent; transform: scale(1); }
+        }
+        .row-flash {
+            animation: flashUpdate 1s ease-out;
+        }
+        @keyframes pulseBorder {
+            0%, 100% { border-color: rgba(245, 158, 11, 0.4); }
+            50% { border-color: rgba(245, 158, 11, 1); }
+        }
+        .boundary-pulse {
+            animation: pulseBorder 2.5s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 antialiased">
+
+    <!-- Top Navigation -->
+    <nav class="sticky top-0 z-50 backdrop-blur-md bg-white/80 dark:bg-slate-950/80 border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-amber-500 flex items-center justify-center text-white font-bold text-sm shadow">
+                    PH
+                </div>
+                <span class="font-semibold tracking-tight hidden sm:inline">CIDR 2005 <span class="text-slate-400 font-normal">| Arkitekturguide</span></span>
+            </div>
+
+            <div class="hidden md:flex items-center space-x-6 text-sm font-medium">
+                <a href="#simulator" class="hover:text-sky-500 transition-colors">Simulator</a>
+                <a href="#jamforelse" class="hover:text-sky-500 transition-colors">Jämförelsematris</a>
+                <a href="#scenario" class="hover:text-sky-500 transition-colors">Bryt mot regeln</a>
+                <a href="#arvet" class="hover:text-sky-500 transition-colors">Arvet idag</a>
+                <a href="#quiz" class="hover:text-sky-500 transition-colors">Quiz</a>
+            </div>
+
+            <button id="themeToggle" aria-label="Växla ljust och mörkt läge" class="p-2.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors flex items-center gap-2 text-xs font-medium">
+                <span id="themeIcon">☀️</span>
+                <span id="themeLabel" class="hidden sm:inline">Ljust läge</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- 1. Hjältesektion (Intro) -->
+    <header class="relative overflow-hidden py-16 sm:py-24 lg:py-28 border-b border-slate-200 dark:border-slate-800/80">
+        <!-- Dekorativa bakgrundsgradienter -->
+        <div class="absolute inset-0 pointer-events-none">
+            <div class="absolute -top-24 -left-24 w-96 h-96 bg-sky-500/10 rounded-full blur-3xl"></div>
+            <div class="absolute top-12 -right-24 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl"></div>
+        </div>
+
+        <div class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-200/70 dark:bg-slate-800/80 text-xs font-mono font-medium text-sky-700 dark:text-sky-300 mb-6 border border-slate-300/60 dark:border-slate-700">
+                <span>📄</span> Pat Helland &bull; CIDR 2005
+            </div>
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight mb-6">
+                <span class="text-amber-600 dark:text-amber-400">Data on the Outside</span><br class="hidden sm:inline">
+                <span class="text-slate-400 font-light mx-2">vs.</span><br class="hidden sm:inline">
+                <span class="text-sky-600 dark:text-sky-400">Data on the Inside</span>
+            </h1>
+            <p class="text-lg sm:text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto leading-relaxed mb-8">
+                En interaktiv guide till Pat Hellands banbrytande artikel från 2005.
+            </p>
+            <div class="max-w-3xl mx-auto p-6 rounded-2xl bg-white/70 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 shadow-sm text-left sm:text-center text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed mb-10">
+                Artikeln slog fast en grundläggande sanning om distribuerade system: <strong class="text-slate-900 dark:text-white">data beter sig fundamentalt olika</strong> beroende på om den bor inuti en tjänsts privata databas eller färdas över nätverket mellan tjänster. Insikten lade grunden för moderna <span class="text-sky-600 dark:text-sky-400 font-medium">mikrotjänster</span>, <span class="text-amber-600 dark:text-amber-400 font-medium">Event-Driven Architecture</span>, <span class="text-sky-600 dark:text-sky-400 font-medium">CQRS</span> och motståndskraftiga API:er.
+            </div>
+            <div class="flex flex-wrap justify-center gap-4">
+                <a href="#simulator" class="px-6 py-3.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold shadow-lg shadow-sky-600/20 transition-all">
+                    Testa Arkitektursimulatorn ↓
+                </a>
+                <a href="#jamforelse" class="px-6 py-3.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 font-semibold transition-all">
+                    Utforska Jämförelsematrisen
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-24">
+
+        <!-- 2. Interaktiv Arkitektursimulator -->
+        <section id="simulator" class="scroll-mt-24">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+                <div>
+                    <span class="text-xs font-mono uppercase tracking-wider text-sky-600 dark:text-sky-400 font-semibold">Interaktivt verktyg</span>
+                    <h2 class="text-3xl font-bold mt-1">Arkitektursimulatorn</h2>
+                    <p class="text-slate-600 dark:text-slate-400 mt-2 max-w-2xl">
+                        Skicka en order och se hur <span class="text-sky-600 dark:text-sky-400 font-medium">Data on the Inside</span> (föränderlig) skiljer sig från <span class="text-amber-600 dark:text-amber-400 font-medium">Data on the Outside</span> (oföränderlig ögonblicksbild). Klicka på valfri del i diagrammet för att läsa en förklaring.
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                    <button id="btnNewOrder" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold shadow transition-all active:scale-95 flex items-center gap-2">
+                        <span>📦</span> Skicka ny order
+                    </button>
+                    <button id="btnUpdateOrder" disabled class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-semibold shadow transition-all active:scale-95 flex items-center gap-2">
+                        <span>✏️</span> Uppdatera pris / Ändra order
+                    </button>
+                    <button id="btnResetSim" class="px-3.5 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-sm font-medium transition-all">
+                        Återställ
+                    </button>
+                </div>
+            </div>
+
+            <!-- Huvudgrid för simulatorn -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <!-- Diagrammet (9 kolumner på desktop) -->
+                <div class="lg:col-span-9 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm flex flex-col justify-between gap-6">
+                    <div class="grid grid-cols-1 md:grid-cols-11 gap-4 items-stretch relative">
+
+                        <!-- OrderService (Data on the Inside) -->
+                        <div data-info="orderService" class="sim-clickable md:col-span-4 rounded-xl border-2 border-sky-500/40 hover:border-sky-500 bg-sky-50/50 dark:bg-sky-950/20 p-4 cursor-pointer transition-all">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+                                    <h3 class="font-bold text-sm sm:text-base">OrderService</h3>
+                                </div>
+                                <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-sky-500/20 text-sky-700 dark:text-sky-300">Inside Data</span>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Privat, föränderlig (Mutable) databas. Representerar <strong>"Nu"</strong>.</p>
+                            
+                            <div class="rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-950 text-xs font-mono">
+                                <div class="grid grid-cols-3 bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5 font-semibold text-slate-500 dark:text-slate-400">
+                                    <span>OrderID</span>
+                                    <span>Pris</span>
+                                    <span>Status</span>
+                                </div>
+                                <div id="orderDbRows" class="divide-y divide-slate-100 dark:divide-slate-800/80">
+                                    <div class="px-2.5 py-3 text-slate-400 italic text-center">Inga ordrar ännu</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tjänstegräns & Data on the Outside -->
+                        <div data-info="outsideData" class="sim-clickable md:col-span-3 rounded-xl border-2 border-dashed border-amber-500/60 boundary-pulse hover:border-amber-500 bg-amber-50/40 dark:bg-amber-950/15 p-4 cursor-pointer transition-all flex flex-col justify-between relative overflow-hidden">
+                            <div>
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300">Outside Data</span>
+                                </div>
+                                <h3 class="font-bold text-sm text-amber-700 dark:text-amber-400 mb-1">Tjänstegräns</h3>
+                                <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
+                                    Nätverk / Meddelandekö. Data fryses i tid som <strong>oföränderliga (Immutable)</strong> händelser.
+                                </p>
+                            </div>
+
+                            <!-- Animerat paket som flyger över gränsen -->
+                            <div id="flyingTrack" class="my-6 h-12 relative flex items-center">
+                                <div class="w-full border-t-2 border-dotted border-amber-400/50"></div>
+                                <div id="flyingPacket" class="hidden absolute left-0 px-2.5 py-1 rounded-lg bg-amber-500 text-white text-[11px] font-mono font-bold shadow-lg shadow-amber-500/30 whitespace-nowrap">
+                                    {v1}
+                                </div>
+                            </div>
+
+                            <div class="text-[10px] font-mono text-center text-amber-700 dark:text-amber-300/80">
+                                Senast skickat: <span id="lastSentLabel">—</span>
+                            </div>
+                        </div>
+
+                        <!-- LagerService (Data on the Inside) -->
+                        <div data-info="lagerService" class="sim-clickable md:col-span-4 rounded-xl border-2 border-sky-500/40 hover:border-sky-500 bg-sky-50/50 dark:bg-sky-950/20 p-4 cursor-pointer transition-all">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                                    <h3 class="font-bold text-sm sm:text-base">LagerService</h3>
+                                </div>
+                                <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-sky-500/20 text-sky-700 dark:text-sky-300">Inside Data</span>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Egen privat databas. Uppdateras via <strong>Eventual Consistency</strong>.</p>
+                            
+                            <div class="rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-950 text-xs font-mono">
+                                <div class="grid grid-cols-3 bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5 font-semibold text-slate-500 dark:text-slate-400">
+                                    <span>Produkt</span>
+                                    <span>Saldo</span>
+                                    <span>Reserverat</span>
+                                </div>
+                                <div id="lagerDbRows" class="divide-y divide-slate-100 dark:divide-slate-800/80">
+                                    <div class="grid grid-cols-3 px-2.5 py-2 items-center">
+                                        <span>Kaffe-Pro</span>
+                                        <span id="stockVal" class="font-semibold text-emerald-600 dark:text-emerald-400">10 st</span>
+                                        <span id="reservedVal">0 st</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Oföränderlig Tidslinje / Event Log (Data on the Outside) -->
+                    <div data-info="eventLog" class="sim-clickable rounded-xl border border-amber-500/30 hover:border-amber-500/70 bg-amber-50/20 dark:bg-slate-950/60 p-4 cursor-pointer transition-all">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="text-amber-500">🕒</span>
+                                <h4 class="font-semibold text-sm">Oföränderlig händelselogg (Data on the Outside)</h4>
+                            </div>
+                            <span class="text-[11px] text-slate-500 dark:text-slate-400">Gamla meddelanden raderas eller ändras aldrig</span>
+                        </div>
+                        <div id="eventLogList" class="space-y-2 max-h-48 overflow-y-auto pr-1 font-mono text-xs">
+                            <div class="text-slate-400 italic py-2">Klicka på "Skicka ny order" för att skapa det första oföränderliga meddelandet...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Förklaringspanel (Höger sidopanel) -->
+                <div class="lg:col-span-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col">
+                    <div class="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+                        <span>💡</span> Inspektor
+                    </div>
+                    <div id="infoPanelTitle" class="text-lg font-bold text-slate-900 dark:text-white mb-2">
+                        Klicka på en komponent
+                    </div>
+                    <p id="infoPanelBody" class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
+                        Klicka på <strong>OrderService</strong>, <strong>Tjänstegränsen</strong>, <strong>LagerService</strong> eller <strong>händelseloggen</strong> i diagrammet för att se hur Pat Helland beskriver just den delen.
+                    </p>
+                    <div id="infoPanelTags" class="flex flex-wrap gap-2 mt-auto pt-4 border-t border-slate-200 dark:border-slate-800">
+                        <span class="text-[11px] font-mono px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#ServiceBoundary</span>
+                        <span class="text-[11px] font-mono px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#Immutability</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Jämförelsematris -->
+        <section id="jamforelse" class="scroll-mt-24">
+            <div class="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <span class="text-xs font-mono uppercase tracking-wider text-amber-600 dark:text-amber-400 font-semibold">Kärnkoncept</span>
+                    <h2 class="text-3xl font-bold mt-1">Jämförelsematris</h2>
+                    <p class="text-slate-600 dark:text-slate-400 mt-2">
+                        En direkt jämförelse mellan hur data fungerar på insidan respektive utsidan av en tjänst.
+                    </p>
+                </div>
+                <!-- Filterknappar -->
+                <div class="inline-flex p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800 text-xs font-semibold">
+                    <button data-filter="all" class="matrix-filter px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 shadow-sm text-slate-900 dark:text-white transition-all">Visa båda</button>
+                    <button data-filter="inside" class="matrix-filter px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-sky-500 transition-all">Endast Inside</button>
+                    <button data-filter="outside" class="matrix-filter px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-amber-500 transition-all">Endast Outside</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="matrixGrid">
+                <!-- Kort genereras snyggt via JS eller statiskt här -->
+            </div>
+        </section>
+
+        <!-- 4. Vad händer när du bryter mot regeln? -->
+        <section id="scenario" class="scroll-mt-24">
+            <div class="mb-8">
+                <span class="text-xs font-mono uppercase tracking-wider text-rose-500 font-semibold">Arkitekturval</span>
+                <h2 class="text-3xl font-bold mt-1">Vad händer när du bryter mot regeln?</h2>
+                <p class="text-slate-600 dark:text-slate-400 mt-2 max-w-2xl">
+                    Jämför konsekvenserna mellan att dela en gemensam databas och att följa Pat Hellands mönster med oföränderliga meddelanden över gränserna.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap gap-3 mb-6">
+                <button id="btnAntiPattern" class="px-5 py-3 rounded-xl font-semibold text-sm border-2 transition-all flex items-center gap-2 border-rose-500 bg-rose-500/10 text-rose-700 dark:text-rose-300">
+                    <span>⚠️</span> Antimönster: Delad databas / 2PC
+                </button>
+                <button id="btnHellandPattern" class="px-5 py-3 rounded-xl font-semibold text-sm border-2 transition-all flex items-center gap-2 border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 text-slate-600 dark:text-slate-300">
+                    <span>✅</span> Hellands mönster: Oföränderliga meddelanden
+                </button>
+            </div>
+
+            <div id="scenarioCard" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm">
+                <!-- Innehåll uppdateras via JS -->
+            </div>
+        </section>
+
+        <!-- 5. Arvet från 2005 (Relevans idag) -->
+        <section id="arvet" class="scroll-mt-24">
+            <div class="mb-8">
+                <span class="text-xs font-mono uppercase tracking-wider text-sky-600 dark:text-sky-400 font-semibold">Modern arkitektur</span>
+                <h2 class="text-3xl font-bold mt-1">Arvet från 2005</h2>
+                <p class="text-slate-600 dark:text-slate-400 mt-2">
+                    Hur Pat Hellands idéer lever vidare i dagens tekniker och arkitekturmönster.
+                </p>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-sm">
+                <div class="flex flex-wrap border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60" id="legacyTabs">
+                    <!-- Flikar fylls i av JS -->
+                </div>
+                <div id="legacyContent" class="p-6 sm:p-8">
+                    <!-- Flikinnehåll -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Snabbquiz -->
+        <section id="quiz" class="scroll-mt-24">
+            <div class="mb-8">
+                <span class="text-xs font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-semibold">Kunskapstest</span>
+                <h2 class="text-3xl font-bold mt-1">Snabbquiz: Inside eller Outside?</h2>
+                <p class="text-slate-600 dark:text-slate-400 mt-2">
+                    Testa din förståelse med 4 snabba frågor. Du får direkt feedback och förklaring.
+                </p>
+            </div>
+
+            <div id="quizContainer" class="space-y-5">
+                <!-- Frågor renderas via JS -->
+            </div>
+
+            <div id="quizSummary" class="hidden mt-6 p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-center">
+                <h3 class="text-xl font-bold text-emerald-700 dark:text-emerald-300" id="quizScoreText"></h3>
+                <button id="btnResetQuiz" class="mt-4 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition-all">
+                    Gör om quizet
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 py-10 text-center text-sm text-slate-500 dark:text-slate-400">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>Baserad på Pat Hellands artikel <em class="text-slate-700 dark:text-slate-300">"Data on the Outside versus Data on the Inside"</em> (CIDR 2005).</p>
+            <p class="mt-1 text-xs">Interaktiv utbildningssida på svenska.</p>
+        </div>
+    </footer>
+
+    <script>
+        /* =========================================================
+           1. TEMAVÄXLING (Ljust / Mörkt läge)
+           ========================================================= */
+        const htmlEl = document.documentElement;
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const themeLabel = document.getElementById('themeLabel');
+
+        themeToggle.addEventListener('click', () => {
+            htmlEl.classList.toggle('dark');
+            const isDark = htmlEl.classList.contains('dark');
+            themeIcon.textContent = isDark ? '☀️' : '🌙';
+            themeLabel.textContent = isDark ? 'Ljust läge' : 'Mörkt läge';
+        });
+
+        /* =========================================================
+           2. INTERAKTIV ARKITEKTURSIMULATOR
+           ========================================================= */
+        let orderCounter = 100;
+        let currentOrder = null;
+        let stock = 10;
+        let reserved = 0;
+
+        const btnNewOrder = document.getElementById('btnNewOrder');
+        const btnUpdateOrder = document.getElementById('btnUpdateOrder');
+        const btnResetSim = document.getElementById('btnResetSim');
+        const orderDbRows = document.getElementById('orderDbRows');
+        const eventLogList = document.getElementById('eventLogList');
+        const stockVal = document.getElementById('stockVal');
+        const reservedVal = document.getElementById('reservedVal');
+        const flyingPacket = document.getElementById('flyingPacket');
+        const lastSentLabel = document.getElementById('lastSentLabel');
+
+        function getTimeStr() {
+            const now = new Date();
+            return now.toTimeString().split(' ')[0];
+        }
+
+        function animatePacket(label) {
+            flyingPacket.textContent = label;
+            flyingPacket.classList.remove('hidden', 'packet-animate');
+            void flyingPacket.offsetWidth; // trigger reflow
+            flyingPacket.classList.add('packet-animate');
+        }
+
+        function renderOrderDb(flash = false) {
+            if (!currentOrder) {
+                orderDbRows.innerHTML = `<div class="px-2.5 py-3 text-slate-400 italic text-center">Inga ordrar ännu</div>`;
+                return;
+            }
+            orderDbRows.innerHTML = `
+                <div class="grid grid-cols-3 px-2.5 py-2 items-center ${flash ? 'row-flash' : ''}">
+                    <span class="font-semibold text-sky-600 dark:text-sky-400">${currentOrder.id}</span>
+                    <span>${currentOrder.price} kr</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300 w-fit">${currentOrder.status}</span>
+                </div>
+            `;
+        }
+
+        function appendEventLog(evtType, id, version, price, timeStr) {
+            if (eventLogList.querySelector('.italic')) {
+                eventLogList.innerHTML = '';
+            }
+            const item = document.createElement('div');
+            item.className = 'p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-amber-500/30 flex flex-wrap items-center justify-between gap-2 row-flash';
+            item.innerHTML = `
+                <div class="flex items-center gap-2">
+                    <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 font-bold">🔒 v${version}</span>
+                    <span class="font-semibold text-slate-800 dark:text-slate-200">${evtType}</span>
+                    <span class="text-slate-500">${id} &bull; ${price} kr</span>
+                </div>
+                <span class="text-[10px] text-slate-400">Ögonblicksbild @ ${timeStr}</span>
+            `;
+            eventLogList.prepend(item);
+        }
+
+        btnNewOrder.addEventListener('click', () => {
+            orderCounter++;
+            const id = `ORD-${orderCounter}`;
+            const price = 1490;
+            const timeStr = getTimeStr();
+
+            currentOrder = { id, price, status: 'Skapad', version: 1 };
+            renderOrderDb(true);
+            btnUpdateOrder.disabled = false;
+
+            animatePacket(`${id} v1 (${price} kr)`);
+            lastSentLabel.textContent = `${id} v1 @ ${timeStr}`;
+            appendEventLog('OrderSkapad', id, 1, price, timeStr);
+
+            // Simulera asynkron ankomst till LagerService
+            setTimeout(() => {
+                if (stock > 0) {
+                    stock -= 1;
+                    reserved += 1;
+                    stockVal.textContent = `${stock} st`;
+                    reservedVal.textContent = `${reserved} st`;
+                    stockVal.parentElement.classList.remove('row-flash');
+                    void stockVal.parentElement.offsetWidth;
+                    stockVal.parentElement.classList.add('row-flash');
+                }
+            }, 900);
+        });
+
+        btnUpdateOrder.addEventListener('click', () => {
+            if (!currentOrder) return;
+            currentOrder.version += 1;
+            currentOrder.price += 200;
+            currentOrder.status = 'Uppdaterad';
+            const timeStr = getTimeStr();
+
+            renderOrderDb(true);
+            animatePacket(`${currentOrder.id} v${currentOrder.version} (${currentOrder.price} kr)`);
+            lastSentLabel.textContent = `${currentOrder.id} v${currentOrder.version} @ ${timeStr}`;
+            appendEventLog('OrderUppdaterad', currentOrder.id, currentOrder.version, currentOrder.price, timeStr);
+        });
+
+        btnResetSim.addEventListener('click', () => {
+            currentOrder = null;
+            stock = 10;
+            reserved = 0;
+            renderOrderDb(false);
+            stockVal.textContent = '10 st';
+            reservedVal.textContent = '0 st';
+            lastSentLabel.textContent = '—';
+            btnUpdateOrder.disabled = true;
+            eventLogList.innerHTML = `<div class="text-slate-400 italic py-2">Klicka på "Skicka ny order" för att skapa det första oföränderliga meddelandet...</div>`;
+        });
+
+        // Inspektorns förklaringstexter
+        const inspectorData = {
+            orderService: {
+                title: 'OrderService (Data on the Inside)',
+                body: 'Här bor datan i en privat databas som bara OrderService får röra. Den är föränderlig (Mutable) och representerar det absoluta "Nu":et. ACID-transaktioner och lokala lås garanterar konsistens.',
+                tags: ['#Mutable', '#ACID', '#PrivatSchema']
+            },
+            outsideData: {
+                title: 'Tjänstegräns (Data on the Outside)',
+                body: 'Så fort data lämnar en tjänst blir den "Outside Data". Den måste frysas i tid med en tidsstämpel och ett versionsnummer. Den får aldrig ändras i efterhand — vill du ändra något skickar du en ny version.',
+                tags: ['#Immutable', '#Snapshot', '#Versionerad']
+            },
+            lagerService: {
+                title: 'LagerService (Data on the Inside)',
+                body: 'LagerService litar inte på delade databastabeller. Istället lyssnar den på oföränderliga händelser utifrån och uppdaterar sitt eget privata lagersaldo. Systemet blir löst kopplat och feltolerant.',
+                tags: ['#EventualConsistency', '#Idempotens', '#Autonomi']
+            },
+            eventLog: {
+                title: 'Oföränderlig händelselogg',
+                body: 'Lägg märke till att när du klickar "Uppdatera pris", så skrivs det gamla v1-meddelandet INTE över! Det förblir en historisk sanning om vad som var sant vid den tidpunkten ("Då").',
+                tags: ['#AuditTrail', '#IngenMutation', '#Då']
+            }
+        };
+
+        const infoPanelTitle = document.getElementById('infoPanelTitle');
+        const infoPanelBody = document.getElementById('infoPanelBody');
+        const infoPanelTags = document.getElementById('infoPanelTags');
+
+        document.querySelectorAll('.sim-clickable').forEach(el => {
+            el.addEventListener('click', () => {
+                const key = el.getAttribute('data-info');
+                const data = inspectorData[key];
+                if (!data) return;
+                infoPanelTitle.textContent = data.title;
+                infoPanelBody.textContent = data.body;
+                infoPanelTags.innerHTML = data.tags
+                    .map(t => `<span class="text-[11px] font-mono px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${t}</span>`)
+                    .join('');
+            });
+        });
+
+        /* =========================================================
+           3. JÄMFÖRELSEMATRIS (Filterbar)
+           ========================================================= */
+        const matrixItems = [
+            {
+                title: 'Föränderlighet (Mutability)',
+                icon: '🧬',
+                inside: 'Föränderlig (Mutable) — rader uppdateras och skrivs över direkt i tabellen.',
+                outside: 'Oföränderlig (Immutable) — när meddelandet väl skickats ändras det aldrig.'
+            },
+            {
+                title: 'Tid (Time)',
+                icon: '⏱️',
+                inside: 'Representerar "Nu" — det absolut senaste tillståndet i systemet.',
+                outside: 'Representerar "Då" — en tidsstämplad ögonblicksbild av det förflutna.'
+            },
+            {
+                title: 'Transaktioner',
+                icon: '🔒',
+                inside: 'ACID-transaktioner och lokala databaslås fungerar snabbt och pålitligt.',
+                outside: 'Eventual Consistency och idempotens — inga distribuerade lås.'
+            },
+            {
+                title: 'Schema & Kontrakt',
+                icon: '📐',
+                inside: 'Internt, tätt kopplat och kan refaktoreras så länge tjänsten äger det.',
+                outside: 'Offentligt, löst kopplat och versionshanterat för bakåtkompatibilitet.'
+            },
+            {
+                title: 'Referensmodell',
+                icon: '🔗',
+                inside: 'Främmande nycklar (Foreign Keys) och relationskopplingar i samma databas.',
+                outside: 'Globala identifierare (URI / GUID) tillsammans med versionsnummer.'
+            },
+            {
+                title: 'Plats',
+                icon: '📍',
+                inside: 'Bakom tjänstens gräns i en privat databas eller minnesstruktur.',
+                outside: 'På nätverket, i meddelandeköer, event-strömmar eller API-svar.'
+            }
+        ];
+
+        const matrixGrid = document.getElementById('matrixGrid');
+        let activeFilter = 'all';
+
+        function renderMatrix() {
+            matrixGrid.innerHTML = matrixItems.map(item => `
+                <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm flex flex-col gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xl">${item.icon}</span>
+                        <h3 class="font-bold text-base">${item.title}</h3>
+                    </div>
+                    ${activeFilter === 'all' || activeFilter === 'inside' ? `
+                        <div class="p-3 rounded-xl bg-sky-500/10 border border-sky-500/20 text-xs sm:text-sm">
+                            <span class="font-mono text-[10px] uppercase font-bold text-sky-600 dark:text-sky-400 block mb-1">Inside Data</span>
+                            <span class="text-slate-700 dark:text-slate-300">${item.inside}</span>
+                        </div>
+                    ` : ''}
+                    ${activeFilter === 'all' || activeFilter === 'outside' ? `
+                        <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs sm:text-sm">
+                            <span class="font-mono text-[10px] uppercase font-bold text-amber-600 dark:text-amber-400 block mb-1">Outside Data</span>
+                            <span class="text-slate-700 dark:text-slate-300">${item.outside}</span>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        document.querySelectorAll('.matrix-filter').forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeFilter = btn.getAttribute('data-filter');
+                document.querySelectorAll('.matrix-filter').forEach(b => {
+                    b.classList.remove('bg-white', 'dark:bg-slate-900', 'shadow-sm', 'text-slate-900', 'dark:text-white');
+                    b.classList.add('text-slate-600', 'dark:text-slate-400');
+                });
+                btn.classList.add('bg-white', 'dark:bg-slate-900', 'shadow-sm', 'text-slate-900', 'dark:text-white');
+                btn.classList.remove('text-slate-600', 'dark:text-slate-400');
+                renderMatrix();
+            });
+        });
+        renderMatrix();
+
+        /* =========================================================
+           4. "VAD HÄNDER NÄR DU BRYTER MOT REGELN?"
+           ========================================================= */
+        const scenarios = {
+            anti: {
+                badge: 'Antimönster — Hög risk',
+                badgeClass: 'bg-rose-500/15 text-rose-600 dark:text-rose-400',
+                title: 'Delad databas & distribuerade 2PC-transaktioner',
+                desc: 'När två tjänster läser och skriver direkt i samma tabell eller försöker låsa rader över nätverket med Two-Phase Commit (2PC) uppstår svårlösta flaskhalsar.',
+                metrics: [
+                    { label: 'Skalbarhet', value: 'Låg', desc: 'Låsningar blockerar flera tjänster samtidigt.', color: 'text-rose-500' },
+                    { label: 'Koppling (Coupling)', value: 'Extremt hög', desc: 'Ett schema-byte kraschar andra teamets tjänst.', color: 'text-rose-500' },
+                    { label: 'Feltolerans', value: 'Sårbar', desc: 'Om en tjänst är nere stannar hela flödet.', color: 'text-rose-500' },
+                    { label: 'Tidsaspekt', value: 'Oklar', desc: 'Ingen historik över vad som var sant vid orderögonblicket.', color: 'text-rose-500' }
+                ]
+            },
+            helland: {
+                badge: 'Rekommenderat — Hellands mönster',
+                badgeClass: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
+                title: 'Oföränderliga meddelanden över tydliga tjänstegränser',
+                desc: 'Varje tjänst äger sin egen databas (Inside) och kommunicerar enbart via versionshanterade, oföränderliga händelser eller dokument (Outside).',
+                metrics: [
+                    { label: 'Skalbarhet', value: 'Mycket hög', desc: 'Tjänster skalar oberoende utan delade lås.', color: 'text-emerald-500' },
+                    { label: 'Koppling (Coupling)', value: 'Lös', desc: 'Privata tabeller kan refaktoreras helt fritt.', color: 'text-emerald-500' },
+                    { label: 'Feltolerans', value: 'Robust', desc: 'Meddelanden köas och bearbetas när tjänsten är uppe igen.', color: 'text-emerald-500' },
+                    { label: 'Tidsaspekt', value: 'Tydlig', desc: 'Varje meddelande är en tidsstämplad sanning från "Då".', color: 'text-emerald-500' }
+                ]
+            }
+        };
+
+        const btnAntiPattern = document.getElementById('btnAntiPattern');
+        const btnHellandPattern = document.getElementById('btnHellandPattern');
+        const scenarioCard = document.getElementById('scenarioCard');
+
+        function renderScenario(key) {
+            const s = scenarios[key];
+            scenarioCard.innerHTML = `
+                <span class="inline-block text-xs font-mono font-bold px-2.5 py-1 rounded-full ${s.badgeClass} mb-3">${s.badge}</span>
+                <h3 class="text-2xl font-bold mb-2">${s.title}</h3>
+                <p class="text-slate-600 dark:text-slate-400 mb-6 max-w-3xl">${s.desc}</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    ${s.metrics.map(m => `
+                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                            <div class="text-xs text-slate-500 dark:text-slate-400 mb-1">${m.label}</div>
+                            <div class="text-lg font-bold ${m.color} mb-1">${m.value}</div>
+                            <div class="text-xs text-slate-600 dark:text-slate-400 leading-snug">${m.desc}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        btnAntiPattern.addEventListener('click', () => {
+            btnAntiPattern.className = 'px-5 py-3 rounded-xl font-semibold text-sm border-2 transition-all flex items-center gap-2 border-rose-500 bg-rose-500/10 text-rose-700 dark:text-rose-300';
+            btnHellandPattern.className = 'px-5 py-3 rounded-xl font-semibold text-sm border-2 transition-all flex items-center gap-2 border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 text-slate-600 dark:text-slate-300';
+            renderScenario('anti');
+        });
+
+        btnHellandPattern.addEventListener('click', () => {
+            btnHellandPattern.className = 'px-5 py-3 rounded-xl font-semibold text-sm border-2 transition-all flex items-center gap-2 border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300';
+            btnAntiPattern.className = 'px-5 py-3 rounded-xl font-semibold text-sm border-2 transition-all flex items-center gap-2 border-slate-200 dark:border-slate-800 hover:border-rose-500/50 text-slate-600 dark:text-slate-300';
+            renderScenario('helland');
+        });
+        renderScenario('anti');
+
+        /* =========================================================
+           5. ARVET FRÅN 2005 (Flikar)
+           ========================================================= */
+        const legacyData = [
+            {
+                id: 'microservices',
+                label: 'Mikrotjänster',
+                title: 'Database-per-Service & Autonomi',
+                body: 'Den gyllene regeln i mikrotjänstarkitektur — att ingen annan tjänst får läsa direkt ur din databas — kommer rakt från Hellands idé om att skilja på Inside och Outside Data. Privata tabeller förblir privata.'
+            },
+            {
+                id: 'eventsourcing',
+                label: 'Event Sourcing & CQRS',
+                title: 'Historiska händelser vs. nuvarande vy',
+                body: 'Event Sourcing tar "Data on the Outside"-tänket till sin spets: källan till sanning är en append-only-logg av oföränderliga händelser ("Då"), medan CQRS-läsvyer representerar den föränderliga "Inside"-staten ("Nu").'
+            },
+            {
+                id: 'rest',
+                label: 'API-design & REST',
+                title: 'Versionerade representationer & ETag',
+                body: 'När ett REST-API returnerar ett JSON-svar skickas en ögonblicksbild av data över nätverket. Klienten ser inte databasen utan en lös koppling i form av ett kontrakt med tydlig versionshantering och cache-stöd.'
+            },
+            {
+                id: 'kafka',
+                label: 'Apache Kafka & Köer',
+                title: 'Oföränderliga strömmar i skala',
+                body: 'Apache Kafka, RabbitMQ och AWS SNS/SQS är i praktiken infrastruktur byggd för "Data on the Outside". Händelser skrivs till en oföränderlig logg så att flera oberoende tjänster kan konsumera dem i sin egen takt.'
+            }
+        ];
+
+        const legacyTabs = document.getElementById('legacyTabs');
+        const legacyContent = document.getElementById('legacyContent');
+
+        function renderLegacy(activeId) {
+            legacyTabs.innerHTML = legacyData.map(tab => `
+                <button data-tab="${tab.id}" class="px-5 py-3.5 text-sm font-semibold transition-all border-b-2 ${tab.id === activeId ? 'border-sky-500 text-sky-600 dark:text-sky-400 bg-white dark:bg-slate-900' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}">
+                    ${tab.label}
+                </button>
+            `).join('');
+
+            const current = legacyData.find(t => t.id === activeId);
+            legacyContent.innerHTML = `
+                <h3 class="text-xl font-bold mb-2">${current.title}</h3>
+                <p class="text-slate-600 dark:text-slate-400 leading-relaxed max-w-3xl">${current.body}</p>
+            `;
+
+            legacyTabs.querySelectorAll('button').forEach(btn => {
+                btn.addEventListener('click', () => renderLegacy(btn.getAttribute('data-tab')));
+            });
+        }
+        renderLegacy('microservices');
+
+        /* =========================================================
+           6. SNABBQUIZ
+           ========================================================= */
+        const quizQuestions = [
+            {
+                q: '1. En JSON-händelse "OrderSkapad" som publiceras på en Kafka-topic är ett exempel på:',
+                options: ['Data on the Inside', 'Data on the Outside'],
+                correct: 1,
+                exp: 'Rätt! Data som lämnar tjänstens gräns och färdas över nätverket eller i köer är oföränderlig Outside Data.'
+            },
+            {
+                q: '2. Vilken tidsaspekt representerar "Data on the Inside"?',
+                options: ['"Nu" (senaste föränderliga tillståndet)', '"Då" (en historisk ögonblicksbild)'],
+                correct: 0,
+                exp: 'Rätt! Insidan av en tjänst håller reda på det nuvarande, föränderliga tillståndet med hjälp av ACID-transaktioner.'
+            },
+            {
+                q: '3. Hur bör du hantera en ändring på ett pris som redan skickats som ett meddelande över tjänstegränsen?',
+                options: ['Skriv över det gamla meddelandet i loggen', 'Skicka ett nytt oföränderligt meddelande med ny version'],
+                correct: 1,
+                exp: 'Rätt! Outside Data är Immutable. Man ändrar aldrig historien — man publicerar en ny version med ny tidsstämpel.'
+            },
+            {
+                q: '4. Vad rekommenderar Pat Helland istället för delade databaser och distribuerade lås (2PC)?',
+                options: ['Snabbare nätverkskablar', 'Tydliga tjänstegränser, meddelanden och Eventual Consistency'],
+                correct: 1,
+                exp: 'Rätt! Distribuerade lås dödar skalbarhet och feltolerans. Autonoma tjänster kommunicerar via oföränderliga meddelanden.'
+            }
+        ];
+
+        const quizContainer = document.getElementById('quizContainer');
+        const quizSummary = document.getElementById('quizSummary');
+        const quizScoreText = document.getElementById('quizScoreText');
+        const btnResetQuiz = document.getElementById('btnResetQuiz');
+        let userAnswers = {};
+
+        function renderQuiz() {
+            userAnswers = {};
+            quizSummary.classList.add('hidden');
+            quizContainer.innerHTML = quizQuestions.map((item, idx) => `
+                <div class="p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+                    <h3 class="font-semibold text-base mb-4">${item.q}</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${item.options.map((opt, oIdx) => `
+                            <button data-q="${idx}" data-o="${oIdx}" class="quiz-opt text-left px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-sky-500 text-sm transition-all">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="quizExp-${idx}" class="hidden mt-3 p-3 rounded-xl text-xs sm:text-sm"></div>
+                </div>
+            `).join('');
+
+            document.querySelectorAll('.quiz-opt').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const qIdx = Number(btn.getAttribute('data-q'));
+                    const oIdx = Number(btn.getAttribute('data-o'));
+                    if (userAnswers[qIdx] !== undefined) return;
+                    userAnswers[qIdx] = oIdx;
+
+                    const isCorrect = oIdx === quizQuestions[qIdx].correct;
+                    btn.classList.add(
+                        isCorrect ? 'bg-emerald-500/15' : 'bg-rose-500/15',
+                        isCorrect ? 'border-emerald-500' : 'border-rose-500',
+                        'font-semibold'
+                    );
+
+                    const expEl = document.getElementById(`quizExp-${qIdx}`);
+                    expEl.classList.remove('hidden');
+                    expEl.className = `mt-3 p-3 rounded-xl text-xs sm:text-sm ${isCorrect ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/10 text-rose-700 dark:text-rose-300'}`;
+                    expEl.textContent = isCorrect ? quizQuestions[qIdx].exp : `Inte riktigt. ${quizQuestions[qIdx].exp}`;
+
+                    if (Object.keys(userAnswers).length === quizQuestions.length) {
+                        const score = Object.entries(userAnswers).filter(([k, v]) => v === quizQuestions[k].correct).length;
+                        quizScoreText.textContent = `Du fick ${score} av ${quizQuestions.length} rätt!`;
+                        quizSummary.classList.remove('hidden');
+                    }
+                });
+            });
+        }
+
+        btnResetQuiz.addEventListener('click', renderQuiz);
+        renderQuiz();
+    </script>
+</body>
+</html>
