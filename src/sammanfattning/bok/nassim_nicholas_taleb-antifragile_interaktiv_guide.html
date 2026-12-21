@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antifragile – Saker som vinner på oordning | Nassim Nicholas Taleb</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & CSS VARIABLES (WCAG AA+ Contrast, Light & Dark Modes)
+       ========================================================================== */
+    :root {
+      --bg-primary: #f8fafc;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #f1f5f9;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-color: #cbd5e1;
+      --border-subtle: #e2e8f0;
+
+      /* Triad Semantic Colors */
+      --fragile-color: #dc2626;
+      --fragile-bg: #fef2f2;
+      --fragile-border: #fecaca;
+
+      --robust-color: #2563eb;
+      --robust-bg: #eff6ff;
+      --robust-border: #bfdbfe;
+
+      --antifragile-color: #059669;
+      --antifragile-bg: #ecfdf5;
+      --antifragile-border: #a7f3d0;
+
+      --accent-gold: #d97706;
+      --accent-gold-bg: #fffbeb;
+
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 20px 35px -10px rgba(15, 23, 42, 0.12);
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 22px;
+      --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.45);
+      --transition: 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #0b1120;
+      --bg-secondary: #131c31;
+      --bg-tertiary: #1e293b;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --border-subtle: #1e293b;
+
+      --fragile-color: #f87171;
+      --fragile-bg: rgba(239, 68, 68, 0.14);
+      --fragile-border: rgba(248, 113, 113, 0.35);
+
+      --robust-color: #60a5fa;
+      --robust-bg: rgba(59, 130, 246, 0.14);
+      --robust-border: rgba(96, 165, 250, 0.35);
+
+      --antifragile-color: #34d399;
+      --antifragile-bg: rgba(16, 185, 129, 0.14);
+      --antifragile-border: rgba(52, 211, 153, 0.35);
+
+      --accent-gold: #fbbf24;
+      --accent-gold-bg: rgba(245, 158, 11, 0.14);
+
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 20px 35px -10px rgba(0, 0, 0, 0.6);
+      --focus-ring: 0 0 0 3px rgba(96, 165, 250, 0.55);
+    }
+
+    /* ==========================================================================
+       BASE & ACCESSIBILITY
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.65;
+      transition: background-color var(--transition), color var(--transition);
+      overflow-x: hidden;
+    }
+
+    :focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 16px;
+      background: var(--antifragile-color);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      z-index: 1000;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .skip-link:focus {
+      top: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* ==========================================================================
+       HEADER & NAVIGATION
+       ========================================================================== */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--bg-primary) 85%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--antifragile-color), #0d9488);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .nav-links {
+      display: none;
+      gap: 1.5rem;
+      list-style: none;
+    }
+
+    @media (min-width: 768px) {
+      .nav-links {
+        display: flex;
+      }
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-weight: 500;
+      font-size: 0.92rem;
+      padding: 0.4rem 0.6rem;
+      border-radius: var(--radius-sm);
+      transition: color var(--transition), background var(--transition);
+    }
+
+    .nav-links a:hover {
+      color: var(--text-primary);
+      background: var(--bg-tertiary);
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+      min-height: 40px;
+    }
+
+    .theme-toggle:hover {
+      background: var(--bg-tertiary);
+      transform: translateY(-1px);
+    }
+
+    /* ==========================================================================
+       HERO SECTION
+       ========================================================================== */
+    .hero {
+      padding: 4rem 0 3.5rem;
+      position: relative;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+
+    @media (min-width: 900px) {
+      .hero-grid {
+        grid-template-columns: 1.25fr 0.85fr;
+      }
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      background: var(--antifragile-bg);
+      color: var(--antifragile-color);
+      border: 1px solid var(--antifragile-border);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 1.25rem;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(2.4rem, 5vw, 3.65rem);
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.25rem;
+    }
+
+    h1 span {
+      color: var(--antifragile-color);
+      font-style: italic;
+    }
+
+    .hero-lead {
+      font-size: 1.125rem;
+      color: var(--text-secondary);
+      max-width: 60ch;
+      margin-bottom: 2rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+
+    .btn-primary, .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.8rem 1.4rem;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all var(--transition);
+      border: 1px solid transparent;
+      min-height: 46px;
+    }
+
+    .btn-primary {
+      background: var(--antifragile-color);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.3);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      border-color: var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-tertiary);
+    }
+
+    /* Hero Concept Card */
+    .hero-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .hero-card-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .triad-mini-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .triad-mini-item {
+      padding: 0.95rem 1.1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-primary);
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+    }
+
+    .triad-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+
+    .quote-box {
+      margin-top: 1.25rem;
+      padding-top: 1.15rem;
+      border-top: 1px dashed var(--border-color);
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      font-style: italic;
+    }
+
+    /* ==========================================================================
+       SECTIONS GENERAL
+       ========================================================================== */
+    section {
+      padding: 4rem 0;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .section-header {
+      max-width: 700px;
+      margin-bottom: 2.5rem;
+    }
+
+    .section-tag {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--antifragile-color);
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.85rem, 3.5vw, 2.5rem);
+      line-height: 1.2;
+      margin-bottom: 0.75rem;
+    }
+
+    .section-desc {
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+    }
+
+    /* ==========================================================================
+       1. TRIAD SIMULATOR
+       ========================================================================== */
+    .simulator-panel {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .controls-top {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      padding-bottom: 1.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 1.75rem;
+    }
+
+    @media (min-width: 768px) {
+      .controls-top {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .domain-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .pill-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-primary);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all var(--transition);
+      min-height: 40px;
+    }
+
+    .pill-btn[aria-pressed="true"] {
+      background: var(--text-primary);
+      color: var(--bg-primary);
+      border-color: var(--text-primary);
+    }
+
+    .slider-control {
+      flex: 1;
+      max-width: 440px;
+    }
+
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .stress-badge {
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      background: var(--accent-gold-bg);
+      color: var(--accent-gold);
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-tertiary);
+      appearance: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--antifragile-color);
+      border: 3px solid var(--bg-secondary);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--antifragile-color);
+      border: 3px solid var(--bg-secondary);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+      cursor: pointer;
+    }
+
+    .triad-cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 820px) {
+      .triad-cards {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .triad-card {
+      border-radius: var(--radius-md);
+      padding: 1.4rem;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--bg-primary);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform var(--transition), border-color var(--transition);
+    }
+
+    .triad-card.fragile { border-color: var(--fragile-border); }
+    .triad-card.robust { border-color: var(--robust-border); }
+    .triad-card.antifragile { border-color: var(--antifragile-border); }
+
+    .triad-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .triad-type {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+    }
+
+    .fragile .triad-type { background: var(--fragile-bg); color: var(--fragile-color); }
+    .robust .triad-type { background: var(--robust-bg); color: var(--robust-color); }
+    .antifragile .triad-type { background: var(--antifragile-bg); color: var(--antifragile-color); }
+
+    .triad-entity {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    .triad-status-text {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      min-height: 4.2em;
+      margin-bottom: 1.2rem;
+    }
+
+    .meter-wrapper {
+      background: var(--bg-tertiary);
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 0.5rem;
+      position: relative;
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease, background-color 0.3s ease;
+    }
+
+    .fragile .meter-fill { background: var(--fragile-color); }
+    .robust .meter-fill { background: var(--robust-color); }
+    .antifragile .meter-fill { background: var(--antifragile-color); }
+
+    .meter-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       2. BARBELL STRATEGY INTERACTIVE MODEL
+       ========================================================================== */
+    .barbell-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      margin-bottom: 2.5rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .barbell-visual {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin: 2rem 0 1.5rem;
+      padding: 1.25rem;
+      background: var(--bg-primary);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .barbell-weight {
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1rem 0.65rem;
+      font-weight: 700;
+      transition: all 0.3s ease;
+      min-height: 112px;
+    }
+
+    .weight-safe {
+      background: var(--robust-bg);
+      border: 2px solid var(--robust-color);
+      color: var(--robust-color);
+    }
+
+    .weight-middle {
+      flex: 1;
+      border-top: 6px solid var(--border-color);
+      position: relative;
+      text-align: center;
+      padding-top: 0.65rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .weight-risk {
+      background: var(--antifragile-bg);
+      border: 2px solid var(--antifragile-color);
+      color: var(--antifragile-color);
+    }
+
+    .barbell-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    @media (min-width: 768px) {
+      .barbell-grid {
+        grid-template-columns: 1fr 1.2fr;
+      }
+    }
+
+    /* ==========================================================================
+       3. KEY TAKEAWAYS CARDS GRID
+       ========================================================================== */
+    .concepts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 640px) {
+      .concepts-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 960px) {
+      .concepts-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .concept-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+
+    .concept-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .concept-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--bg-tertiary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      margin-bottom: 1rem;
+    }
+
+    .concept-card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 0.5rem;
+      line-height: 1.3;
+    }
+
+    .concept-card p {
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
+    }
+
+    .concept-example {
+      font-size: 0.85rem;
+      padding: 0.75rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-primary);
+      border-left: 3px solid var(--antifragile-color);
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       4. SCENARIO QUIZ
+       ========================================================================== */
+    .quiz-container {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-md);
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .quiz-progress {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .quiz-question {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+      line-height: 1.4;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .quiz-option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 1rem 1.2rem;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.96rem;
+      line-height: 1.5;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .quiz-option-btn:hover:not(:disabled) {
+      border-color: var(--antifragile-color);
+      background: var(--bg-tertiary);
+    }
+
+    .quiz-option-btn:disabled {
+      cursor: default;
+    }
+
+    .quiz-option-btn.selected-fragile {
+      border-color: var(--fragile-color);
+      background: var(--fragile-bg);
+    }
+
+    .quiz-option-btn.selected-robust {
+      border-color: var(--robust-color);
+      background: var(--robust-bg);
+    }
+
+    .quiz-option-btn.selected-antifragile {
+      border-color: var(--antifragile-color);
+      background: var(--antifragile-bg);
+    }
+
+    .quiz-feedback {
+      margin-top: 1.25rem;
+      padding: 1.1rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-tertiary);
+      border-left: 4px solid var(--antifragile-color);
+      font-size: 0.94rem;
+    }
+
+    .quiz-footer {
+      margin-top: 1.5rem;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 2.5rem 0;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Hoppa till huvudinnehåll</a>
+
+  <!-- HEADER -->
+  <header>
+    <div class="container nav-inner">
+      <a href="#" class="brand" aria-label="Antifragile startsida">
+        <span class="brand-badge" aria-hidden="true">A</span>
+        <span>Antifragile</span>
+      </a>
+
+      <nav aria-label="Huvudnavigering">
+        <ul class="nav-links">
+          <li><a href="#triaden">Triaden</a></li>
+          <li><a href="#skivstangen">Skivstången</a></li>
+          <li><a href="#nyckelkoncept">Key Takeaways</a></li>
+          <li><a href="#quiz">Självtest</a></li>
+        </ul>
+      </nav>
+
+      <button type="button" class="theme-toggle" id="themeToggle" aria-label="Växla färgtema">
+        <span id="themeIcon" aria-hidden="true">🌙</span>
+        <span id="themeText">Mörkt läge</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- HERO SECTION -->
+    <section class="hero" style="border-top: none;">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">Incerto • Del 3 • Nassim Nicholas Taleb (2012)</span>
+          <h1>Saker som <span>vinner</span> på oordning</h1>
+          <p class="hero-lead">
+            Vad är egentligen motsatsen till <strong>skör</strong>? De flesta svarar <em>robust</em> eller <em>motståndskraftig</em>. Men det som är robust tål bara stötar och förblir oförändrat. Det saknades ett ord för det som faktiskt <strong>blir starkare</strong> av kaos, stress, misstag och osäkerhet: <strong>Antiskör (Antifragile)</strong>.
+          </p>
+          <div class="hero-actions">
+            <a href="#triaden" class="btn-primary">Testa Triaden-simulatorn</a>
+            <a href="#nyckelkoncept" class="btn-secondary">Utforska Key Takeaways</a>
+          </div>
+        </div>
+
+        <aside class="hero-card" aria-label="Sammanfattning av Triaden">
+          <div class="hero-card-title">Talebs grundläggande triad</div>
+          <div class="triad-mini-list">
+            <div class="triad-mini-item">
+              <span class="triad-dot" style="background: var(--fragile-color);"></span>
+              <div>
+                <strong>Skör (Fragile)</strong>
+                <p style="font-size: 0.88rem; color: var(--text-secondary);">Hatar volatilitet och slumpmässiga chocker. Går sönder under press (t.ex. ett porslinsglas).</p>
+              </div>
+            </div>
+            <div class="triad-mini-item">
+              <span class="triad-dot" style="background: var(--robust-color);"></span>
+              <div>
+                <strong>Robust (Resilient)</strong>
+                <p style="font-size: 0.88rem; color: var(--text-secondary);">Opåverkad av volatilitet. Motstår stötar men förändras inte (t.ex. en fågel Fenix som återuppstår likadan).</p>
+              </div>
+            </div>
+            <div class="triad-mini-item">
+              <span class="triad-dot" style="background: var(--antifragile-color);"></span>
+              <div>
+                <strong>Antiskör (Antifragile)</strong>
+                <p style="font-size: 0.88rem; color: var(--text-secondary);">Älskar volatilitet. Växer, lär sig och blir starkare av stress (t.ex. Hydran som får två nya huvuden när ett huggs av).</p>
+              </div>
+            </div>
+          </div>
+          <blockquote class="quote-box">
+            ”Vinden släcker ett stearinljus men ger näring åt en skogsbrand.” — Nassim Nicholas Taleb
+          </blockquote>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 1. TRIAD SIMULATOR -->
+    <section id="triaden">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Interaktiv Simulator</span>
+          <h2>Hur reagerar olika system på stress?</h2>
+          <p class="section-desc">
+            Välj en domän nedan och dra i reglaget för att utsätta systemen för ökad volatilitet, osäkerhet och påfrestningar. Se hur utfallet skiljer sig dramatiskt åt.
+          </p>
+        </div>
+
+        <div class="simulator-panel">
+          <div class="controls-top">
+            <div>
+              <div style="font-size: 0.85rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--text-muted);">1. Välj domän:</div>
+              <div class="domain-pills" role="group" aria-label="Välj domän för simulering">
+                <button type="button" class="pill-btn" data-domain="objects" aria-pressed="true">Fysik & Biologi</button>
+                <button type="button" class="pill-btn" data-domain="career" aria-pressed="false">Karriär & Ekonomi</button>
+                <button type="button" class="pill-btn" data-domain="society" aria-pressed="false">Organisation & Samhälle</button>
+              </div>
+            </div>
+
+            <div class="slider-control">
+              <div class="slider-label-row">
+                <label for="stressSlider">2. Nivå av stress & volatilitet:</label>
+                <span class="stress-badge" id="stressValueLabel">Måttlig (40%)</span>
+              </div>
+              <input type="range" id="stressSlider" min="0" max="100" value="40" />
+            </div>
+          </div>
+
+          <div class="triad-cards" aria-live="polite">
+            <!-- Fragile Card -->
+            <article class="triad-card fragile">
+              <div>
+                <div class="triad-card-header">
+                  <span class="triad-type">Skör (Fragile)</span>
+                  <span id="fragileScore" style="font-weight: 800; color: var(--fragile-color);">60%</span>
+                </div>
+                <h3 class="triad-entity" id="fragileName">Kristallglas</h3>
+                <p class="triad-status-text" id="fragileDesc"></p>
+              </div>
+              <div>
+                <div class="meter-wrapper">
+                  <div class="meter-fill" id="fragileBar" style="width: 60%;"></div>
+                </div>
+                <div class="meter-meta">
+                  <span>Systemets tillstånd</span>
+                  <span id="fragileState">Intakt men sårbart</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Robust Card -->
+            <article class="triad-card robust">
+              <div>
+                <div class="triad-card-header">
+                  <span class="triad-type">Robust (Resilient)</span>
+                  <span id="robustScore" style="font-weight: 800; color: var(--robust-color);">100%</span>
+                </div>
+                <h3 class="triad-entity" id="robustName">Stålkula</h3>
+                <p class="triad-status-text" id="robustDesc"></p>
+              </div>
+              <div>
+                <div class="meter-wrapper">
+                  <div class="meter-fill" id="robustBar" style="width: 100%;"></div>
+                </div>
+                <div class="meter-meta">
+                  <span>Systemets tillstånd</span>
+                  <span id="robustState">Oförändrat</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Antifragile Card -->
+            <article class="triad-card antifragile">
+              <div>
+                <div class="triad-card-header">
+                  <span class="triad-type">Antiskör (Antifragile)</span>
+                  <span id="antifragileScore" style="font-weight: 800; color: var(--antifragile-color);">135%</span>
+                </div>
+                <h3 class="triad-entity" id="antifragileName">Muskelvävnad & Immunförsvar</h3>
+                <p class="triad-status-text" id="antifragileDesc"></p>
+              </div>
+              <div>
+                <div class="meter-wrapper">
+                  <div class="meter-fill" id="antifragileBar" style="width: 75%;"></div>
+                </div>
+                <div class="meter-meta">
+                  <span>Systemets tillstånd</span>
+                  <span id="antifragileState">Växer & anpassas</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. BARBELL STRATEGY -->
+    <section id="skivstangen">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Praktisk Strategi</span>
+          <h2>Skivstångsstrategin (The Barbell Strategy)</h2>
+          <p class="section-desc">
+            Hur blir man antiskör i praktiken? Genom att undvika den farliga ”mellanmjölken” (medelrisk där dolda Svarta svanar gömmer sig) och istället kombinera extrem trygghet med många små, kontrollerade satsningar med obegränsad uppsida.
+          </p>
+        </div>
+
+        <div class="barbell-box">
+          <div class="barbell-grid">
+            <div>
+              <label for="barbellSlider" style="display: block; font-weight: 700; margin-bottom: 0.5rem;">
+                Justera din fördelning (Trygg bas vs. Hög uppsida):
+              </label>
+              <input type="range" id="barbellSlider" min="50" max="95" value="85" />
+              <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem;">
+                <span>50/50 (Mer spekulativt)</span>
+                <span>85/15 (Klassisk Taleb)</span>
+                <span>95/5 (Ultrasäkert)</span>
+              </div>
+              <p id="barbellExplanation" style="margin-top: 1.25rem; font-size: 0.95rem; color: var(--text-secondary);">
+                Med <strong>85% i extremt säkra tillgångar</strong> (t.ex. korta statsskuldväxlar eller kontanter) är du helt immun mot marknadskrascher. De resterande <strong>15% placeras i högriskprojekt</strong> (startups, optioner, egna idéer) där du max kan förlora 15%, men har obegränsad uppsida.
+              </p>
+            </div>
+
+            <div>
+              <div class="barbell-visual" aria-label="Visuell representation av skivstångsstrategin">
+                <div class="barbell-weight weight-safe" id="safeBlock" style="width: 42%;">
+                  <span style="font-size: 1.35rem;" id="safePct">85%</span>
+                  <span style="font-size: 0.8rem;">Extrem trygghet</span>
+                  <span style="font-size: 0.72rem; opacity: 0.85;">Noll ruinrisk</span>
+                </div>
+
+                <div class="weight-middle">
+                  <strong>0% i mellanrisk</strong><br />
+                  <span>Undvik fonder/jobb med falsk trygghet</span>
+                </div>
+
+                <div class="barbell-weight weight-risk" id="riskBlock" style="width: 22%;">
+                  <span style="font-size: 1.35rem;" id="riskPct">15%</span>
+                  <span style="font-size: 0.8rem;">Hög uppsida</span>
+                  <span style="font-size: 0.72rem; opacity: 0.85;">Asymmetrisk vinst</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. KEY TAKEAWAYS -->
+    <section id="nyckelkoncept">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Key Takeaways</span>
+          <h2>Sex centrala lärdomar från boken</h2>
+          <p class="section-desc">
+            Talebs ramverk sträcker sig över medicin, ekonomi, stadsplanering och personlig utveckling. Här är de viktigaste principerna att ta med sig.
+          </p>
+        </div>
+
+        <div class="concepts-grid">
+          <article class="concept-card">
+            <div>
+              <div class="concept-icon" aria-hidden="true">✂️</div>
+              <h3>1. Via Negativa</h3>
+              <p>
+                Vi tror ofta att förbättring handlar om att <em>lägga till</em> mer – fler regler, fler kosttillskott, fler funktioner. I verkligheten förbättras komplexa system mest genom att <strong>ta bort</strong> det som skadar eller är onödigt.
+              </p>
+            </div>
+            <div class="concept-example">
+              <strong>I praktiken:</strong> Sluta röka, ta bort socker, avsluta energikrävande relationer eller stryk onödiga möten – det ger mer än att köpa nya prylar eller appar.
+            </div>
+          </article>
+
+          <article class="concept-card">
+            <div>
+              <div class="concept-icon" aria-hidden="true">🔥</div>
+              <h3>2. Iatrogenics (Skada av ingrepp)</h3>
+              <p>
+                När välmenande försök att ”hjälpa” eller stabilisera ett system gör det svagare på sikt. Genom att ta bort små naturliga påfrestningar bygger vi upp dolda spänningar som leder till en jättekrasch.
+              </p>
+            </div>
+            <div class="concept-example">
+              <strong>I praktiken:</strong> Släcker man varje liten skogsbrand direkt samlas torrt ris på marken – tills en ostoppbar megabrand utbryter. Samma sak gäller räddningspaket i ekonomin.
+            </div>
+          </article>
+
+          <article class="concept-card">
+            <div>
+              <div class="concept-icon" aria-hidden="true">💪</div>
+              <h3>3. Hormesis & Överkompensation</h3>
+              <p>
+                Biologiska system behöver små, akuta doser av stress följt av återhämtning för att fungera optimalt. Avsaknad av utmaningar leder till förtvining och skörhet.
+              </p>
+            </div>
+            <div class="concept-example">
+              <strong>I praktiken:</strong> Tung styrketräning bryter ner muskelfibrer tillfälligt, varpå kroppen överkompenserar och bygger sig starkare än innan. Periodisk fasta och kyla fungerar likadant.
+            </div>
+          </article>
+
+          <article class="concept-card">
+            <div>
+              <div class="concept-icon" aria-hidden="true">⚖️</div>
+              <h3>4. Skin in the Game</h3>
+              <p>
+                Ingen ska få fatta beslut som utsätter andra för risk utan att själv bära konsekvenserna om det går fel. Utan eget ansvar skapas sköra system där vinsten privatiseras och förlusten socialiseras.
+              </p>
+            </div>
+            <div class="concept-example">
+              <strong>I praktiken:</strong> Lyssna inte på vad rådgivare säger att du ska göra – titta på vad de har i sin egen portfölj. Arkitekter förr tvingades sova under bron de byggt.
+            </div>
+          </article>
+
+          <article class="concept-card">
+            <div>
+              <div class="concept-icon" aria-hidden="true">🧭</div>
+              <h3>5. Optionality (Valfrihet framför planer)</h3>
+              <p>
+                En option ger dig rätten, men inte skyldigheten, att agera när ny information dyker upp. Valfrihet gör att du kan utnyttja oväntade möjligheter utan att vara låst vid en stel femårsplan.
+              </p>
+            </div>
+            <div class="concept-example">
+              <strong>I praktiken:</strong> Istället för att gissa framtiden, skaffa färdigheter och nätverk som ger många dörrar öppna och håll dina fasta kostnader låga.
+            </div>
+          </article>
+
+          <article class="concept-card">
+            <div>
+              <div class="concept-icon" aria-hidden="true">⏳</div>
+              <h3>6. Lindyeffekten</h3>
+              <p>
+                För icke-förgängliga saker (som böcker, idéer och teknologier) ökar den förväntade återstående livslängden för varje år de överlever. Det som funnits i 2 000 år kommer troligen finnas i 2 000 år till.
+              </p>
+            </div>
+            <div class="concept-example">
+              <strong>I praktiken:</strong> Klassisk litteratur, vatten, olivolja och enkla verktyg har testats av tiden – till skillnad från årets trendiga ”superfood” eller hajpade app.
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. INTERACTIVE SCENARIO QUIZ -->
+    <section id="quiz">
+      <div class="container">
+        <div class="section-header" style="margin-left: auto; margin-right: auto; text-align: center;">
+          <span class="section-tag">Självtest</span>
+          <h2>Hur antiskört tänker du?</h2>
+          <p class="section-desc">
+            Testa dina instinkter i fyra verklighetsnära scenarion. Välj det agerande du tycker är klokast och se om ditt val är skört, robust eller antiskört.
+          </p>
+        </div>
+
+        <div class="quiz-container" id="quizContainer">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>Interaktiv sammanfattning baserad på <strong>Antifragile: Things That Gain from Disorder</strong> av Nassim Nicholas Taleb.</p>
+    </div>
+  </footer>
+
+  <script>
+    /* ==========================================================================
+       1. THEME TOGGLE & SYSTEM PREFERENCE SYNC
+       ========================================================================== */
+    const themeToggleBtn = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeText = document.getElementById('themeText');
+    const htmlEl = document.documentElement;
+
+    function applyTheme(theme) {
+      htmlEl.setAttribute('data-theme', theme);
+      if (theme === 'dark') {
+        themeIcon.textContent = '☀️';
+        themeText.textContent = 'Ljust läge';
+      } else {
+        themeIcon.textContent = '🌙';
+        themeText.textContent = 'Mörkt läge';
+      }
+    }
+
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    applyTheme(prefersDark.matches ? 'dark' : 'light');
+
+    prefersDark.addEventListener('change', (e) => {
+      if (!localStorage.getItem('antifragile-theme')) {
+        applyTheme(e.matches ? 'dark' : 'light');
+      }
+    });
+
+    const savedTheme = localStorage.getItem('antifragile-theme');
+    if (savedTheme) {
+      applyTheme(savedTheme);
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+      const current = htmlEl.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('antifragile-theme', next);
+      applyTheme(next);
+    });
+
+    /* ==========================================================================
+       2. TRIAD SIMULATOR LOGIC
+       ========================================================================== */
+    const domains = {
+      objects: {
+        fragile: {
+          name: 'Kristallglas',
+          low: 'I en lugn och förutsägbar miljö ser glaset elegant och felfritt ut.',
+          mid: 'Minsta skakning eller stöt riskerar att orsaka sprickor. Kräver konstant skydd.',
+          high: 'Krossat i tusen bitar. Sköra system tål inte stora oväntade påfrestningar.'
+        },
+        robust: {
+          name: 'Stålkula',
+          low: 'Ligger stilla och opåverkad. Varken vinner eller förlorar på lugn.',
+          mid: 'Tål stötar och fall utan att ta skada, men blir heller inte bättre av det.',
+          high: 'Fortfarande helt intakt efter stormen, men exakt likadan som före.'
+        },
+        antifragile: {
+          name: 'Muskelvävnad & Immunförsvar',
+          low: 'Utan utmaningar och bakterier förtvinar muskler och immunförsvaret blir svagt.',
+          mid: 'Lagom belastning skapar mikroskador som kroppen överkompenserar och stärker.',
+          high: 'Under tuff men hanterbar stress anpassar sig kroppen och når ny toppkapacitet.'
+        }
+      },
+      career: {
+        fragile: {
+          name: 'Högbelånad nischspecialist',
+          low: 'Hög lön så länge branschen och arbetsgivaren är helt stabila.',
+          mid: 'Branschförändringar och räntehöjningar skapar akut stress och minskat handlingsutrymme.',
+          high: 'Vid en omorganisation eller lågkonjunktur raseras både inkomst och trygghet.'
+        },
+        robust: {
+          name: 'Statstjänsteman med buffert',
+          low: 'Trygg och förutsägbar inkomst oavsett konjunktur.',
+          mid: 'Klarar lågkonjunkturer väl utan att förlora jobbet, men inkomsten står still.',
+          high: 'Överlever krisen oskadd, men missar möjligheterna som uppstår i kaoset.'
+        },
+        antifragile: {
+          name: 'Hantverkare / Entreprenör med flera ben',
+          low: 'Lugna tider ger utrymme att experimentera och bygga färdigheter.',
+          mid: 'Små bakslag och kundtapp ger värdefull feedback som vässar erbjudandet.',
+          high: 'När konkurrenter går under i krisen tar den antisköre marknadsandelar och växer.'
+        }
+      },
+      society: {
+        fragile: {
+          name: 'Centraliserad megabank / Just-in-time',
+          low: 'Maximerad effektivitet när allt går enligt kalkylbladet.',
+          mid: 'En lokal leveransstörning skapar kedjereaktioner i hela nätverket.',
+          high: 'Systemkollaps. En enda Svart svan sänker hela strukturen på grund av brist på marginaler.'
+        },
+        robust: {
+          name: 'Traditionell lokal sparbank',
+          low: 'Stabil och konservativ verksamhet med god kapitaltäckning.',
+          mid: 'Står emot marknadsoro tack vare låga risker och lokal förankring.',
+          high: 'Klarar finanskrisen utan statligt stöd, men växer långsamt.'
+        },
+        antifragile: {
+          name: 'Silicon Valley / Evolutionssystem',
+          low: 'Många små experiment pågår parallellt utan central styrning.',
+          mid: 'Enskilda startups går i konkurs, men lärdomarna sprids till hela ekosystemet.',
+          high: 'Kriser rensar ut svaga idéer och frigör talang till nästa generations genombrott.'
+        }
+      }
+    };
+
+    let currentDomain = 'objects';
+    const stressSlider = document.getElementById('stressSlider');
+    const stressValueLabel = document.getElementById('stressValueLabel');
+    const domainPills = document.querySelectorAll('.pill-btn');
+
+    function updateTriad() {
+      const stress = parseInt(stressSlider.value, 10);
+      const data = domains[currentDomain];
+
+      let levelLabel = 'Låg';
+      if (stress >= 70) levelLabel = 'Extrem';
+      else if (stress >= 35) levelLabel = 'Måttlig';
+      stressValueLabel.textContent = `${levelLabel} (${stress}%)`;
+
+      // Fragile math: drops nonlinearly as stress increases
+      const fragileVal = Math.max(0, Math.round(100 - Math.pow(stress / 100, 1.35) * 100));
+      document.getElementById('fragileName').textContent = data.fragile.name;
+      document.getElementById('fragileScore').textContent = `${fragileVal}%`;
+      document.getElementById('fragileBar').style.width = `${fragileVal}%`;
+      document.getElementById('fragileDesc').textContent =
+        stress < 35 ? data.fragile.low : stress < 70 ? data.fragile.mid : data.fragile.high;
+      document.getElementById('fragileState').textContent =
+        fragileVal === 0 ? 'Kollapsat' : fragileVal < 50 ? 'Kritiskt skadat' : 'Intakt men sårbart';
+
+      // Robust math: stays steady near 100%
+      const robustVal = stress > 92 ? 95 : 100;
+      document.getElementById('robustName').textContent = data.robust.name;
+      document.getElementById('robustScore').textContent = `${robustVal}%`;
+      document.getElementById('robustBar').style.width = `${robustVal}%`;
+      document.getElementById('robustDesc').textContent =
+        stress < 35 ? data.robust.low : stress < 70 ? data.robust.mid : data.robust.high;
+      document.getElementById('robustState').textContent = 'Oförändrat';
+
+      // Antifragile math: actually weak at 0 stress (atrophy), peaks at high stress (75-90%), dips slightly only at 98%+
+      let antiVal;
+      if (stress < 15) {
+        antiVal = 85 + stress;
+      } else if (stress <= 90) {
+        antiVal = Math.round(100 + ((stress - 15) / 75) * 80);
+      } else {
+        antiVal = Math.round(180 - (stress - 90) * 2.5);
+      }
+      const antiBarWidth = Math.min(100, Math.round((antiVal / 180) * 100));
+
+      document.getElementById('antifragileName').textContent = data.antifragile.name;
+      document.getElementById('antifragileScore').textContent = `${antiVal}%`;
+      document.getElementById('antifragileBar').style.width = `${antiBarWidth}%`;
+      document.getElementById('antifragileDesc').textContent =
+        stress < 35 ? data.antifragile.low : stress < 70 ? data.antifragile.mid : data.antifragile.high;
+      document.getElementById('antifragileState').textContent =
+        stress < 15 ? 'Understimulerat' : 'Växer & blir starkare';
+    }
+
+    domainPills.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        domainPills.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        btn.setAttribute('aria-pressed', 'true');
+        currentDomain = btn.dataset.domain;
+        updateTriad();
+      });
+    });
+
+    stressSlider.addEventListener('input', updateTriad);
+    updateTriad();
+
+    /* ==========================================================================
+       3. BARBELL STRATEGY INTERACTION
+       ========================================================================== */
+    const barbellSlider = document.getElementById('barbellSlider');
+    const safePctEl = document.getElementById('safePct');
+    const riskPctEl = document.getElementById('riskPct');
+    const safeBlock = document.getElementById('safeBlock');
+    const riskBlock = document.getElementById('riskBlock');
+    const barbellExplanation = document.getElementById('barbellExplanation');
+
+    barbellSlider.addEventListener('input', () => {
+      const safe = parseInt(barbellSlider.value, 10);
+      const risk = 100 - safe;
+
+      safePctEl.textContent = `${safe}%`;
+      riskPctEl.textContent = `${risk}%`;
+
+      safeBlock.style.width = `${Math.max(26, safe * 0.52)}%`;
+      riskBlock.style.width = `${Math.max(18, risk * 0.85)}%`;
+
+      barbellExplanation.innerHTML = `Med <strong>${safe}% i extremt säkra tillgångar</strong> (t.ex. korta statsskuldväxlar eller kontanter) är du skyddad mot marknadskrascher. De resterande <strong>${risk}% placeras i högriskprojekt</strong> (startups, optioner, egna idéer) där din maximala förlust är begränsad till ${risk}%, men uppsidan är obegränsad.`;
+    });
+
+    /* ==========================================================================
+       4. SCENARIO QUIZ
+       ========================================================================== */
+    const quizData = [
+      {
+        question: '1. Du ska investera ditt sparande och vill skydda dig mot börskrascher men ändå ha chans till hög avkastning. Vad väljer du?',
+        options: [
+          {
+            text: 'Sätter 100% i en företagsobligationsfond med "medelrisk" som ger jämn och förutsägbar avkastning varje år.',
+            type: 'fragile',
+            feedback: 'Skört val! "Medelrisk" döljer ofta en skev riskprofil: små stadiga vinster i lugna tider, men katastrofala förluster när en Svart svan slår till.'
+          },
+          {
+            text: 'Sätter 100% på ett sparkonto med insättningsgaranti så att pengarna aldrig kan minska i nominellt värde.',
+            type: 'robust',
+            feedback: 'Robust val! Du skyddar dig mot börskrascher, men du har ingen uppsida och inflationen urholkar köpkraften över tid.'
+          },
+          {
+            text: 'Sätter 85% i ultratrygga statsskuldväxlar och 15% i högriskprojekt/startups med potential att tiodubblas.',
+            type: 'antifragile',
+            feedback: 'Antiskört val (Skivstångsstrategin)! Din nedsida är strikt begränsad till max 15% även i en totalkrasch, medan din uppsida är obegränsad.'
+          }
+        ]
+      },
+      {
+        question: '2. Du märker att du ofta är trött och saknar fokus på jobbet. Hur angriper du problemet enligt "Via Negativa"?',
+        options: [
+          {
+            text: 'Köper tre nya nootropics-kosttillskott, en smartklocka och laddar ner två produktivitetsappar.',
+            type: 'fragile',
+            feedback: 'Skört val! Att lägga till mer komplexitet och kemikalier utan att åtgärda grundorsaken skapar nya biverkningar (Iatrogenics).'
+          },
+          {
+            text: 'Försöker bita ihop och hålla exakt samma schema som tidigare.',
+            type: 'robust',
+            feedback: 'Robust men passivt val. Du härdar ut, men systemet förbättras inte.'
+          },
+          {
+            text: 'Tar bort skärmtid sent på kvällen, slutar med socker/alkohol på vardagar och tackar nej till tre onödiga möten.',
+            type: 'antifragile',
+            feedback: 'Antiskört val (Via Negativa)! Genom att ta bort det som stör kroppens naturliga återhämtning frigör du energi utan att addera ny komplexitet.'
+          }
+        ]
+      },
+      {
+        question: '3. Hur bör du utforma din karriär i en tid av snabb teknologisk förändring?',
+        options: [
+          {
+            text: 'Optimera hela ditt CV för en enda stor arbetsgivare och dra på dig höga fasta utgifter i takt med löneökningarna.',
+            type: 'fragile',
+            feedback: 'Skört val! Du har ingen marginal och blir extremt sårbar om just din nisch automatiseras eller om bolaget skär ner.'
+          },
+          {
+            text: 'Behåll ditt trygga jobb, men bygg upp en stor kontantbuffert och lär dig kompletterande färdigheter i sidoprojekt.',
+            type: 'antifragile',
+            feedback: 'Antiskört val! Du kombinerar en trygg bas med "Optionality" (valfrihet) så att förändringar på arbetsmarknaden öppnar nya dörrar för dig.'
+          },
+          {
+            text: 'Hoppa på varje ny trend och byt bransch helt varje halvår utan någon ekonomisk trygghet.',
+            type: 'fragile',
+            feedback: 'Skört val! Utan en trygg bas i botten riskerar ett enda misslyckande att slå ut dig helt (ruinrisk).'
+          }
+        ]
+      },
+      {
+        question: '4. En ekonomisk rådgivare rekommenderar dig att köpa en komplicerad finansiell produkt. Vad är din första fråga?',
+        options: [
+          {
+            text: '"Vilken avkastning visar era historiska prognoser och modeller för de kommande fem åren?"',
+            type: 'fragile',
+            feedback: 'Skört val! Historiska modeller i Extremistan invaggar dig i falsk trygghet och missar sällsynta katastrofer.'
+          },
+          {
+            text: '"Hur mycket av dina egna pengar har du investerat i exakt den här produkten?"',
+            type: 'antifragile',
+            feedback: 'Antiskört val (Skin in the Game)! Om rådgivaren själv bär konsekvenserna av rådet filtrerar du omedelbart bort dåliga och sköra upplägg.'
+          },
+          {
+            text: '"Är produkten godkänd av finansinspektionen och rekommenderad av storbankerna?"',
+            type: 'robust',
+            feedback: 'Ett konventionellt svar, men som finanskrisen 2008 visade kan även stora institutioner sälja systemsköra produkter när de saknar eget ansvar.'
+          }
+        ]
+      }
+    ];
+
+    let currentQIndex = 0;
+    let antiScore = 0;
+    let answered = false;
+
+    const quizContainer = document.getElementById('quizContainer');
+
+    function renderQuiz() {
+      if (currentQIndex >= quizData.length) {
+        renderQuizResult();
+        return;
+      }
+
+      const q = quizData[currentQIndex];
+      answered = false;
+
+      quizContainer.innerHTML = `
+        <div class="quiz-progress">
+          <span>Fråga ${currentQIndex + 1} av ${quizData.length}</span>
+          <span>Antisköra poäng: ${antiScore}</span>
+        </div>
+        <h3 class="quiz-question">${q.question}</h3>
+        <div class="quiz-options" id="quizOptions">
+          ${q.options
+            .map(
+              (opt, idx) => `
+              <button type="button" class="quiz-option-btn" data-idx="${idx}">
+                ${opt.text}
+              </button>
+            `
+            )
+            .join('')}
+        </div>
+        <div id="quizFeedbackArea"></div>
+        <div class="quiz-footer" id="quizFooter" style="display: none;">
+          <button type="button" class="btn-primary" id="nextQuestionBtn">
+            ${currentQIndex === quizData.length - 1 ? 'Se resultat' : 'Nästa fråga →'}
+          </button>
+        </div>
+      `;
+
+      const optionBtns = quizContainer.querySelectorAll('.quiz-option-btn');
+      optionBtns.forEach((btn) => {
+        btn.addEventListener('click', () => handleAnswer(parseInt(btn.dataset.idx, 10)));
+      });
+    }
+
+    function handleAnswer(selectedIndex) {
+      if (answered) return;
+      answered = true;
+
+      const q = quizData[currentQIndex];
+      const chosen = q.options[selectedIndex];
+      if (chosen.type === 'antifragile') antiScore++;
+
+      const optionBtns = quizContainer.querySelectorAll('.quiz-option-btn');
+      optionBtns.forEach((btn, idx) => {
+        btn.disabled = true;
+        const optType = q.options[idx].type;
+        if (idx === selectedIndex) {
+          btn.classList.add(`selected-${optType}`);
+        } else if (optType === 'antifragile') {
+          btn.style.borderColor = 'var(--antifragile-color)';
+        }
+      });
+
+      const feedbackArea = document.getElementById('quizFeedbackArea');
+      feedbackArea.innerHTML = `
+        <div class="quiz-feedback" role="status">
+          ${chosen.feedback}
+        </div>
+      `;
+
+      const footer = document.getElementById('quizFooter');
+      footer.style.display = 'flex';
+      document.getElementById('nextQuestionBtn').addEventListener('click', () => {
+        currentQIndex++;
+        renderQuiz();
+      });
+    }
+
+    function renderQuizResult() {
+      let title = '';
+      let summary = '';
+
+      if (antiScore === quizData.length) {
+        title = 'Äkta Antiskör Strateg! (4/4)';
+        summary = 'Du tänker helt i linje med Taleb: du skyddar dig mot ruinrisk, använder Via Negativa och positionerar dig så att oväntade händelser gynnar dig.';
+      } else if (antiScore >= 2) {
+        title = `På god väg (${antiScore}/${quizData.length})`;
+        summary = 'Du har god intuition för risk och valfrihet, men i vissa lägen lockar falsk trygghet eller komplexa lösningar. Testa att applicera Skivstångsstrategin ännu tydligare!';
+      } else {
+        title = `Dags att bygga om för oordning (${antiScore}/${quizData.length})`;
+        summary = 'Du föredrar ofta förutsägbarhet och traditionella lösningar – vilket fungerar i lugna tider men gör dig sårbar för Svarta svanar. Börja med att ta bort skörheter via Via Negativa.';
+      }
+
+      quizContainer.innerHTML = `
+        <div style="text-align: center; padding: 1rem 0;">
+          <span class="eyebrow">Resultat</span>
+          <h3 style="font-size: 1.65rem; margin-bottom: 0.75rem;">${title}</h3>
+          <p style="color: var(--text-secondary); max-width: 55ch; margin: 0 auto 1.75rem;">${summary}</p>
+          <button type="button" class="btn-primary" id="restartQuizBtn">Gör om testet</button>
+        </div>
+      `;
+
+      document.getElementById('restartQuizBtn').addEventListener('click', () => {
+        currentQIndex = 0;
+        antiScore = 0;
+        renderQuiz();
+      });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
