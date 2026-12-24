@@ -33,11 +33,15 @@ jobs:
         uses: actions/checkout@v7
       - name: Setup Pages
         uses: actions/configure-pages@v6
+      - name: Prepare Pages artifact
+        env:
+          CLOUDFLARE_TOKEN: ${{ secrets.CLOUDFLARE_TOKEN }}
+        run: python3 .github/scripts/prepare-pages.py ./src "${RUNNER_TEMP}/pages"
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          # Upload /src folder as the root for Pages
-          path: './src'
+          # Upload the prepared site as the root for Pages
+          path: ${{ runner.temp }}/pages
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
