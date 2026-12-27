@@ -14,6 +14,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
@@ -40,6 +41,9 @@
         ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 9999px; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .dark ::-webkit-scrollbar-track { background: #0f172a; }
+        .dark ::-webkit-scrollbar-thumb { background: #334155; }
+        .dark ::-webkit-scrollbar-thumb:hover { background: #475569; }
         .tab-active {
             background-color: #4f46e5;
             color: #ffffff;
@@ -47,43 +51,54 @@
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased min-h-screen flex flex-col transition-colors duration-200">
 
     <!-- Top Navigation / Header -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 shadow-sm transition-colors duration-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <!-- Branding -->
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-200 shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-200 dark:shadow-indigo-950 shrink-0">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
                         </svg>
                     </div>
                     <div>
                         <div class="flex items-center gap-2">
-                            <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Elprisjämförelse 2026</h1>
-                            <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Rörligt vs Kvartspris</span>
+                            <h1 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-tight">Elprisjämförelse 2026</h1>
+                            <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">Rörligt vs Kvartspris</span>
                         </div>
-                        <p class="text-xs text-slate-500">Utgår från elprisverktyget för <span id="headerZoneLabel" class="font-semibold text-slate-700">SE3</span> • Helår &amp; månadsanalys</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Utgår från elprisverktyget för <span id="headerZoneLabel" class="font-semibold text-slate-700 dark:text-slate-200">SE3</span> • Helår &amp; månadsanalys</p>
                     </div>
                 </div>
 
-                <!-- Kontroller: Elområde & Prisformat -->
+                <!-- Kontroller: Elområde, Moms & Dark Mode -->
                 <div class="flex flex-wrap items-center gap-2 sm:gap-3">
                     <!-- Elområdesväljare -->
-                    <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200" role="group" aria-label="Välj elområde">
-                        <button onclick="setZone('SE1')" data-zone="SE1" class="zone-btn px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900">SE1</button>
-                        <button onclick="setZone('SE2')" data-zone="SE2" class="zone-btn px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900">SE2</button>
+                    <div class="inline-flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700" role="group" aria-label="Välj elområde">
+                        <button onclick="setZone('SE1')" data-zone="SE1" class="zone-btn px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">SE1</button>
+                        <button onclick="setZone('SE2')" data-zone="SE2" class="zone-btn px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">SE2</button>
                         <button onclick="setZone('SE3')" data-zone="SE3" class="zone-btn px-3 py-1.5 text-xs font-semibold rounded-lg transition-all tab-active">SE3</button>
-                        <button onclick="setZone('SE4')" data-zone="SE4" class="zone-btn px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900">SE4</button>
+                        <button onclick="setZone('SE4')" data-zone="SE4" class="zone-btn px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">SE4</button>
                     </div>
 
                     <!-- Moms-toggle -->
-                    <label class="inline-flex items-center gap-2 cursor-pointer bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-700 select-none">
+                    <label class="inline-flex items-center gap-2 cursor-pointer bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 select-none">
                         <input type="checkbox" id="vatToggle" checked onchange="recalculateAll()" class="w-3.5 h-3.5 text-indigo-600 rounded focus:ring-indigo-500">
                         Inkl. moms (25%)
                     </label>
+
+                    <!-- Dark Mode Toggle -->
+                    <button onclick="toggleDarkMode()" id="darkModeBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition-all" title="Växla ljust/mörkt läge">
+                        <svg id="iconSun" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 hidden text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                        <svg id="iconMoon" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                        </svg>
+                        <span id="darkModeLabel">Mörkt</span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -92,46 +107,46 @@
     <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
 
         <!-- Informationsbanner om data -->
-        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-start gap-3">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                <div class="text-xs sm:text-sm text-amber-900">
-                    <span class="font-semibold">Simuleringsläge för 2026:</span> Eftersom historisk/realtidsdata per kvart från <code class="bg-amber-100 px-1 py-0.5 rounded text-xs">pownas.se</code> inte kan hämtas direkt i förhandsvisningen visas realistiskt modellerad 15-minutersdata (35 040 kvartar) med typiska säsongsvariationer, morgon-/kvällstoppar och prisspikar för <strong id="bannerZoneText">SE3</strong>.
+                <div class="text-xs sm:text-sm text-amber-900 dark:text-amber-200">
+                    <span class="font-semibold">Simuleringsläge för 2026:</span> Eftersom historisk/realtidsdata per kvart från <code class="bg-amber-100 dark:bg-amber-900/60 px-1 py-0.5 rounded text-xs">pownas.se</code> inte kan hämtas direkt i förhandsvisningen visas realistiskt modellerad 15-minutersdata (35 040 kvartar) med typiska säsongsvariationer, morgon-/kvällstoppar och prisspikar för <strong id="bannerZoneText">SE3</strong>.
                 </div>
             </div>
-            <button onclick="openSettingsModal()" class="shrink-0 px-3.5 py-2 bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-xl text-xs font-semibold transition-colors shadow-sm">
+            <button onclick="openSettingsModal()" class="shrink-0 px-3.5 py-2 bg-white dark:bg-slate-800 hover:bg-amber-100 dark:hover:bg-slate-700 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700 rounded-xl text-xs font-semibold transition-colors shadow-sm">
                 Justera påslag &amp; förbrukning
             </button>
         </div>
 
         <!-- Förbrukningsprofil & snabbfilter -->
-        <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div>
-                    <h2 class="text-sm font-bold text-slate-900">Välj förbrukningsprofil (påverkar om kvartspris lönar sig)</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Jämför ditt viktade kvartspris mot månadens fasta rörliga snittpris (öre/kWh).</p>
+                    <h2 class="text-sm font-bold text-slate-900 dark:text-white">Välj förbrukningsprofil (påverkar om kvartspris lönar sig)</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Jämför ditt viktade kvartspris mot månadens fasta rörliga snittpris (öre/kWh).</p>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full lg:w-auto">
-                    <button onclick="setProfile('standard')" data-profile="standard" class="profile-btn px-3.5 py-2.5 rounded-xl border text-left transition-all border-indigo-600 bg-indigo-50 ring-1 ring-indigo-600">
-                        <div class="text-xs font-bold text-indigo-900">Normal villa</div>
-                        <div class="text-[11px] text-indigo-700">Mest el morgon &amp; kväll</div>
+                    <button onclick="setProfile('standard')" data-profile="standard" class="profile-btn px-3.5 py-2.5 rounded-xl border text-left transition-all border-indigo-600 bg-indigo-50 dark:bg-indigo-950/60 ring-1 ring-indigo-600">
+                        <div class="text-xs font-bold text-indigo-900 dark:text-indigo-200">Normal villa</div>
+                        <div class="text-[11px] text-indigo-700 dark:text-indigo-300">Mest el morgon &amp; kväll</div>
                     </button>
-                    <button onclick="setProfile('flat')" data-profile="flat" class="profile-btn px-3.5 py-2.5 rounded-xl border text-left transition-all border-slate-200 bg-slate-50 hover:bg-slate-100">
-                        <div class="text-xs font-bold text-slate-800">Jämn förbrukning</div>
-                        <div class="text-[11px] text-slate-500">Samma kWh varje kvart</div>
+                    <button onclick="setProfile('flat')" data-profile="flat" class="profile-btn px-3.5 py-2.5 rounded-xl border text-left transition-all border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800">
+                        <div class="text-xs font-bold text-slate-800 dark:text-slate-200">Jämn förbrukning</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">Samma kWh varje kvart</div>
                     </button>
-                    <button onclick="setProfile('smart')" data-profile="smart" class="profile-btn px-3.5 py-2.5 rounded-xl border text-left transition-all border-slate-200 bg-slate-50 hover:bg-slate-100">
-                        <div class="text-xs font-bold text-slate-800">Smart styrning / Elbil</div>
-                        <div class="text-[11px] text-slate-500">Laddar billigaste kvartarna</div>
+                    <button onclick="setProfile('smart')" data-profile="smart" class="profile-btn px-3.5 py-2.5 rounded-xl border text-left transition-all border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800">
+                        <div class="text-xs font-bold text-slate-800 dark:text-slate-200">Smart styrning / Elbil</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">Laddar billigaste kvartarna</div>
                     </button>
                 </div>
             </div>
         </section>
 
         <!-- Månadsväljare (Jan–Dec 2026) -->
-        <section class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm overflow-x-auto">
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3 shadow-sm overflow-x-auto">
             <div class="flex items-center gap-1.5 min-w-max" id="monthSelectorBar">
                 <!-- Fylls med JS -->
             </div>
@@ -140,66 +155,88 @@
         <!-- KPI-kort för vald månad -->
         <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <!-- Rörligt snittpris -->
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Rörligt månadspris</span>
+                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Rörligt månadspris</span>
                     <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
                 </div>
                 <div class="mt-2 flex items-baseline gap-1.5">
-                    <span id="kpiVariablePrice" class="text-2xl sm:text-3xl font-extrabold text-slate-900">--</span>
-                    <span class="text-xs font-medium text-slate-500">öre/kWh</span>
+                    <span id="kpiVariablePrice" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">--</span>
+                    <span class="text-xs font-medium text-slate-500 dark:text-slate-400">öre/kWh</span>
                 </div>
-                <p id="kpiVariableCost" class="text-xs text-slate-500 mt-1.5">Uppskattad kostnad: -- kr/mån</p>
+                <p id="kpiVariableCost" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">Uppskattad kostnad: -- kr/mån</p>
             </div>
 
             <!-- Kvartspris (viktat efter profil) -->
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Ditt snitt (Kvartspris)</span>
+                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Ditt snitt (Kvartspris)</span>
                     <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
                 </div>
                 <div class="mt-2 flex items-baseline gap-1.5">
-                    <span id="kpiQuarterPrice" class="text-2xl sm:text-3xl font-extrabold text-slate-900">--</span>
-                    <span class="text-xs font-medium text-slate-500">öre/kWh</span>
+                    <span id="kpiQuarterPrice" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">--</span>
+                    <span class="text-xs font-medium text-slate-500 dark:text-slate-400">öre/kWh</span>
                 </div>
-                <p id="kpiQuarterCost" class="text-xs text-slate-500 mt-1.5">Uppskattad kostnad: -- kr/mån</p>
+                <p id="kpiQuarterCost" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">Uppskattad kostnad: -- kr/mån</p>
             </div>
 
             <!-- Skillnad / Besparing -->
-            <div id="kpiDiffCard" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div id="kpiDiffCard" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Skillnad (Kvarts vs Rörligt)</span>
+                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Skillnad (Kvarts vs Rörligt)</span>
                     <span id="kpiWinnerBadge" class="px-2 py-0.5 text-[11px] font-bold rounded-full">--</span>
                 </div>
                 <div class="mt-2 flex items-baseline gap-1.5">
                     <span id="kpiDiffOre" class="text-2xl sm:text-3xl font-extrabold">--</span>
-                    <span class="text-xs font-medium text-slate-500">öre/kWh</span>
+                    <span class="text-xs font-medium text-slate-500 dark:text-slate-400">öre/kWh</span>
                 </div>
                 <p id="kpiDiffKr" class="text-xs font-medium mt-1.5">-- kr denna månad</p>
             </div>
 
             <!-- Volatilitet / Spikdag -->
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Månadens prisspann</span>
+                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Månadens prisspann</span>
                     <span class="text-xs font-semibold text-slate-400">15-min</span>
                 </div>
                 <div class="mt-2 flex items-baseline gap-1.5">
-                    <span id="kpiSpread" class="text-2xl sm:text-3xl font-extrabold text-slate-900">--</span>
-                    <span class="text-xs font-medium text-slate-500">öre/kWh</span>
+                    <span id="kpiSpread" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">--</span>
+                    <span class="text-xs font-medium text-slate-500 dark:text-slate-400">öre/kWh</span>
                 </div>
-                <p id="kpiMinMax" class="text-xs text-slate-500 mt-1.5">Lägst: -- | Högst: --</p>
+                <p id="kpiMinMax" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">Lägst: -- | Högst: --</p>
+            </div>
+        </section>
+
+        <!-- NY: Månadsöversikt / Heatmap-kalender för hela månaden -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Månadskalender (Heatmap): <span id="heatmapMonthTitle" class="text-indigo-600 dark:text-indigo-400">Januari 2026</span></h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Se hela månaden på en gång! Grön = billigare än rörligt, röd/orange = dyrare. Klicka på valfri dag för att inspektera.</p>
+                </div>
+                <div class="flex items-center gap-3 text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-500/80 inline-block"></span> Mycket billigare</span>
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-400/80 inline-block"></span> Dyrare</span>
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-rose-500/90 inline-block"></span> Pristopp</span>
+                </div>
+            </div>
+            <!-- Veckodagsrubriker -->
+            <div class="grid grid-cols-7 gap-1.5 sm:gap-2 mb-1.5 text-center text-[10px] sm:text-xs font-semibold text-slate-400 dark:text-slate-500">
+                <div>Mån</div><div>Tis</div><div>Ons</div><div>Tor</div><div>Fre</div><div>Lör</div><div>Sön</div>
+            </div>
+            <div id="monthHeatmapGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2">
+                <!-- Fylls med JS -->
             </div>
         </section>
 
         <!-- Huvudgraf: Dag-för-dag under vald månad -->
-        <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm">
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                 <div>
-                    <h2 class="text-base sm:text-lg font-bold text-slate-900">Dag-för-dag jämförelse: <span id="monthlyChartTitle" class="text-indigo-600">Januari 2026</span></h2>
-                    <p class="text-xs text-slate-500">Klicka på valfri dag i grafen eller i tabellen nedan för att zooma in <strong>timme för timme och kvart för kvart</strong>.</p>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Dag-för-dag jämförelse: <span id="monthlyChartTitle" class="text-indigo-600 dark:text-indigo-400">Januari 2026</span></h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Klicka på valfri dag i grafen eller kalendern ovan för att zooma in i detaljvyn.</p>
                 </div>
-                <div class="flex items-center gap-4 text-xs font-medium text-slate-600">
+                <div class="flex items-center gap-4 text-xs font-medium text-slate-600 dark:text-slate-300">
                     <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-rose-500 inline-block"></span> Rörligt snitt</span>
                     <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-indigo-500/80 inline-block"></span> Billigare kvart</span>
                     <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500/80 inline-block"></span> Dyrare kvart</span>
@@ -210,28 +247,37 @@
             </div>
         </section>
 
-        <!-- Detaljvy för vald dag (Kvart-för-kvart / Timme-för-timme) -->
-        <section id="dayDetailSection" class="bg-white rounded-2xl border border-indigo-200 p-4 sm:p-6 shadow-md shadow-indigo-50">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+        <!-- Detaljvy med flerdygns-överblick (1, 7 eller 14 dagar) -->
+        <section id="dayDetailSection" class="bg-white dark:bg-slate-900 rounded-2xl border border-indigo-200 dark:border-indigo-900/70 p-4 sm:p-6 shadow-md shadow-indigo-50 dark:shadow-none">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
                 <div>
                     <div class="flex items-center gap-2">
-                        <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold">Detaljvy</span>
-                        <h2 id="selectedDayTitle" class="text-base sm:text-lg font-bold text-slate-900">1 januari 2026</h2>
+                        <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-bold">Detaljvy</span>
+                        <h2 id="selectedDayTitle" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">1 januari 2026</h2>
                     </div>
-                    <p id="selectedDaySummary" class="text-xs text-slate-500 mt-1">Laddar dagens kvartar...</p>
+                    <p id="selectedDaySummary" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Laddar priskurva...</p>
                 </div>
 
-                <!-- Växla mellan Kvartar (96) och Timmar (24) -->
+                <!-- Kontroller: Antal dagar (1/7/14) & Upplösning (Kvart/Timme) -->
                 <div class="flex flex-wrap items-center gap-2">
-                    <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200">
-                        <button onclick="setGranularity('quarter')" id="btnGranQuarter" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all tab-active">96 Kvartar (15 min)</button>
-                        <button onclick="setGranularity('hour')" id="btnGranHour" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900">24 Timmar (snitt)</button>
+                    <!-- Välj antal dagar samtidigt -->
+                    <div class="inline-flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
+                        <button onclick="setDaySpan(1)" data-span="1" class="span-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 dark:text-slate-300">1 dag</button>
+                        <button onclick="setDaySpan(7)" data-span="7" class="span-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all tab-active">7 dagar</button>
+                        <button onclick="setDaySpan(14)" data-span="14" class="span-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 dark:text-slate-300">14 dagar</button>
                     </div>
+
+                    <!-- Växla mellan Kvartar och Timmar -->
+                    <div class="inline-flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
+                        <button onclick="setGranularity('quarter')" id="btnGranQuarter" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Kvartar (15 min)</button>
+                        <button onclick="setGranularity('hour')" id="btnGranHour" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all tab-active">Timmar (snitt)</button>
+                    </div>
+
                     <div class="flex items-center gap-1">
-                        <button onclick="changeDay(-1)" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600" title="Föregående dag">
+                        <button onclick="changeDay(-state.daySpan)" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300" title="Föregående period">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
                         </button>
-                        <button onclick="changeDay(1)" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600" title="Nästa dag">
+                        <button onclick="changeDay(state.daySpan)" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300" title="Nästa period">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
                         </button>
                     </div>
@@ -243,43 +289,43 @@
                 <canvas id="intradayChart"></canvas>
             </div>
 
-            <!-- Dagens snabbstatistik -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-4 border-t border-slate-100">
-                <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-3">
-                    <div class="text-[11px] font-semibold text-emerald-700">Billigaste kvart</div>
-                    <div id="dayCheapestVal" class="text-sm font-bold text-emerald-900 mt-0.5">-- öre/kWh</div>
-                    <div id="dayCheapestTime" class="text-[11px] text-emerald-700">kl --:--</div>
+            <!-- Periodens snabbstatistik -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+                <div class="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-800/50 rounded-xl p-3">
+                    <div class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">Billigaste kvart</div>
+                    <div id="dayCheapestVal" class="text-sm font-bold text-emerald-900 dark:text-emerald-200 mt-0.5">-- öre/kWh</div>
+                    <div id="dayCheapestTime" class="text-[11px] text-emerald-700 dark:text-emerald-400">--</div>
                 </div>
-                <div class="bg-rose-50 border border-rose-100 rounded-xl p-3">
-                    <div class="text-[11px] font-semibold text-rose-700">Dyraste kvart</div>
-                    <div id="dayExpensiveVal" class="text-sm font-bold text-rose-900 mt-0.5">-- öre/kWh</div>
-                    <div id="dayExpensiveTime" class="text-[11px] text-rose-700">kl --:--</div>
+                <div class="bg-rose-50 dark:bg-rose-950/40 border border-rose-100 dark:border-rose-800/50 rounded-xl p-3">
+                    <div class="text-[11px] font-semibold text-rose-700 dark:text-rose-400">Dyraste kvart</div>
+                    <div id="dayExpensiveVal" class="text-sm font-bold text-rose-900 dark:text-rose-200 mt-0.5">-- öre/kWh</div>
+                    <div id="dayExpensiveTime" class="text-[11px] text-rose-700 dark:text-rose-400">--</div>
                 </div>
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
-                    <div class="text-[11px] font-semibold text-slate-600">Kvartar under rörligt</div>
-                    <div id="dayBelowCount" class="text-sm font-bold text-slate-900 mt-0.5">-- / 96</div>
-                    <div id="dayBelowPct" class="text-[11px] text-slate-500">--% av dygnet</div>
+                <div class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl p-3">
+                    <div class="text-[11px] font-semibold text-slate-600 dark:text-slate-400">Kvartar under rörligt</div>
+                    <div id="dayBelowCount" class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">-- / --</div>
+                    <div id="dayBelowPct" class="text-[11px] text-slate-500 dark:text-slate-400">--% av perioden</div>
                 </div>
-                <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-3">
-                    <div class="text-[11px] font-semibold text-indigo-700">Dagens vinnare</div>
-                    <div id="dayWinnerLabel" class="text-sm font-bold text-indigo-900 mt-0.5">--</div>
-                    <div id="dayWinnerDiff" class="text-[11px] text-indigo-700">-- öre/kWh</div>
+                <div class="bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-800/50 rounded-xl p-3">
+                    <div class="text-[11px] font-semibold text-indigo-700 dark:text-indigo-400">Periodens vinnare</div>
+                    <div id="dayWinnerLabel" class="text-sm font-bold text-indigo-900 dark:text-indigo-200 mt-0.5">--</div>
+                    <div id="dayWinnerDiff" class="text-[11px] text-indigo-700 dark:text-indigo-400">-- öre/kWh</div>
                 </div>
             </div>
         </section>
 
         <!-- Dag-för-dag tabell för vald månad -->
-        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                    <h2 class="text-base font-bold text-slate-900">Daglig översikt – <span id="tableMonthLabel">Januari 2026</span></h2>
-                    <p class="text-xs text-slate-500">Klicka på en rad för att visa dagens kvartar ovan.</p>
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white">Daglig översikt – <span id="tableMonthLabel">Januari 2026</span></h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Klicka på en rad för att hoppa till den dagen i detaljvyn.</p>
                 </div>
-                <input type="text" id="dayFilterInput" onkeyup="filterDayTable()" placeholder="Filtrera dag (t.ex. 14)..." class="px-3 py-1.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full sm:w-48">
+                <input type="text" id="dayFilterInput" onkeyup="filterDayTable()" placeholder="Filtrera dag (t.ex. 14)..." class="px-3 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full sm:w-48">
             </div>
             <div class="overflow-x-auto max-h-96">
                 <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                    <thead class="bg-slate-50 text-slate-500 sticky top-0 z-10 border-b border-slate-200">
+                    <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 sticky top-0 z-10 border-b border-slate-200 dark:border-slate-700">
                         <tr>
                             <th class="py-3 px-4 font-semibold">Datum</th>
                             <th class="py-3 px-4 font-semibold text-right">Ditt kvartspris</th>
@@ -289,7 +335,7 @@
                             <th class="py-3 px-4 font-semibold text-center">Bäst val</th>
                         </tr>
                     </thead>
-                    <tbody id="dailyTableBody" class="divide-y divide-slate-100">
+                    <tbody id="dailyTableBody" class="divide-y divide-slate-100 dark:divide-slate-800">
                         <!-- Fylls med JS -->
                     </tbody>
                 </table>
@@ -297,11 +343,11 @@
         </section>
 
         <!-- Helårsöversikt 2026 -->
-        <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm">
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                 <div>
-                    <h2 class="text-base sm:text-lg font-bold text-slate-900">Helår 2026: Månad för månad</h2>
-                    <p class="text-xs text-slate-500">Sammanställning av vilka månader där kvartspris hade slagit rörligt månadspris.</p>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Helår 2026: Månad för månad</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Sammanställning av vilka månader där kvartspris hade slagit rörligt månadspris.</p>
                 </div>
                 <div id="yearlyVerdictBadge" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
                     --
@@ -315,39 +361,39 @@
     </main>
 
     <!-- Inställningsmodal (Påslag & Förbrukning) -->
-    <div id="settingsModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                <h3 class="text-base font-bold text-slate-900">Anpassa din beräkning</h3>
-                <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+    <div id="settingsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Anpassa din beräkning</h3>
+                <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
             </div>
             <div class="space-y-4 py-4">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Månadsförbrukning (kWh/mån)</label>
-                    <input type="number" id="inputKwh" value="1200" min="50" max="10000" step="50" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Månadsförbrukning (kWh/mån)</label>
+                    <input type="number" id="inputKwh" value="1200" min="50" max="10000" step="50" class="w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Påslag rörligt avtal (öre/kWh exkl. moms)</label>
-                    <input type="number" id="inputMarkupVar" value="4.5" min="0" max="30" step="0.1" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                    <p class="text-[11px] text-slate-500 mt-1">Inkluderar elcertifikat och profilkostnad.</p>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Påslag rörligt avtal (öre/kWh exkl. moms)</label>
+                    <input type="number" id="inputMarkupVar" value="4.5" min="0" max="30" step="0.1" class="w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Inkluderar elcertifikat och profilkostnad.</p>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Påslag kvartsprisavtal (öre/kWh exkl. moms)</label>
-                    <input type="number" id="inputMarkupQuarter" value="2.5" min="0" max="30" step="0.1" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Påslag kvartsprisavtal (öre/kWh exkl. moms)</label>
+                    <input type="number" id="inputMarkupQuarter" value="2.5" min="0" max="30" step="0.1" class="w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
                 </div>
             </div>
-            <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
-                <button onclick="closeSettingsModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Avbryt</button>
+            <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <button onclick="closeSettingsModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl">Avbryt</button>
                 <button onclick="applySettings()" class="px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-sm">Spara &amp; räkna om</button>
             </div>
         </div>
     </div>
 
-    <footer class="bg-white border-t border-slate-200 mt-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <p>Elprisjämförelse 2026 • Byggd som ett interaktivt tillägg till <span class="font-medium text-slate-700">pownas.se/verktyg/el-pris/</span></p>
+    <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 mt-8 transition-colors duration-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <p>Elprisjämförelse 2026 • Byggd som ett interaktivt tillägg till <span class="font-medium text-slate-700 dark:text-slate-300">pownas.se/verktyg/el-pris/</span></p>
             <p>Priserna i förhandsvisningen är simulerade för analys av kvartsprisdynamik.</p>
         </div>
     </footer>
@@ -374,31 +420,66 @@
         let state = {
             zone: 'SE3',
             month: 0, // 0 = Januari
-            day: 0,   // 0 = dag 1
+            day: 0,   // 0 = dag 1 (startdag för detaljvyn)
+            daySpan: 7, // 1 | 7 | 14 dagar samtidigt i detaljvyn
             profile: 'standard', // 'standard' | 'flat' | 'smart'
-            granularity: 'quarter', // 'quarter' | 'hour'
+            granularity: 'hour', // 'quarter' | 'hour' (timmar standard för ren 7-dagars överblick)
             vat: true,
+            darkMode: false,
             monthlyKwh: 1200,
             markupVar: 4.5,
             markupQuarter: 2.5
         };
 
-        // Lagring för genererad data
-        let generatedData = {}; // key: zone -> array of 12 months -> array of days -> 96 quarters
-
-        // Chart.js instanser
+        // Cache för genererad data & Chart.js-instanser
+        const generatedData = {};
         let dailyChart = null;
         let intradayChart = null;
         let yearlyChart = null;
 
-        // Deterministisk pseudo-slumpgenerator så att priserna ligger fast per elområde
+        // Deterministisk slumpgenerator så priserna ligger fast per elområde
         function mulberry32(a) {
             return function() {
-                var t = a += 0x6D2B79F5;
+                let t = a += 0x6D2B79F5;
                 t = Math.imul(t ^ t >>> 15, t | 1);
                 t ^= t + Math.imul(t ^ t >>> 7, t | 61);
                 return ((t ^ t >>> 14) >>> 0) / 4294967296;
             };
+        }
+
+        // Hjälpare för graf-färger i light vs dark mode
+        function getChartTheme() {
+            const dark = state.darkMode;
+            return {
+                grid: dark ? '#1e293b' : '#f1f5f9',
+                text: dark ? '#94a3b8' : '#64748b',
+                tooltipBg: dark ? '#020617' : '#0f172a'
+            };
+        }
+
+        function toggleDarkMode() {
+            state.darkMode = !state.darkMode;
+            applyDarkModeUI();
+            try { localStorage.setItem('elpris_dark_mode', state.darkMode ? '1' : '0'); } catch(e) {}
+            refreshAllViews(true);
+        }
+
+        function applyDarkModeUI() {
+            const html = document.documentElement;
+            const iconSun = document.getElementById('iconSun');
+            const iconMoon = document.getElementById('iconMoon');
+            const label = document.getElementById('darkModeLabel');
+            if (state.darkMode) {
+                html.classList.add('dark');
+                iconSun.classList.remove('hidden');
+                iconMoon.classList.add('hidden');
+                label.textContent = 'Ljust';
+            } else {
+                html.classList.remove('dark');
+                iconSun.classList.add('hidden');
+                iconMoon.classList.remove('hidden');
+                label.textContent = 'Mörkt';
+            }
         }
 
         // Generera realistiska 15-minuters spotpriser för hela 2026
@@ -564,18 +645,62 @@
                 btn.onclick = () => selectMonth(idx);
                 btn.className = `px-3 py-2 rounded-xl text-xs font-semibold transition-all flex flex-col items-center min-w-[68px] border ${
                     isActive
-                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-200'
-                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-200 dark:shadow-indigo-950'
+                        : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
                 }`;
                 const badgeColor = isActive
                     ? (isCheaper ? 'text-emerald-200' : 'text-amber-200')
-                    : (isCheaper ? 'text-emerald-600' : 'text-rose-600');
+                    : (isCheaper ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400');
                 const sign = stats.diff > 0 ? '+' : '';
                 btn.innerHTML = `
                     <span>${mShort}</span>
                     <span class="text-[10px] font-bold mt-0.5 ${badgeColor}">${sign}${stats.diff.toFixed(1)} öre</span>
                 `;
                 bar.appendChild(btn);
+            });
+        }
+
+        // NY: Rendera Månadskalender / Heatmap
+        function renderMonthHeatmap(stats) {
+            document.getElementById('heatmapMonthTitle').textContent = `${MONTHS_SV[state.month]} 2026`;
+            const grid = document.getElementById('monthHeatmapGrid');
+            grid.innerHTML = '';
+
+            // Första dagen i månaden (omvandla sön=0 till mån=0..sön=6)
+            const firstDow = (new Date(2026, state.month, 1).getDay() + 6) % 7;
+            for (let empty = 0; empty < firstDow; empty++) {
+                const spacer = document.createElement('div');
+                spacer.className = 'rounded-xl h-14 sm:h-16';
+                grid.appendChild(spacer);
+            }
+
+            const spanEnd = Math.min(stats.dailyStats.length - 1, state.day + state.daySpan - 1);
+
+            stats.dailyStats.forEach((d, idx) => {
+                const inRange = idx >= state.day && idx <= spanEnd;
+                let bgClass = '';
+                if (d.diff <= -8) bgClass = 'bg-emerald-500/85 text-white border-emerald-600';
+                else if (d.diff <= 0) bgClass = 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-200 border-emerald-200 dark:border-emerald-800';
+                else if (d.diff <= 15) bgClass = 'bg-amber-100 dark:bg-amber-950/70 text-amber-900 dark:text-amber-200 border-amber-200 dark:border-amber-800';
+                else bgClass = 'bg-rose-500/85 text-white border-rose-600';
+
+                const ringClass = inRange ? 'ring-2 ring-indigo-600 dark:ring-indigo-400 scale-[1.02] z-10 shadow-md' : 'opacity-90 hover:opacity-100';
+                const sign = d.diff > 0 ? '+' : '';
+
+                const cell = document.createElement('button');
+                cell.onclick = () => {
+                    state.day = idx;
+                    refreshAllViews(false);
+                };
+                cell.className = `rounded-xl border p-1.5 sm:p-2 h-14 sm:h-16 flex flex-col justify-between text-left transition-all ${bgClass} ${ringClass}`;
+                cell.innerHTML = `
+                    <div class="flex items-center justify-between w-full">
+                        <span class="text-xs sm:text-sm font-bold leading-none">${d.day}</span>
+                        <span class="text-[9px] sm:text-[10px] font-semibold opacity-90">${sign}${d.diff.toFixed(0)}</span>
+                    </div>
+                    <div class="text-[10px] sm:text-xs font-bold leading-none truncate">${d.weightedQuarter.toFixed(0)} öre</div>
+                `;
+                grid.appendChild(cell);
             });
         }
 
@@ -614,13 +739,15 @@
         function renderDailyChart(stats) {
             const ctx = document.getElementById('dailyComparisonChart').getContext('2d');
             if (dailyChart) dailyChart.destroy();
+            const theme = getChartTheme();
 
             const labels = stats.dailyStats.map(d => `${d.day}`);
             const quarterValues = stats.dailyStats.map(d => Number(d.weightedQuarter.toFixed(1)));
             const variableLine = stats.dailyStats.map(d => Number(d.variableAvg.toFixed(1)));
+            const spanEnd = Math.min(stats.dailyStats.length - 1, state.day + state.daySpan - 1);
             const barColors = stats.dailyStats.map((d, idx) => {
-                if (idx === state.day) return '#4338ca'; // Vald dag mörklila
-                return d.diff <= 0 ? 'rgba(99, 102, 241, 0.72)' : 'rgba(245, 158, 11, 0.8)';
+                if (idx >= state.day && idx <= spanEnd) return '#4f46e5'; // Markera vald period
+                return d.diff <= 0 ? 'rgba(99, 102, 241, 0.55)' : 'rgba(245, 158, 11, 0.72)';
             });
 
             dailyChart = new Chart(ctx, {
@@ -662,24 +789,24 @@
                     plugins: {
                         legend: { display: false },
                         tooltip: {
-                            backgroundColor: '#0f172a',
+                            backgroundColor: theme.tooltipBg,
                             padding: 12,
                             cornerRadius: 10,
                             callbacks: {
                                 title: (items) => `${items[0].label} ${MONTHS_SV[state.month]} 2026`,
-                                afterBody: () => 'Klicka på stapeln för 15-minutersdetaljer'
+                                afterBody: () => 'Klicka på stapeln för att visa denna period'
                             }
                         }
                     },
                     scales: {
                         y: {
                             beginAtZero: true,
-                            grid: { color: '#f1f5f9' },
-                            ticks: { font: { size: 11 }, callback: v => v + ' öre' }
+                            grid: { color: theme.grid },
+                            ticks: { color: theme.text, font: { size: 11 }, callback: v => v + ' öre' }
                         },
                         x: {
                             grid: { display: false },
-                            ticks: { font: { size: 11 } }
+                            ticks: { color: theme.text, font: { size: 11 } }
                         }
                     }
                 }
@@ -687,49 +814,65 @@
         }
 
         function renderIntradayChart(stats) {
-            const dStat = stats.dailyStats[state.day];
+            const theme = getChartTheme();
+            const startIdx = state.day;
+            const endIdx = Math.min(stats.dailyStats.length - 1, startIdx + state.daySpan - 1);
+            const selectedDays = stats.dailyStats.slice(startIdx, endIdx + 1);
+            const monthShort = MONTHS_SHORT[state.month];
             const monthName = MONTHS_SV[state.month].toLowerCase();
-            document.getElementById('selectedDayTitle').textContent = `${dStat.day} ${monthName} 2026`;
 
-            const diffSign = dStat.diff > 0 ? '+' : '';
+            document.getElementById('selectedDayTitle').textContent = selectedDays.length === 1
+                ? `${selectedDays[0].day} ${monthName} 2026`
+                : `${selectedDays[0].day}–${selectedDays[selectedDays.length - 1].day} ${monthName} 2026 (${selectedDays.length} dagar)`;
+
+            const avgQuarter = selectedDays.reduce((a, d) => a + d.weightedQuarter, 0) / selectedDays.length;
+            const varAvg = stats.variableFinal;
+            const periodDiff = avgQuarter - varAvg;
+            const diffSign = periodDiff > 0 ? '+' : '';
+
             document.getElementById('selectedDaySummary').textContent =
-                `Dagens viktade kvartspris: ${dStat.weightedQuarter.toFixed(1)} öre/kWh • Månadens rörliga snitt: ${dStat.variableAvg.toFixed(1)} öre/kWh (${diffSign}${dStat.diff.toFixed(1)} öre/kWh)`;
+                `Periodens viktade kvartspris: ${avgQuarter.toFixed(1)} öre/kWh • Månadens rörliga snitt: ${varAvg.toFixed(1)} öre/kWh (${diffSign}${periodDiff.toFixed(1)} öre/kWh)`;
 
-            // Hitta billigaste/dyraste kvart
-            let minIdx = 0, maxIdx = 0, belowCount = 0;
-            dStat.quarters.forEach((p, idx) => {
-                if (p < dStat.quarters[minIdx]) minIdx = idx;
-                if (p > dStat.quarters[maxIdx]) maxIdx = idx;
-                if (p < dStat.variableAvg) belowCount++;
-            });
-
-            document.getElementById('dayCheapestVal').textContent = `${dStat.quarters[minIdx].toFixed(1)} öre/kWh`;
-            document.getElementById('dayCheapestTime').textContent = `kl ${formatQuarterTime(minIdx)}`;
-            document.getElementById('dayExpensiveVal').textContent = `${dStat.quarters[maxIdx].toFixed(1)} öre/kWh`;
-            document.getElementById('dayExpensiveTime').textContent = `kl ${formatQuarterTime(maxIdx)}`;
-            document.getElementById('dayBelowCount').textContent = `${belowCount} / 96`;
-            document.getElementById('dayBelowPct').textContent = `${Math.round((belowCount / 96) * 100)}% av dygnet`;
-
-            const qWin = dStat.diff < 0;
-            document.getElementById('dayWinnerLabel').textContent = qWin ? 'Kvartspris' : 'Rörligt pris';
-            document.getElementById('dayWinnerDiff').textContent = `${Math.abs(dStat.diff).toFixed(1)} öre/kWh billigare`;
-
-            // Förbered serier beroende på kvart eller timme
+            // Samla alla kvartar i vald period för statistik
+            let minVal = Infinity, maxVal = -Infinity, minLabel = '', maxLabel = '', belowCount = 0, totalQuarters = 0;
             let labels = [];
             let values = [];
-            if (state.granularity === 'quarter') {
-                labels = dStat.quarters.map((_, idx) => formatQuarterTime(idx));
-                values = dStat.quarters.map(p => Number(p.toFixed(1)));
-            } else {
-                for (let h = 0; h < 24; h++) {
-                    const slice = dStat.quarters.slice(h * 4, h * 4 + 4);
-                    const avg = slice.reduce((a, b) => a + b, 0) / 4;
-                    labels.push(`${String(h).padStart(2, '0')}:00`);
-                    values.push(Number(avg.toFixed(1)));
-                }
-            }
 
-            const varLine = labels.map(() => Number(dStat.variableAvg.toFixed(1)));
+            selectedDays.forEach(dStat => {
+                dStat.quarters.forEach((p, qIdx) => {
+                    totalQuarters++;
+                    if (p < minVal) { minVal = p; minLabel = `${dStat.day} ${monthShort} kl ${formatQuarterTime(qIdx)}`; }
+                    if (p > maxVal) { maxVal = p; maxLabel = `${dStat.day} ${monthShort} kl ${formatQuarterTime(qIdx)}`; }
+                    if (p < varAvg) belowCount++;
+                });
+
+                if (state.granularity === 'quarter') {
+                    dStat.quarters.forEach((p, qIdx) => {
+                        labels.push(selectedDays.length === 1 ? formatQuarterTime(qIdx) : `${dStat.day}/${state.month + 1} ${formatQuarterTime(qIdx)}`);
+                        values.push(Number(p.toFixed(1)));
+                    });
+                } else {
+                    for (let h = 0; h < 24; h++) {
+                        const slice = dStat.quarters.slice(h * 4, h * 4 + 4);
+                        const avg = slice.reduce((a, b) => a + b, 0) / 4;
+                        labels.push(selectedDays.length === 1 ? `${String(h).padStart(2, '0')}:00` : `${dStat.day}/${state.month + 1} ${String(h).padStart(2, '0')}:00`);
+                        values.push(Number(avg.toFixed(1)));
+                    }
+                }
+            });
+
+            document.getElementById('dayCheapestVal').textContent = `${minVal.toFixed(1)} öre/kWh`;
+            document.getElementById('dayCheapestTime').textContent = minLabel;
+            document.getElementById('dayExpensiveVal').textContent = `${maxVal.toFixed(1)} öre/kWh`;
+            document.getElementById('dayExpensiveTime').textContent = maxLabel;
+            document.getElementById('dayBelowCount').textContent = `${belowCount} / ${totalQuarters}`;
+            document.getElementById('dayBelowPct').textContent = `${Math.round((belowCount / totalQuarters) * 100)}% av perioden`;
+
+            const qWin = periodDiff < 0;
+            document.getElementById('dayWinnerLabel').textContent = qWin ? 'Kvartspris' : 'Rörligt pris';
+            document.getElementById('dayWinnerDiff').textContent = `${Math.abs(periodDiff).toFixed(1)} öre/kWh billigare`;
+
+            const varLine = labels.map(() => Number(varAvg.toFixed(1)));
 
             const ctx = document.getElementById('intradayChart').getContext('2d');
             if (intradayChart) intradayChart.destroy();
@@ -751,13 +894,13 @@
                         {
                             label: state.granularity === 'quarter' ? 'Kvartspris (15 min)' : 'Timpris (snitt)',
                             data: values,
-                            borderColor: '#4f46e5',
-                            backgroundColor: 'rgba(79, 70, 229, 0.12)',
-                            borderWidth: 2,
+                            borderColor: '#6366f1',
+                            backgroundColor: state.darkMode ? 'rgba(99, 102, 241, 0.18)' : 'rgba(79, 70, 229, 0.12)',
+                            borderWidth: selectedDays.length > 7 && state.granularity === 'quarter' ? 1.2 : 2,
                             fill: true,
                             stepped: state.granularity === 'quarter',
-                            pointRadius: state.granularity === 'hour' ? 3 : 0,
-                            pointHoverRadius: 5,
+                            pointRadius: 0,
+                            pointHoverRadius: 4,
                             tension: state.granularity === 'hour' ? 0.25 : 0
                         }
                     ]
@@ -769,7 +912,7 @@
                     plugins: {
                         legend: { display: false },
                         tooltip: {
-                            backgroundColor: '#0f172a',
+                            backgroundColor: theme.tooltipBg,
                             padding: 10,
                             cornerRadius: 10,
                             callbacks: {
@@ -779,14 +922,15 @@
                     },
                     scales: {
                         y: {
-                            grid: { color: '#f1f5f9' },
-                            ticks: { font: { size: 11 }, callback: v => v + ' öre' }
+                            grid: { color: theme.grid },
+                            ticks: { color: theme.text, font: { size: 11 }, callback: v => v + ' öre' }
                         },
                         x: {
                             grid: { display: false },
                             ticks: {
+                                color: theme.text,
                                 font: { size: 10 },
-                                maxTicksLimit: state.granularity === 'quarter' ? 12 : 24
+                                maxTicksLimit: selectedDays.length === 1 ? 12 : Math.min(selectedDays.length * 2, 16)
                             }
                         }
                     }
@@ -798,12 +942,13 @@
             const tbody = document.getElementById('dailyTableBody');
             tbody.innerHTML = '';
             const filterText = (document.getElementById('dayFilterInput').value || '').trim().toLowerCase();
+            const spanEnd = Math.min(stats.dailyStats.length - 1, state.day + state.daySpan - 1);
 
             stats.dailyStats.forEach((d, idx) => {
                 const dateStr = `${d.day} ${MONTHS_SHORT[state.month]}`;
                 if (filterText && !dateStr.toLowerCase().includes(filterText) && !String(d.day).includes(filterText)) return;
 
-                const isSelected = idx === state.day;
+                const isSelected = idx >= state.day && idx <= spanEnd;
                 const qWin = d.diff <= 0;
                 const sign = d.diff > 0 ? '+' : '';
                 const tr = document.createElement('tr');
@@ -812,20 +957,24 @@
                     refreshAllViews(false);
                     document.getElementById('dayDetailSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                 };
-                tr.className = `cursor-pointer transition-colors ${isSelected ? 'bg-indigo-50/90 font-medium' : 'hover:bg-slate-50'}`;
+                tr.className = `cursor-pointer transition-colors ${
+                    isSelected
+                        ? 'bg-indigo-50/90 dark:bg-indigo-950/50 font-medium'
+                        : 'hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                }`;
                 tr.innerHTML = `
-                    <td class="py-3 px-4 whitespace-nowrap text-slate-900">
+                    <td class="py-3 px-4 whitespace-nowrap text-slate-900 dark:text-slate-100">
                         <div class="flex items-center gap-2">
-                            <span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-indigo-600' : 'bg-transparent'}"></span>
+                            <span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-indigo-600 dark:bg-indigo-400' : 'bg-transparent'}"></span>
                             ${dateStr} 2026
                         </div>
                     </td>
-                    <td class="py-3 px-4 text-right font-semibold text-indigo-700">${d.weightedQuarter.toFixed(1)} öre</td>
-                    <td class="py-3 px-4 text-right text-slate-600">${d.variableAvg.toFixed(1)} öre</td>
-                    <td class="py-3 px-4 text-right font-bold ${qWin ? 'text-emerald-600' : 'text-rose-600'}">${sign}${d.diff.toFixed(1)} öre</td>
-                    <td class="py-3 px-4 text-right text-slate-500 hidden sm:table-cell">${d.min.toFixed(0)} / ${d.max.toFixed(0)} öre</td>
+                    <td class="py-3 px-4 text-right font-semibold text-indigo-700 dark:text-indigo-400">${d.weightedQuarter.toFixed(1)} öre</td>
+                    <td class="py-3 px-4 text-right text-slate-600 dark:text-slate-400">${d.variableAvg.toFixed(1)} öre</td>
+                    <td class="py-3 px-4 text-right font-bold ${qWin ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${sign}${d.diff.toFixed(1)} öre</td>
+                    <td class="py-3 px-4 text-right text-slate-500 dark:text-slate-400 hidden sm:table-cell">${d.min.toFixed(0)} / ${d.max.toFixed(0)} öre</td>
                     <td class="py-3 px-4 text-center">
-                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${qWin ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${qWin ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300' : 'bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300'}">
                             ${qWin ? 'Kvarts' : 'Rörligt'}
                         </span>
                     </td>
@@ -837,6 +986,7 @@
         function renderYearlySummaryChart() {
             const ctx = document.getElementById('yearlySummaryChart').getContext('2d');
             if (yearlyChart) yearlyChart.destroy();
+            const theme = getChartTheme();
 
             const allMonths = MONTHS_SHORT.map((_, mIdx) => computeMonthStats(state.zone, mIdx));
             const quarterMonthsWon = allMonths.filter(m => m.diff < 0).length;
@@ -848,8 +998,8 @@
                 : `Rörligt vinner ${12 - quarterMonthsWon}/12 mån (snitt +${totalDiffAvg.toFixed(1)} öre/kWh)`;
             verdict.className = `px-3 py-1.5 rounded-xl text-xs font-bold border ${
                 totalDiffAvg < 0
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                    : 'bg-rose-50 text-rose-700 border-rose-200'
+                    ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                    : 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800'
             }`;
 
             yearlyChart = new Chart(ctx, {
@@ -860,7 +1010,7 @@
                         {
                             label: 'Kvartspris (snitt)',
                             data: allMonths.map(m => Number(m.monthQuarterAvg.toFixed(1))),
-                            backgroundColor: '#4f46e5',
+                            backgroundColor: '#6366f1',
                             borderRadius: 6
                         },
                         {
@@ -878,9 +1028,9 @@
                         if (elems.length > 0) selectMonth(elems[0].index);
                     },
                     plugins: {
-                        legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } },
+                        legend: { position: 'top', labels: { color: theme.text, boxWidth: 12, font: { size: 11 } } },
                         tooltip: {
-                            backgroundColor: '#0f172a',
+                            backgroundColor: theme.tooltipBg,
                             padding: 10,
                             cornerRadius: 10
                         }
@@ -888,10 +1038,13 @@
                     scales: {
                         y: {
                             beginAtZero: true,
-                            grid: { color: '#f1f5f9' },
-                            ticks: { font: { size: 11 }, callback: v => v + ' öre' }
+                            grid: { color: theme.grid },
+                            ticks: { color: theme.text, font: { size: 11 }, callback: v => v + ' öre' }
                         },
-                        x: { grid: { display: false } }
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: theme.text }
+                        }
                     }
                 }
             });
@@ -920,16 +1073,28 @@
             state.profile = profile;
             document.querySelectorAll('.profile-btn').forEach(btn => {
                 if (btn.dataset.profile === profile) {
-                    btn.className = 'profile-btn px-3.5 py-2.5 rounded-xl border text-left transition-all border-indigo-600 bg-indigo-50 ring-1 ring-indigo-600';
-                    btn.children[0].className = 'text-xs font-bold text-indigo-900';
-                    btn.children[1].className = 'text-[11px] text-indigo-700';
+                    btn.className = 'profile-btn px-3.5 py-2.5 rounded-xl border text-left transition-all border-indigo-600 bg-indigo-50 dark:bg-indigo-950/60 ring-1 ring-indigo-600';
+                    btn.children[0].className = 'text-xs font-bold text-indigo-900 dark:text-indigo-200';
+                    btn.children[1].className = 'text-[11px] text-indigo-700 dark:text-indigo-300';
                 } else {
-                    btn.className = 'profile-btn px-3.5 py-2.5 rounded-xl border text-left transition-all border-slate-200 bg-slate-50 hover:bg-slate-100';
-                    btn.children[0].className = 'text-xs font-bold text-slate-800';
-                    btn.children[1].className = 'text-[11px] text-slate-500';
+                    btn.className = 'profile-btn px-3.5 py-2.5 rounded-xl border text-left transition-all border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800';
+                    btn.children[0].className = 'text-xs font-bold text-slate-800 dark:text-slate-200';
+                    btn.children[1].className = 'text-[11px] text-slate-500 dark:text-slate-400';
                 }
             });
             refreshAllViews(true);
+        }
+
+        function setDaySpan(span) {
+            state.daySpan = span;
+            document.querySelectorAll('.span-btn').forEach(btn => {
+                if (Number(btn.dataset.span) === span) {
+                    btn.className = 'span-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all tab-active';
+                } else {
+                    btn.className = 'span-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 dark:text-slate-300';
+                }
+            });
+            refreshAllViews(false);
         }
 
         function selectMonth(idx) {
@@ -944,10 +1109,10 @@
             const bH = document.getElementById('btnGranHour');
             if (gran === 'quarter') {
                 bQ.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg transition-all tab-active';
-                bH.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900';
+                bH.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
             } else {
                 bH.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg transition-all tab-active';
-                bQ.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900';
+                bQ.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
             }
             const stats = computeMonthStats(state.zone, state.month);
             renderIntradayChart(stats);
@@ -998,6 +1163,7 @@
 
             buildMonthSelector();
             updateKPIs(stats);
+            renderMonthHeatmap(stats);
             renderDailyChart(stats);
             renderIntradayChart(stats);
             renderDailyTable(stats);
@@ -1006,6 +1172,12 @@
 
         // Initiera appen när sidan laddats
         window.onload = () => {
+            try {
+                if (localStorage.getItem('elpris_dark_mode') === '1') {
+                    state.darkMode = true;
+                }
+            } catch(e) {}
+            applyDarkModeUI();
             refreshAllViews(true);
         };
     </script>
