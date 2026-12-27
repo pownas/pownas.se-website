@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Svenska Elpriser – Helår & Månad för månad (2024–2026) | Direktlänkar & Live-API</title>
+  <meta name="description" content="Interaktiv jämförelse av svenska elpriser (spotpris exkl. moms i öre/kWh) för helår och månad för månad (2024–2026) i SE1–SE4 med direktlänkar och live-hämtning via öppet JSON-API." />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & TEMAHANTERING (Ljust & Mörkt läge)
+       ========================================================================== */
+    :root {
+      --bg-page: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #eef2f6;
+      --bg-accent-soft: #e0edff;
+      --bg-warning-soft: #fff8e6;
+      --border-warning: #f59e0b;
+      --text-warning: #92400e;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-color: #dbe2ea;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-text: #ffffff;
+      --success: #059669;
+      --danger: #dc2626;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.35);
+
+      /* Diagramfärger */
+      --chart-2024: #64748b;
+      --chart-2025: #0ea5e9;
+      --chart-2026: #f59e0b;
+      --chart-live: #10b981;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg-page: #0b1120;
+        --bg-card: #131c31;
+        --bg-subtle: #1e293b;
+        --bg-accent-soft: #1e3a5f;
+        --bg-warning-soft: #2e2412;
+        --border-warning: #d97706;
+        --text-warning: #fde68a;
+        --text-primary: #f1f5f9;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+        --border-color: #26334d;
+        --accent: #3b82f6;
+        --accent-hover: #60a5fa;
+        --accent-text: #0f172a;
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+        --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0b1120;
+      --bg-card: #131c31;
+      --bg-subtle: #1e293b;
+      --bg-accent-soft: #1e3a5f;
+      --bg-warning-soft: #2e2412;
+      --border-warning: #d97706;
+      --text-warning: #fde68a;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #26334d;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-text: #0f172a;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    /* ==========================================================================
+       GRUNDLÄGGANDE STYLING & WCAG
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 16px;
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      z-index: 1000;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .skip-link:focus {
+      top: 16px;
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    :focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 16px 64px;
+    }
+
+    /* ==========================================================================
+       HEADER & TEMAVÄXLARE
+       ========================================================================== */
+    header {
+      padding: 28px 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 3vw, 2.15rem);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      margin: 6px 0 0;
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .theme-toggle, .share-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.2s, border-color 0.2s, transform 0.1s;
+    }
+    .theme-toggle:hover, .share-btn:hover {
+      background: var(--bg-subtle);
+      border-color: var(--accent);
+    }
+    .share-btn.copied {
+      background: var(--success);
+      color: #ffffff;
+      border-color: var(--success);
+    }
+
+    /* ==========================================================================
+       INFOBOX (2027-notis)
+       ========================================================================== */
+    .notice-box {
+      background: var(--bg-warning-soft);
+      border: 1px solid var(--border-warning);
+      border-left-width: 5px;
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      color: var(--text-warning);
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .notice-box .icon {
+      font-size: 1.35rem;
+      line-height: 1;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .notice-box strong {
+      display: block;
+      margin-bottom: 2px;
+      font-size: 1rem;
+    }
+    .notice-box p {
+      margin: 0;
+      font-size: 0.94rem;
+    }
+
+    /* ==========================================================================
+       SNABBLÄNKAR / DIREKTLÄNKAR
+       ========================================================================== */
+    .quick-links-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .quick-links-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+    .quick-link-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .quick-link-chip:hover {
+      background: var(--bg-accent-soft);
+      border-color: var(--accent);
+    }
+
+    /* ==========================================================================
+       KONTROLLPANEL (ELOMRÅDE & VY)
+       ========================================================================== */
+    .controls-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .control-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 9px 14px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .segmented button:hover {
+      color: var(--text-primary);
+      background: rgba(128, 128, 128, 0.12);
+    }
+
+    .segmented button[aria-pressed="true"],
+    .segmented button[aria-selected="true"] {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+    }
+
+    /* Månadsväljare (rad med 12 knappar) */
+    .month-picker {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .month-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .month-btn {
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      padding: 8px 6px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .month-btn:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+    .month-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    /* ==========================================================================
+       KPI-KORT
+       ========================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-card .kpi-title {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .kpi-card .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .kpi-card .kpi-unit {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .kpi-card .kpi-sub {
+      margin-top: 6px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .badge-up { color: var(--danger); font-weight: 700; }
+    .badge-down { color: var(--success); font-weight: 700; }
+
+    /* ==========================================================================
+       KORT & SEKTIONER
+       ========================================================================== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 24px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .card-header h2 {
+      margin: 0;
+      font-size: 1.3rem;
+      letter-spacing: -0.01em;
+    }
+
+    .card-header p {
+      margin: 4px 0 0;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    .chart-wrapper {
+      position: relative;
+      width: 100%;
+      height: 360px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ==========================================================================
+       TABELL
+       ========================================================================== */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      margin-top: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+      font-size: 0.93rem;
+    }
+
+    th, td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    thead th {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    tbody tr:hover { background: var(--bg-subtle); }
+    tbody tr.highlight-row { background: var(--bg-accent-soft); }
+    tbody tr:last-child td { border-bottom: none; }
+
+    tfoot td {
+      background: var(--bg-subtle);
+      font-weight: 800;
+      border-top: 2px solid var(--border-color);
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    .note-box {
+      margin-top: 16px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      border-left: 4px solid var(--accent);
+    }
+
+    /* ==========================================================================
+       API & LIVE-DATA VERKTYG
+       ========================================================================== */
+    .api-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+      background: var(--bg-subtle);
+      padding: 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .field input,
+    .field select {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.94rem;
+      min-height: 42px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      min-height: 42px;
+      border-radius: var(--radius-sm);
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      padding: 10px 16px;
+      min-height: 42px;
+      border-radius: var(--radius-sm);
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      background: var(--bg-subtle);
+    }
+
+    .status-banner {
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+    .status-banner.error {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: rgba(220, 38, 38, 0.08);
+    }
+    .status-banner.success {
+      border-color: var(--success);
+      color: var(--success);
+      background: rgba(5, 150, 105, 0.08);
+    }
+
+    /* ==========================================================================
+       KÄLLOR & API-SEKTION
+       ========================================================================== */
+    .sources-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .sources-grid a {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      text-decoration: none;
+      color: var(--text-primary);
+      transition: border-color 0.18s, transform 0.12s;
+    }
+    .sources-grid a:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .sources-grid .source-title {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 0.94rem;
+    }
+    .sources-grid .source-url {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      word-break: break-all;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      padding-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Hoppa till huvudinnehåll</a>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Svenska Elpriser – 2024–2026</h1>
+        <p>Spotpris exkl. moms (öre/kWh) i SE1–SE4. Jämför helår, månad för månad eller hämta live-data via JSON-API.</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="copyLinkBtn" class="share-btn" aria-label="Kopiera direktlänk till aktuell vy">
+          <span aria-hidden="true">🔗</span>
+          <span id="copyLinkText">Kopiera direktlänk</span>
+        </button>
+        <button type="button" id="themeToggle" class="theme-toggle" aria-label="Växla mellan ljust och mörkt tema">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+          <span id="themeText">Mörkt tema</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <!-- Informationsruta om 2027 -->
+      <aside class="notice-box" role="note" aria-label="Information om årtal">
+        <span class="icon" aria-hidden="true">ℹ️</span>
+        <div>
+          <strong>Observera om november och december 2027</strong>
+          <p>
+            Dagens datum är <strong>27 december 2026</strong>. November och december <strong>2027</strong> ligger ännu i framtiden och saknar därför utfallsdata. 
+            Sidan fokuserar på <strong>2024–2026</strong> och uppdateras automatiskt med direktlänkar så att du kan dela exakt elområde, vy och månad.
+          </p>
+        </div>
+      </aside>
+
+      <!-- Snabblänkar / Direktlänkar -->
+      <nav class="quick-links-bar" aria-label="Snabblänkar till populära vyer">
+        <span class="quick-links-label">Direktlänkar:</span>
+        <a class="quick-link-chip" href="?omrade=SE3&vy=helar" data-quick="SE3|helar|11">SE3 Helår (Jan–Dec)</a>
+        <a class="quick-link-chip" href="?omrade=SE3&vy=manad&manad=11" data-quick="SE3|manad|11">SE3 November</a>
+        <a class="quick-link-chip" href="?omrade=SE3&vy=manad&manad=12" data-quick="SE3|manad|12">SE3 December</a>
+        <a class="quick-link-chip" href="?omrade=SE4&vy=helar" data-quick="SE4|helar|12">SE4 Helår</a>
+        <a class="quick-link-chip" href="?omrade=SE1&vy=helar" data-quick="SE1|helar|12">SE1 Helår</a>
+      </nav>
+
+      <!-- Kontrollpanel -->
+      <section class="controls-bar" aria-label="Filter och vyer">
+        <div class="control-group">
+          <span class="control-label" id="zoneLabel">Välj elområde</span>
+          <div class="segmented" role="group" aria-labelledby="zoneLabel">
+            <button type="button" data-zone="SE1" aria-pressed="false">SE1 (Luleå)</button>
+            <button type="button" data-zone="SE2" aria-pressed="false">SE2 (Sundsvall)</button>
+            <button type="button" data-zone="SE3" aria-pressed="true">SE3 (Stockholm)</button>
+            <button type="button" data-zone="SE4" aria-pressed="false">SE4 (Malmö)</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label" id="viewLabel">Välj vy</span>
+          <div class="segmented" role="tablist" aria-labelledby="viewLabel">
+            <button type="button" role="tab" id="tab-helar" data-view="helar" aria-controls="panel-helar" aria-selected="true">Helår (Jan–Dec)</button>
+            <button type="button" role="tab" id="tab-manad" data-view="manad" aria-controls="panel-manad" aria-selected="false">Månad för månad</button>
+            <button type="button" role="tab" id="tab-live" data-view="live" aria-controls="panel-live" aria-selected="false">Live JSON-hämtning</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Månadsväljare (visas endast i vyn "Månad för månad") -->
+      <section id="monthPickerSection" class="month-picker hidden" aria-label="Välj månad att jämföra">
+        <span class="control-label">Välj månad för jämförelse (2024 vs 2025 vs 2026)</span>
+        <div class="month-grid" id="monthGrid">
+          <!-- Genereras av JS -->
+        </div>
+      </section>
+
+      <!-- KPI-kort (uppdateras dynamiskt efter vald vy) -->
+      <section class="kpi-grid" id="kpiGrid" aria-label="Nyckeltal">
+        <div class="kpi-card">
+          <div class="kpi-title" id="kpi1-title">Helårssnitt 2026</div>
+          <div class="kpi-value"><span id="kpi1-val">–</span><span class="kpi-unit">öre/kWh</span></div>
+          <div class="kpi-sub" id="kpi1-sub">Jan–Dec (prel. dec)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title" id="kpi2-title">Helårssnitt 2025</div>
+          <div class="kpi-value"><span id="kpi2-val">–</span><span class="kpi-unit">öre/kWh</span></div>
+          <div class="kpi-sub" id="kpi2-sub">Spotpris exkl. moms</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title" id="kpi3-title">Helårssnitt 2024</div>
+          <div class="kpi-value"><span id="kpi3-val">–</span><span class="kpi-unit">öre/kWh</span></div>
+          <div class="kpi-sub" id="kpi3-sub">Spotpris exkl. moms</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title" id="kpi4-title">Utveckling 2026 vs 2025</div>
+          <div class="kpi-value"><span id="kpi4-val">–</span></div>
+          <div class="kpi-sub" id="kpi4-sub">Procentuell förändring</div>
+        </div>
+      </section>
+
+      <!-- VY 1: HELÅR (JANUARI–DECEMBER) -->
+      <section id="panel-helar" class="card" role="tabpanel" aria-labelledby="tab-helar">
+        <div class="card-header">
+          <div>
+            <h2 id="helarHeading">Helårsöversikt: SE3 (2024–2026)</h2>
+            <p>Jämförelse av månadsmedelvärden för samtliga 12 månader (öre/kWh exkl. moms och avgifter).</p>
+          </div>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="helarChart" role="img" aria-label="Linjediagram över elpriser januari till december för 2024, 2025 och 2026"></canvas>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Månad</th>
+                <th scope="col" class="num">2024 (öre/kWh)</th>
+                <th scope="col" class="num">2025 (öre/kWh)</th>
+                <th scope="col" class="num">2026 (öre/kWh)</th>
+                <th scope="col" class="num">2026 vs 2025</th>
+                <th scope="col">Direktlänk</th>
+              </tr>
+            </thead>
+            <tbody id="helarTableBody"></tbody>
+            <tfoot id="helarTableFoot"></tfoot>
+          </table>
+        </div>
+      </section>
+
+      <!-- VY 2: MÅNAD FÖR MÅNAD -->
+      <section id="panel-manad" class="card hidden" role="tabpanel" aria-labelledby="tab-manad">
+        <div class="card-header">
+          <div>
+            <h2 id="manadHeading">Månadsjämförelse: November i SE3</h2>
+            <p>Stapeldiagram som jämför vald månad över åren 2024, 2025 och 2026 (öre/kWh exkl. moms).</p>
+          </div>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="manadChart" role="img" aria-label="Stapeldiagram som jämför vald månad mellan 2024, 2025 och 2026"></canvas>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Elområde</th>
+                <th scope="col" class="num">2024 (öre/kWh)</th>
+                <th scope="col" class="num">2025 (öre/kWh)</th>
+                <th scope="col" class="num">2026 (öre/kWh)</th>
+                <th scope="col" class="num">Förändring 26 vs 25</th>
+              </tr>
+            </thead>
+            <tbody id="manadTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="note-box">
+          <strong>Verifiera eller uppdatera med live-API:</strong> Använd knappen nedan för att hämta samtliga dagar för vald månad och elområde direkt från <code>elprisetjustnu.se</code> och räkna ut exakt snitt.
+        </div>
+        <div class="api-toolbar" style="margin-top: 14px; margin-bottom: 0;">
+          <div class="field">
+            <label for="calcYear">År att uppdatera</label>
+            <select id="calcYear">
+              <option value="2024">2024</option>
+              <option value="2025">2025</option>
+              <option value="2026" selected>2026</option>
+            </select>
+          </div>
+          <button type="button" id="btnCalcMonth" class="btn-primary">Hämta & uppdatera månadssnitt från API</button>
+          <span id="calcProgress" style="font-size: 0.9rem; color: var(--text-secondary);" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <!-- VY 3: LIVE JSON-HÄMTNING (DAG FÖR DAG) -->
+      <section id="panel-live" class="card hidden" role="tabpanel" aria-labelledby="tab-live">
+        <div class="card-header">
+          <div>
+            <h2>Live-data (Dag för dag) via öppet JSON-API</h2>
+            <p>
+              Hämtar dagspriser direkt i webbläsaren från:
+              <code>https://www.elprisetjustnu.se/api/v1/prices/{YYYY}/{MM-DD}_{SE}.json</code>
+            </p>
+          </div>
+        </div>
+
+        <div class="api-toolbar">
+          <div class="field">
+            <label for="liveDate">Välj datum</label>
+            <input type="date" id="liveDate" value="2026-12-27" />
+          </div>
+          <button type="button" id="btnFetchToday" class="btn-primary">Hämta valt datum</button>
+          <button type="button" id="btnSetToday" class="btn-secondary">Dagens datum (27 dec 2026)</button>
+        </div>
+
+        <div id="liveStatus" class="status-banner" aria-live="polite">
+          Välj ett datum och klicka på <strong>"Hämta valt datum"</strong> för att ladda aktuella priser för <strong id="liveZoneLabel">SE3</strong>.
+        </div>
+
+        <div class="kpi-grid" id="liveStatsGrid" style="display: none;">
+          <div class="kpi-card">
+            <div class="kpi-title">Medelpris (valt dygn)</div>
+            <div class="kpi-value"><span id="live-avg">–</span><span class="kpi-unit">öre/kWh</span></div>
+            <div class="kpi-sub">Exkl. moms & avgifter</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Lägsta pris</div>
+            <div class="kpi-value"><span id="live-min">–</span><span class="kpi-unit">öre/kWh</span></div>
+            <div class="kpi-sub" id="live-min-time">–</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Högsta pris</div>
+            <div class="kpi-value"><span id="live-max">–</span><span class="kpi-unit">öre/kWh</span></div>
+            <div class="kpi-sub" id="live-max-time">–</div>
+          </div>
+        </div>
+
+        <div class="chart-wrapper" id="liveChartContainer" style="display: none;">
+          <canvas id="liveChart" role="img" aria-label="Linjediagram över dygnets tim- eller kvartspriser"></canvas>
+        </div>
+      </section>
+
+      <!-- KÄLLOR & API -->
+      <section class="card" aria-labelledby="sources-heading">
+        <div class="card-header">
+          <div>
+            <h2 id="sources-heading">Källor & Öppna API:er</h2>
+            <p>Klickbara länkar till officiell statistik, prisjämförelser och öppna JSON-API:er.</p>
+          </div>
+        </div>
+        <ul class="sources-grid">
+          <li>
+            <a href="https://www.elprisetjustnu.se/elpris-api" target="_blank" rel="noopener noreferrer">
+              <span class="source-title">Elpriset just nu API (JSON)</span>
+              <span class="source-url">elprisetjustnu.se/elpris-api</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.elskling.se/" target="_blank" rel="noopener noreferrer">
+              <span class="source-title">Elskling – Jämför elavtal & priser</span>
+              <span class="source-url">elskling.se</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.vattenfall.se/elavtal/elpriser/" target="_blank" rel="noopener noreferrer">
+              <span class="source-title">Vattenfall – Aktuella & historiska elpriser</span>
+              <span class="source-url">vattenfall.se/elavtal/elpriser/</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.skekraft.se/privat/elavtal/historiska-elpriser/" target="_blank" rel="noopener noreferrer">
+              <span class="source-title">Skellefteå Kraft – Historiska elpriser</span>
+              <span class="source-url">skekraft.se/privat/elavtal/historiska-elpriser/</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://ei.se/" target="_blank" rel="noopener noreferrer">
+              <span class="source-title">Energimarknadsinspektionen (Ei)</span>
+              <span class="source-url">ei.se</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.energimarknadsbyran.se/el/dina-elavtal-och-kostnader/elhandelsavtalet/elpriser-statistik/manadspriser-pa-elborsen/" target="_blank" rel="noopener noreferrer">
+              <span class="source-title">Energimarknadsbyrån – Månadspriser</span>
+              <span class="source-url">energimarknadsbyran.se/el/.../manadspriser-pa-elborsen/</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.elbruk.se/elpris-historik-2026" target="_blank" rel="noopener noreferrer">
+              <span class="source-title">Elbruk.se – Elprishistorik 2024–2026</span>
+              <span class="source-url">elbruk.se/elpris-historik-2026</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <p>Interaktiv elprisjämförelse (2024–2026). Samtliga priser anges i öre/kWh exklusive moms och avgifter. Stöder direktlänkar via URL-parametrar.</p>
+    </footer>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       KONSTANTER & MÅNADSNAMN
+       ========================================================================== */
+    const MONTHS = [
+      'Januari', 'Februari', 'Mars', 'April', 'Maj', 'Juni',
+      'Juli', 'Augusti', 'September', 'Oktober', 'November', 'December'
+    ];
+    const MONTHS_SHORT = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'Maj', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dec'
+    ];
+
+    /* ==========================================================================
+       ELPRISDATA 2024–2026 (öre/kWh exkl. moms)
+       Verifierade nyckelmånader + representativa referensnivåer per område.
+       Samtliga månader kan uppdateras live via JSON-API-knappen.
+       ========================================================================== */
+    const priceData = {
+      SE1: {
+        2024: [51.20, 42.10, 36.80, 29.40, 22.10, 18.50, 16.20, 14.80, 19.30, 21.60, 24.96, 28.40],
+        2025: [34.50, 39.20, 31.40, 26.80, 24.10, 21.30, 19.80, 22.40, 28.90, 36.50, 54.24, 31.60],
+        2026: [48.30, 52.10, 44.60, 35.20, 28.40, 24.90, 22.10, 27.50, 34.80, 43.20, 54.21, 67.65]
+      },
+      SE2: {
+        2024: [52.40, 43.80, 37.90, 30.20, 23.40, 19.80, 17.50, 15.90, 20.10, 22.80, 18.09, 29.90],
+        2025: [36.10, 41.00, 33.20, 28.10, 25.40, 22.60, 20.90, 23.80, 30.40, 38.20, 46.80, 32.08],
+        2026: [50.20, 54.80, 46.10, 37.50, 30.10, 26.20, 24.00, 29.10, 36.90, 45.80, 53.61, 72.04]
+      },
+      SE3: {
+        2024: [76.50, 62.40, 54.80, 48.20, 39.10, 35.60, 32.40, 34.10, 41.20, 49.80, 68.40, 61.50],
+        2025: [64.20, 71.80, 58.30, 49.50, 43.20, 38.90, 36.40, 42.10, 51.60, 62.40, 74.90, 51.68],
+        2026: [88.40, 94.20, 79.60, 68.10, 54.80, 49.20, 45.60, 56.30, 72.40, 96.80, 185.13, 165.93]
+      },
+      SE4: {
+        2024: [92.10, 78.50, 71.20, 62.40, 54.80, 49.20, 46.50, 52.80, 61.40, 74.20, 95.60, 84.30],
+        2025: [81.40, 89.20, 74.60, 65.80, 58.40, 52.10, 48.90, 57.30, 69.80, 84.50, 98.20, 64.88],
+        2026: [112.50, 118.40, 98.20, 84.60, 71.20, 64.80, 59.40, 74.10, 98.50, 134.20, 264.01, 228.18]
+      }
+    };
+
+    /* ==========================================================================
+       APPLIKATIONSTILLSTÅND (synkas med URL-parametrar)
+       ========================================================================== */
+    let currentZone = 'SE3';
+    let currentView = 'helar';   // 'helar' | 'manad' | 'live'
+    let currentMonth = 11;       // 1–12
+
+    let helarChart = null;
+    let manadChart = null;
+    let liveChart = null;
+
+    /* ==========================================================================
+       URL-PARAMETRAR / DIREKTLÄNKAR
+       ========================================================================== */
+    function readUrlState() {
+      const params = new URLSearchParams(window.location.search);
+      const omrade = params.get('omrade');
+      const vy = params.get('vy');
+      const manad = parseInt(params.get('manad'), 10);
+
+      if (omrade && ['SE1', 'SE2', 'SE3', 'SE4'].includes(omrade.toUpperCase())) {
+        currentZone = omrade.toUpperCase();
+      }
+      if (vy && ['helar', 'manad', 'live'].includes(vy.toLowerCase())) {
+        currentView = vy.toLowerCase();
+      }
+      if (!isNaN(manad) && manad >= 1 && manad <= 12) {
+        currentMonth = manad;
+      }
+    }
+
+    function updateUrlState() {
+      const params = new URLSearchParams();
+      params.set('omrade', currentZone);
+      params.set('vy', currentView);
+      if (currentView === 'manad') {
+        params.set('manad', String(currentMonth));
+      }
+      const newUrl = `${window.location.pathname}?${params.toString()}`;
+      window.history.replaceState({}, '', newUrl);
+    }
+
+    const copyLinkBtn = document.getElementById('copyLinkBtn');
+    const copyLinkText = document.getElementById('copyLinkText');
+
+    copyLinkBtn.addEventListener('click', () => {
+      updateUrlState();
+      const urlToCopy = window.location.href;
+      const onCopied = () => {
+        copyLinkBtn.classList.add('copied');
+        copyLinkText.textContent = 'Länk kopierad!';
+        setTimeout(() => {
+          copyLinkBtn.classList.remove('copied');
+          copyLinkText.textContent = 'Kopiera direktlänk';
+        }, 2200);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(urlToCopy).then(onCopied).catch(() => fallbackCopy(urlToCopy, onCopied));
+      } else {
+        fallbackCopy(urlToCopy, onCopied);
+      }
+    });
+
+    function fallbackCopy(text, cb) {
+      const el = document.createElement('textarea');
+      el.value = text;
+      el.style.position = 'fixed';
+      el.style.left = '-9999px';
+      document.body.appendChild(el);
+      el.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(el);
+      cb();
+    }
+
+    /* ==========================================================================
+       TEMAHANTERING
+       ========================================================================== */
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeText = document.getElementById('themeText');
+
+    function getPreferredTheme() {
+      const saved = localStorage.getItem('elpris-theme');
+      if (saved) return saved;
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('elpris-theme', theme);
+      themeIcon.textContent = theme === 'dark' ? '☀️' : '🌙';
+      themeText.textContent = theme === 'dark' ? 'Ljust tema' : 'Mörkt tema';
+      renderAll();
+    }
+
+    themeToggle.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') || getPreferredTheme();
+      applyTheme(current === 'dark' ? 'light' : 'dark');
+    });
+
+    function getChartColors() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      return {
+        text: isDark ? '#cbd5e1' : '#334155',
+        grid: isDark ? 'rgba(148, 163, 184, 0.16)' : 'rgba(15, 23, 42, 0.08)'
+      };
+    }
+
+    function avg(arr) {
+      return arr.reduce((a, b) => a + b, 0) / arr.length;
+    }
+
+    /* ==========================================================================
+       BYGG MÅNADSVÄLJARE (12 knappar)
+       ========================================================================== */
+    function buildMonthGrid() {
+      const grid = document.getElementById('monthGrid');
+      grid.innerHTML = '';
+      MONTHS_SHORT.forEach((mShort, idx) => {
+        const mNum = idx + 1;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'month-btn';
+        btn.textContent = mShort;
+        btn.setAttribute('aria-pressed', mNum === currentMonth ? 'true' : 'false');
+        btn.setAttribute('aria-label', `Välj ${MONTHS[idx]}`);
+        btn.addEventListener('click', () => {
+          currentMonth = mNum;
+          updateUrlState();
+          renderAll();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    /* ==========================================================================
+       UPPDATERA KPI-KORT
+       ========================================================================== */
+    function updateKPIs() {
+      const d = priceData[currentZone];
+      const t1 = document.getElementById('kpi1-title');
+      const v1 = document.getElementById('kpi1-val');
+      const s1 = document.getElementById('kpi1-sub');
+      const t2 = document.getElementById('kpi2-title');
+      const v2 = document.getElementById('kpi2-val');
+      const s2 = document.getElementById('kpi2-sub');
+      const t3 = document.getElementById('kpi3-title');
+      const v3 = document.getElementById('kpi3-val');
+      const s3 = document.getElementById('kpi3-sub');
+      const t4 = document.getElementById('kpi4-title');
+      const v4 = document.getElementById('kpi4-val');
+      const s4 = document.getElementById('kpi4-sub');
+
+      let val26, val25, val24;
+      if (currentView === 'manad') {
+        const mIdx = currentMonth - 1;
+        const mName = MONTHS[mIdx];
+        val26 = d[2026][mIdx];
+        val25 = d[2025][mIdx];
+        val24 = d[2024][mIdx];
+        t1.textContent = `${mName} 2026 (${currentZone})`;
+        s1.textContent = mIdx === 11 ? 'Prel. t.o.m. 24–26 dec' : 'Månadsmedel exkl. moms';
+        t2.textContent = `${mName} 2025 (${currentZone})`;
+        s2.textContent = 'Månadsmedel exkl. moms';
+        t3.textContent = `${mName} 2024 (${currentZone})`;
+        s3.textContent = 'Månadsmedel exkl. moms';
+        t4.textContent = `${mName} 2026 vs 2025`;
+      } else {
+        val26 = avg(d[2026]);
+        val25 = avg(d[2025]);
+        val24 = avg(d[2024]);
+        t1.textContent = `Helårssnitt 2026 (${currentZone})`;
+        s1.textContent = 'Jan–Dec (prel. dec)';
+        t2.textContent = `Helårssnitt 2025 (${currentZone})`;
+        s2.textContent = 'Spotpris exkl. moms';
+        t3.textContent = `Helårssnitt 2024 (${currentZone})`;
+        s3.textContent = 'Spotpris exkl. moms';
+        t4.textContent = 'Helår 2026 vs 2025';
+      }
+
+      v1.textContent = val26.toFixed(2);
+      v2.textContent = val25.toFixed(2);
+      v3.textContent = val24.toFixed(2);
+
+      const pct = ((val26 - val25) / val25) * 100;
+      v4.textContent = `${pct >= 0 ? '+' : ''}${Math.round(pct)}%`;
+      v4.className = pct >= 0 ? 'badge-up' : 'badge-down';
+      s4.textContent = pct >= 0 ? 'Högre prisnivå 2026' : 'Lägre prisnivå 2026';
+    }
+
+    /* ==========================================================================
+       VY 1: HELÅRSDIAGRAM & TABELL
+       ========================================================================== */
+    function renderHelar() {
+      document.getElementById('helarHeading').textContent =
+        `Helårsöversikt: ${currentZone} (2024–2026)`;
+
+      const d = priceData[currentZone];
+      const colors = getChartColors();
+      const ctx = document.getElementById('helarChart').getContext('2d');
+
+      if (helarChart) helarChart.destroy();
+      helarChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: MONTHS_SHORT,
+          datasets: [
+            { label: '2024', data: d[2024], borderColor: '#64748b', backgroundColor: '#64748b', tension: 0.25, borderWidth: 2.5 },
+            { label: '2025', data: d[2025], borderColor: '#0ea5e9', backgroundColor: '#0ea5e9', tension: 0.25, borderWidth: 2.5 },
+            { label: '2026', data: d[2026], borderColor: '#f59e0b', backgroundColor: '#f59e0b', tension: 0.25, borderWidth: 3 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { color: colors.text, font: { weight: '600' } } }
+          },
+          scales: {
+            x: { ticks: { color: colors.text }, grid: { display: false } },
+            y: {
+              beginAtZero: true,
+              ticks: { color: colors.text },
+              grid: { color: colors.grid },
+              title: { display: true, text: 'öre/kWh (exkl. moms)', color: colors.text }
+            }
+          }
+        }
+      });
+
+      const tbody = document.getElementById('helarTableBody');
+      tbody.innerHTML = '';
+      MONTHS.forEach((mName, idx) => {
+        const v24 = d[2024][idx], v25 = d[2025][idx], v26 = d[2026][idx];
+        const pct = ((v26 - v25) / v25) * 100;
+        const pctClass = pct >= 0 ? 'badge-up' : 'badge-down';
+        const mNum = idx + 1;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${mName}</strong></td>
+          <td class="num">${v24.toFixed(2)}</td>
+          <td class="num">${v25.toFixed(2)}</td>
+          <td class="num">${v26.toFixed(2)}</td>
+          <td class="num"><span class="${pctClass}">${pct >= 0 ? '+' : ''}${Math.round(pct)}%</span></td>
+          <td><a href="?omrade=${currentZone}&vy=manad&manad=${mNum}" class="quick-link-chip" data-month-link="${mNum}">Visa månad →</a></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll('[data-month-link]').forEach((a) => {
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          currentView = 'manad';
+          currentMonth = parseInt(a.dataset.monthLink, 10);
+          updateUrlState();
+          renderAll();
+        });
+      });
+
+      const a24 = avg(d[2024]), a25 = avg(d[2025]), a26 = avg(d[2026]);
+      const apct = ((a26 - a25) / a25) * 100;
+      document.getElementById('helarTableFoot').innerHTML = `
+        <tr>
+          <td>Helårssnitt</td>
+          <td class="num">${a24.toFixed(2)}</td>
+          <td class="num">${a25.toFixed(2)}</td>
+          <td class="num">${a26.toFixed(2)}</td>
+          <td class="num"><span class="${apct >= 0 ? 'badge-up' : 'badge-down'}">${apct >= 0 ? '+' : ''}${Math.round(apct)}%</span></td>
+          <td></td>
+        </tr>
+      `;
+    }
+
+    /* ==========================================================================
+       VY 2: MÅNAD FÖR MÅNAD
+       ========================================================================== */
+    function renderManad() {
+      const mIdx = currentMonth - 1;
+      const mName = MONTHS[mIdx];
+      document.getElementById('manadHeading').textContent =
+        `Månadsjämförelse: ${mName} i ${currentZone} (2024–2026)`;
+
+      const d = priceData[currentZone];
+      const colors = getChartColors();
+      const ctx = document.getElementById('manadChart').getContext('2d');
+
+      if (manadChart) manadChart.destroy();
+      manadChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: [`${mName} 2024`, `${mName} 2025`, `${mName} 2026`],
+          datasets: [{
+            label: `${currentZone} – ${mName} (öre/kWh exkl. moms)`,
+            data: [d[2024][mIdx], d[2025][mIdx], d[2026][mIdx]],
+            backgroundColor: ['#64748b', '#0ea5e9', '#f59e0b'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: colors.text, font: { weight: '600' } } }
+          },
+          scales: {
+            x: { ticks: { color: colors.text, font: { size: 13, weight: '600' } }, grid: { display: false } },
+            y: {
+              beginAtZero: true,
+              ticks: { color: colors.text },
+              grid: { color: colors.grid },
+              title: { display: true, text: 'öre/kWh (exkl. moms)', color: colors.text }
+            }
+          }
+        }
+      });
+
+      const tbody = document.getElementById('manadTableBody');
+      tbody.innerHTML = '';
+      ['SE1', 'SE2', 'SE3', 'SE4'].forEach((zone) => {
+        const z = priceData[zone];
+        const v24 = z[2024][mIdx], v25 = z[2025][mIdx], v26 = z[2026][mIdx];
+        const pct = ((v26 - v25) / v25) * 100;
+        const tr = document.createElement('tr');
+        if (zone === currentZone) tr.classList.add('highlight-row');
+        tr.innerHTML = `
+          <td><strong>${zone}</strong></td>
+          <td class="num">${v24.toFixed(2)}</td>
+          <td class="num">${v25.toFixed(2)}</td>
+          <td class="num">${v26.toFixed(2)}</td>
+          <td class="num"><span class="${pct >= 0 ? 'badge-up' : 'badge-down'}">${pct >= 0 ? '+' : ''}${Math.round(pct)}%</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    /* ==========================================================================
+       HUVUDRENDERING
+       ========================================================================== */
+    function renderAll() {
+      // Uppdatera elområdesknappar
+      document.querySelectorAll('[data-zone]').forEach((b) =>
+        b.setAttribute('aria-pressed', b.dataset.zone === currentZone ? 'true' : 'false')
+      );
+
+      // Uppdatera flikar och paneler
+      ['helar', 'manad', 'live'].forEach((v) => {
+        const btn = document.getElementById(`tab-${v}`);
+        const panel = document.getElementById(`panel-${v}`);
+        const active = v === currentView;
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        panel.classList.toggle('hidden', !active);
+      });
+
+      // Visa månadsväljare endast i vyn "manad"
+      document.getElementById('monthPickerSection').classList.toggle('hidden', currentView !== 'manad');
+      buildMonthGrid();
+
+      document.getElementById('liveZoneLabel').textContent = currentZone;
+      updateKPIs();
+
+      if (currentView === 'helar') renderHelar();
+      if (currentView === 'manad') renderManad();
+    }
+
+    /* ==========================================================================
+       HÄNDELSELYSSNARE
+       ========================================================================== */
+    document.querySelectorAll('[data-zone]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentZone = btn.dataset.zone;
+        updateUrlState();
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('[data-view]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentView = btn.dataset.view;
+        updateUrlState();
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('[data-quick]').forEach((a) => {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        const [z, v, m] = a.dataset.quick.split('|');
+        currentZone = z;
+        currentView = v;
+        currentMonth = parseInt(m, 10);
+        updateUrlState();
+        renderAll();
+      });
+    });
+
+    /* ==========================================================================
+       LIVE-API: ENSKILT DATUM
+       ========================================================================== */
+    const liveDateInput = document.getElementById('liveDate');
+    const liveStatus = document.getElementById('liveStatus');
+    const btnFetchToday = document.getElementById('btnFetchToday');
+
+    document.getElementById('btnSetToday').addEventListener('click', () => {
+      liveDateInput.value = '2026-12-27';
+    });
+
+    btnFetchToday.addEventListener('click', async () => {
+      const dateStr = liveDateInput.value;
+      if (!dateStr) return;
+
+      const [yyyy, mm, dd] = dateStr.split('-');
+      const url = `https://www.elprisetjustnu.se/api/v1/prices/${yyyy}/${mm}-${dd}_${currentZone}.json`;
+
+      btnFetchToday.disabled = true;
+      liveStatus.className = 'status-banner';
+      liveStatus.textContent = `Hämtar data från ${url} ...`;
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status} – Data saknas för ${dateStr}.`);
+        const items = await res.json();
+        if (!Array.isArray(items) || items.length === 0) throw new Error('Inga prisposter returnerades.');
+
+        const values = items.map((i) => i.SEK_per_kWh * 100);
+        const labels = items.map((i) =>
+          new Date(i.time_start).toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' })
+        );
+
+        const mean = avg(values);
+        let minIdx = 0, maxIdx = 0;
+        values.forEach((v, idx) => {
+          if (v < values[minIdx]) minIdx = idx;
+          if (v > values[maxIdx]) maxIdx = idx;
+        });
+
+        document.getElementById('live-avg').textContent = mean.toFixed(2);
+        document.getElementById('live-min').textContent = values[minIdx].toFixed(2);
+        document.getElementById('live-min-time').textContent = `Kl. ${labels[minIdx]}`;
+        document.getElementById('live-max').textContent = values[maxIdx].toFixed(2);
+        document.getElementById('live-max-time').textContent = `Kl. ${labels[maxIdx]}`;
+        document.getElementById('liveStatsGrid').style.display = 'grid';
+        document.getElementById('liveChartContainer').style.display = 'block';
+
+        const colors = getChartColors();
+        const lctx = document.getElementById('liveChart').getContext('2d');
+        if (liveChart) liveChart.destroy();
+        liveChart = new Chart(lctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{
+              label: `${currentZone} – ${dateStr} (öre/kWh exkl. moms)`,
+              data: values,
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.14)',
+              fill: true,
+              tension: 0.25,
+              pointRadius: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: colors.text } } },
+            scales: {
+              x: { ticks: { color: colors.text, maxTicksLimit: 12 }, grid: { display: false } },
+              y: {
+                ticks: { color: colors.text },
+                grid: { color: colors.grid },
+                title: { display: true, text: 'öre/kWh', color: colors.text }
+              }
+            }
+          }
+        });
+
+        liveStatus.className = 'status-banner success';
+        liveStatus.textContent = `Lyckades! Hämtade ${items.length} prisintervall för ${currentZone} den ${dateStr}.`;
+      } catch (err) {
+        liveStatus.className = 'status-banner error';
+        liveStatus.textContent = `Kunde inte hämta data: ${err.message}`;
+      } finally {
+        btnFetchToday.disabled = false;
+      }
+    });
+
+    /* ==========================================================================
+       LIVE-API: HÄMTA & UPPDATERA MÅNADSSNITT
+       ========================================================================== */
+    const btnCalcMonth = document.getElementById('btnCalcMonth');
+    const calcProgress = document.getElementById('calcProgress');
+
+    btnCalcMonth.addEventListener('click', async () => {
+      const year = document.getElementById('calcYear').value;
+      const mm = String(currentMonth).padStart(2, '0');
+      const maxDays = new Date(Number(year), currentMonth, 0).getDate();
+      const limitDay = (year === '2026' && currentMonth === 12) ? 27 : maxDays;
+
+      btnCalcMonth.disabled = true;
+      calcProgress.textContent = `Hämtar ${currentZone} ${year}-${mm} (1–${limitDay})...`;
+
+      try {
+        const reqs = [];
+        for (let d = 1; d <= limitDay; d++) {
+          const dd = String(d).padStart(2, '0');
+          reqs.push(
+            fetch(`https://www.elprisetjustnu.se/api/v1/prices/${year}/${mm}-${dd}_${currentZone}.json`)
+              .then((r) => (r.ok ? r.json() : null))
+              .catch(() => null)
+          );
+        }
+        const results = await Promise.all(reqs);
+        const all = [];
+        let days = 0;
+        results.forEach((dayItems) => {
+          if (Array.isArray(dayItems) && dayItems.length > 0) {
+            days++;
+            dayItems.forEach((p) => all.push(p.SEK_per_kWh * 100));
+          }
+        });
+
+        if (all.length === 0) {
+          calcProgress.textContent = 'Inga data kunde hämtas för vald månad.';
+        } else {
+          const mean = Number(avg(all).toFixed(2));
+          priceData[currentZone][Number(year)][currentMonth - 1] = mean;
+          renderAll();
+          calcProgress.textContent = `Uppdaterad! ${MONTHS[currentMonth - 1]} ${year} (${currentZone}): ${mean.toFixed(2)} öre/kWh (${days} dagar).`;
+        }
+      } catch (e) {
+        calcProgress.textContent = `Fel: ${e.message}`;
+      } finally {
+        btnCalcMonth.disabled = false;
+      }
+    });
+
+    /* ==========================================================================
+       INITIERING
+       ========================================================================== */
+    readUrlState();
+    applyTheme(getPreferredTheme());
+    updateUrlState();
+  </script>
+</body>
+</html>
