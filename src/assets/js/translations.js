@@ -48,8 +48,19 @@ async function initializeTranslations() {
     document.querySelectorAll("[data-translation-aria-label]").forEach(element => {
       element.setAttribute("aria-label", translate(element.dataset.translationAriaLabel));
     });
+    document.querySelectorAll("[data-translation-href]").forEach(element => {
+      element.href = translate(element.dataset.translationHref);
+    });
     document.querySelectorAll("[data-language]").forEach(button => {
-      button.setAttribute("aria-pressed", String(button.dataset.language === language));
+      if (button instanceof HTMLAnchorElement) {
+        if (button.dataset.language === language) {
+          button.setAttribute("aria-current", "page");
+        } else {
+          button.removeAttribute("aria-current");
+        }
+      } else {
+        button.setAttribute("aria-pressed", String(button.dataset.language === language));
+      }
     });
   };
 

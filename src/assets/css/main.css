@@ -89,6 +89,24 @@ body {
   flex-wrap: wrap;
 }
 
+.hero-controls,
+.hero-controls nav {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.hero-controls nav a {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.hero-controls nav a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
@@ -454,7 +472,10 @@ h2 {
   background: var(--surface);
 }
 
-.home-page .page-shell > header nav .language-switch button {
+.home-page .page-shell > header nav .language-switch button,
+.home-page .page-shell > header nav .language-switch a {
+  display: inline-flex;
+  align-items: center;
   padding: 0.35rem 0.55rem;
   border: 0;
   border-radius: 999px;
@@ -464,14 +485,17 @@ h2 {
   font: inherit;
   font-size: 0.75rem;
   font-weight: 700;
+  text-decoration: none;
 }
 
-.home-page .page-shell > header nav .language-switch button[aria-pressed="true"] {
+.home-page .page-shell > header nav .language-switch button[aria-pressed="true"],
+.home-page .page-shell > header nav .language-switch a[aria-current="page"] {
   background: var(--ink);
   color: var(--surface);
 }
 
-.home-page .page-shell > header nav .language-switch button:focus-visible {
+.home-page .page-shell > header nav .language-switch button:focus-visible,
+.home-page .page-shell > header nav .language-switch a:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
