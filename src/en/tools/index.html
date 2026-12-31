@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Tools - Pownas.se</title>
+    <meta name="description" content="An index of tools and subpages on pownas.se.">
+    <meta name="robots" content="follow, noarchive, nosnippet">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="canonical" href="https://www.pownas.se/en/tools/">
+    <link rel="icon" href="/favicon.svg">
+    <link href="/assets/css/main.css" rel="stylesheet" media="all">
+    <meta property="og:image" content="/favicon.svg">
+    <meta property="og:type" content="website">
+  </head>
+  <body>
+    <input type="checkbox" id="theme-toggle" class="sr-only" data-theme-switcher>
+
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-top">
+          <a class="brand" href="/en/" aria-label="Pownas home">
+            <img src="/favicon.svg" alt="pownas.se logo" width="34" height="34">
+            <span>Pownas.se</span>
+          </a>
+
+          <div class="hero-controls">
+            <nav aria-label="Language">
+              <a href="/verktyg/" lang="sv">SV</a>
+              <a href="/en/tools/" lang="en" aria-current="page">EN</a>
+            </nav>
+            <label for="theme-toggle" class="theme-btn" aria-label="Toggle theme">
+              <span class="theme-icon"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="hero-content">
+          <p class="eyebrow">Tools</p>
+          <h1>Tools</h1>
+          <p class="lead">Quick links to all tool sections.</p>
+        </div>
+      </header>
+
+      <main id="content" class="content-grid">
+        <section class="card tool-index-card" aria-labelledby="toolsHeading">
+          <h2 id="toolsHeading">All tools</h2>
+          <p id="meta" class="meta"></p>
+          <p id="updatedAt" class="updated">Last updated: loading...</p>
+          <ul id="folderList" class="folder-list"></ul>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>Created by <a href="https://github.com/pownas" target="_blank" rel="noopener noreferrer">Pownas</a>, 2023-<span id="current-year"></span></p>
+        <p>Built with HTML and CSS. Hosted via <a href="https://github.com/pownas/pownas.se-website" target="_blank" rel="noopener noreferrer">GitHub Pages</a>. <a href="https://blog.pownas.se/en/">English blog</a>.</p>
+      </footer>
+    </div>
+
+    <script>
+      const indexPages = [
+        { name: "Audio visualizer", path: "/verktyg/audio-visualizer/" },
+        { name: "Swedish electricity prices", path: "/verktyg/el-pris/" },
+        { name: "Variable vs quarterly electricity prices", path: "/verktyg/el-pris/rorligt-vs-kvart/" },
+        { name: "Calculators (Car, Loans, Savings)", path: "/verktyg/kalkylator/" },
+        { name: "Responsive website tester", path: "/verktyg/responsiv-tester/" },
+        { name: "Rich text editor", path: "/verktyg/rich-text-editor/" }
+      ];
+
+      const listEl = document.getElementById("folderList");
+      const metaEl = document.getElementById("meta");
+      const updatedEl = document.getElementById("updatedAt");
+
+      function renderLinks(pages) {
+        const sorted = [...pages].sort((a, b) => a.name.localeCompare(b.name, "en"));
+        metaEl.textContent = sorted.length + " subpages found.";
+        const fragment = document.createDocumentFragment();
+
+        sorted.forEach(page => {
+          const li = document.createElement("li");
+          li.className = "folder-item";
+          const link = document.createElement("a");
+          link.className = "folder-link";
+          link.href = page.path;
+
+          const textWrap = document.createElement("div");
+          const name = document.createElement("div");
+          const rawPath = document.createElement("div");
+          name.className = "folder-name";
+          name.textContent = page.name;
+          rawPath.className = "folder-path";
+          rawPath.textContent = page.path;
+          textWrap.append(name, rawPath);
+
+          const cta = document.createElement("span");
+          cta.className = "folder-cta";
+          cta.textContent = "Open";
+          link.append(textWrap, cta);
+          li.appendChild(link);
+          fragment.appendChild(li);
+        });
+
+        listEl.appendChild(fragment);
+      }
+
+      function formatDate(dateValue) {
+        const date = new Date(dateValue);
+        if (Number.isNaN(date.getTime())) {
+          return null;
+        }
+
+        return new Intl.DateTimeFormat("en-US", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit"
+        }).format(date);
+      }
+
+      async function renderLastUpdated() {
+        let sourceValue = "";
+
+        try {
+          const response = await fetch(window.location.href, {
+            method: "HEAD",
+            cache: "no-store"
+          });
+          if (response.ok) {
+            sourceValue = response.headers.get("last-modified") || "";
+          }
+        } catch (error) {
+        }
+
+        if (!sourceValue) {
+          sourceValue = document.lastModified || "";
+        }
+        const formatted = formatDate(sourceValue);
+        updatedEl.textContent = formatted
+          ? "Last updated: " + formatted
+          : "Last updated: unknown";
+      }
+
+      (function() {
+        const themeToggle = document.getElementById("theme-toggle");
+        const systemDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+        const syncThemeWithSystem = event => {
+          themeToggle.checked = event.matches;
+        };
+        syncThemeWithSystem(systemDarkQuery);
+        if (systemDarkQuery.addEventListener) {
+          systemDarkQuery.addEventListener("change", syncThemeWithSystem);
+        } else {
+          systemDarkQuery.addListener(syncThemeWithSystem);
+        }
+      })();
+
+      document.getElementById("current-year").textContent = new Date().getFullYear();
+      renderLinks(indexPages);
+      renderLastUpdated();
+    </script>
+  </body>
+</html>

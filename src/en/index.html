@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Jonas Arvidson – projects, tools and ideas</title>
+    <meta name="description" content="Projects, tools, course notes and ideas from Jonas Arvidson.">
+    <meta name="robots" content="follow, noarchive, nosnippet">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="canonical" href="https://www.pownas.se/en/">
+    <link rel="icon" href="/favicon.svg">
+    <link href="/assets/css/main.css" rel="stylesheet" media="all">
+    <meta property="og:image" content="/favicon.svg">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Jonas Arvidson – projects, tools and ideas">
+    <meta property="og:description" content="Projects, tools, course notes and ideas from Jonas Arvidson.">
+    <meta property="og:url" content="https://www.pownas.se/en/">
+  </head>
+  <body class="home-page">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <input type="checkbox" id="theme-toggle" class="sr-only" data-theme-switcher>
+
+    <div class="page-shell">
+      <header>
+        <nav aria-label="Header">
+          <a href="/en/" aria-label="Pownas.se – home">
+            <img src="/favicon.svg" alt="">
+            <span>Pownas.se</span>
+          </a>
+          <div class="header-controls">
+            <div class="language-switch" role="group" aria-label="Choose language">
+              <a href="/" lang="sv">SV</a>
+              <a href="/en/" lang="en" aria-current="page">EN</a>
+            </div>
+            <label for="theme-toggle">
+              <span>Toggle color theme</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <g class="sun">
+                  <circle cx="12" cy="12" r="4"></circle>
+                  <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41m13.14-14.14-1.41 1.41"></path>
+                </g>
+                <path class="moon" d="M20.35 15.35A9 9 0 0 1 8.65 3.65 9 9 0 1 0 20.35 15.35Z"></path>
+              </svg>
+            </label>
+          </div>
+        </nav>
+
+        <p>Jonas Arvidson · software developer</p>
+        <h1>Technology, ideas and tools.</h1>
+        <p>A collection of projects, notes and tools inspired by what I'm exploring. Welcome!</p>
+      </header>
+
+      <main id="main-content">
+        <nav aria-labelledby="explore-heading">
+          <h2 id="explore-heading">Explore</h2>
+          <ul>
+            <li>
+              <a href="https://blog.pownas.se/en/" target="_blank" rel="noopener noreferrer">
+                <strong>Blog</strong>
+                <span>Articles, reflections and new ideas.</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://cv.pownas.se" target="_blank" rel="noopener noreferrer">
+                <strong>CV</strong>
+                <span>My experience and professional background.</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+            <li>
+              <a href="/en/tools/">
+                <strong>Tools and experiments</strong>
+                <span>Small tools and web projects to explore.</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+            <li>
+              <a href="/kurs/">
+                <strong>Courses</strong>
+                <span>Summaries and deeper dives into courses I've taken.</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://interest.pownas.se" target="_blank" rel="noopener noreferrer">
+                <strong>Interest calculator</strong>
+                <span>Calculate interest and explore different scenarios.</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </main>
+
+      <footer>
+        <p>© 2023–<span id="current-year"></span> <a href="https://github.com/pownas" target="_blank" rel="noopener noreferrer">Jonas Arvidson</a></p>
+        <p>Built with HTML and CSS · <a href="https://github.com/pownas/pownas.se-website" target="_blank" rel="noopener noreferrer">GitHub Pages</a></p>
+      </footer>
+    </div>
+
+    <script src="/assets/js/theme-switcher.js"></script>
+    <script>
+      document.getElementById("current-year").textContent = new Date().getFullYear();
+    </script>
+  </body>
+</html>
