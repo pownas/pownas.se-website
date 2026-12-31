@@ -189,7 +189,7 @@
     }
 
     /* ==========================================================================
-       INFOBOX (2027-notis)
+       INFOBOX
        ========================================================================== */
     .notice-box {
       background: var(--bg-warning-soft);
@@ -411,6 +411,7 @@
 
     .badge-up { color: var(--danger); font-weight: 700; }
     .badge-down { color: var(--success); font-weight: 700; }
+    .badge-neutral { color: var(--text-secondary); font-weight: 700; }
 
     /* ==========================================================================
        KORT & SEKTIONER
@@ -668,14 +669,14 @@
     </header>
 
     <main id="main-content">
-      <!-- Informationsruta om 2027 -->
+      <!-- Information om datum och dataperiod -->
       <aside class="notice-box" role="note" aria-label="Information om årtal">
         <span class="icon" aria-hidden="true">ℹ️</span>
         <div>
-          <strong>Observera om november och december 2027</strong>
+          <strong>Datum och dataperiod</strong>
           <p>
-            Dagens datum är <strong>27 december 2026</strong>. November och december <strong>2027</strong> ligger ännu i framtiden och saknar därför utfallsdata. 
-            Sidan fokuserar på <strong>2024–2026</strong> och uppdateras automatiskt med direktlänkar så att du kan dela exakt elområde, vy och månad.
+            Dagens datum är <b id="currentDateLabel">–</b>. Jämförelsen visar månadsdata för <b>2024–2026</b>;
+            livehämtning begränsas till och med dagens datum.
           </p>
         </div>
       </aside>
@@ -827,20 +828,21 @@
               Hämtar dagspriser direkt i webbläsaren från:
               <code>https://www.elprisetjustnu.se/api/v1/prices/{YYYY}/{MM-DD}_{SE}.json</code>
             </p>
+            <p>Valt elområde: <strong id="liveZoneLabel">SE3</strong></p>
           </div>
         </div>
 
         <div class="api-toolbar">
           <div class="field">
-            <label for="liveDate">Välj datum</label>
-            <input type="date" id="liveDate" value="2026-12-27" />
+            <label for="liveDate">Välj datum (yyyy-MM-dd)</label>
+            <input type="text" id="liveDate" value="" placeholder="yyyy-MM-dd" maxlength="10" inputmode="numeric" />
           </div>
           <button type="button" id="btnFetchToday" class="btn-primary">Hämta valt datum</button>
-          <button type="button" id="btnSetToday" class="btn-secondary">Dagens datum (27 dec 2026)</button>
+          <button type="button" id="btnSetToday" class="btn-secondary">Dagens datum</button>
         </div>
 
         <div id="liveStatus" class="status-banner" aria-live="polite">
-          Välj ett datum och klicka på <strong>"Hämta valt datum"</strong> för att ladda aktuella priser för <strong id="liveZoneLabel">SE3</strong>.
+          Välj ett datum och klicka på <strong>"Hämta valt datum"</strong> för att ladda priser.
         </div>
 
         <div class="kpi-grid" id="liveStatsGrid" style="display: none;">
@@ -977,6 +979,7 @@
     let helarChart = null;
     let manadChart = null;
     let liveChart = null;
+    let liveRequestId = 0;
 
     /* ==========================================================================
        URL-PARAMETRAR / DIREKTLÄNKAR
@@ -1081,6 +1084,16 @@
       return arr.reduce((a, b) => a + b, 0) / arr.length;
     }
 
+    function formatPercent(value) {
+      const rounded = Math.round(value);
+      return `${rounded > 0 ? '+' : ''}${rounded}%`;
+    }
+
+    function percentClass(value) {
+      const rounded = Math.round(value);
+      return rounded > 0 ? 'badge-up' : rounded < 0 ? 'badge-down' : 'badge-neutral';
+    }
+
     /* ==========================================================================
        BYGG MÅNADSVÄLJARE (12 knappar)
        ========================================================================== */
@@ -1154,9 +1167,12 @@
       v3.textContent = val24.toFixed(2);
 
       const pct = ((val26 - val25) / val25) * 100;
-      v4.textContent = `${pct >= 0 ? '+' : ''}${Math.round(pct)}%`;
-      v4.className = pct >= 0 ? 'badge-up' : 'badge-down';
-      s4.textContent = pct >= 0 ? 'Högre prisnivå 2026' : 'Lägre prisnivå 2026';
+      const roundedPct = Math.round(pct);
+      v4.textContent = formatPercent(pct);
+      v4.className = percentClass(pct);
+      s4.textContent = roundedPct === 0
+        ? 'Oförändrad prisnivå (avrundat)'
+        : roundedPct > 0 ? 'Högre prisnivå 2026' : 'Lägre prisnivå 2026';
     }
 
     /* ==========================================================================
@@ -1204,7 +1220,7 @@
       MONTHS.forEach((mName, idx) => {
         const v24 = d[2024][idx], v25 = d[2025][idx], v26 = d[2026][idx];
         const pct = ((v26 - v25) / v25) * 100;
-        const pctClass = pct >= 0 ? 'badge-up' : 'badge-down';
+        const changeClass = percentClass(pct);
         const mNum = idx + 1;
 
         const tr = document.createElement('tr');
@@ -1213,7 +1229,7 @@
           <td class="num">${v24.toFixed(2)}</td>
           <td class="num">${v25.toFixed(2)}</td>
           <td class="num">${v26.toFixed(2)}</td>
-          <td class="num"><span class="${pctClass}">${pct >= 0 ? '+' : ''}${Math.round(pct)}%</span></td>
+          <td class="num"><span class="${changeClass}">${formatPercent(pct)}</span></td>
           <td><a href="?omrade=${currentZone}&vy=manad&manad=${mNum}" class="quick-link-chip" data-month-link="${mNum}">Visa månad →</a></td>
         `;
         tbody.appendChild(tr);
@@ -1237,7 +1253,7 @@
           <td class="num">${a24.toFixed(2)}</td>
           <td class="num">${a25.toFixed(2)}</td>
           <td class="num">${a26.toFixed(2)}</td>
-          <td class="num"><span class="${apct >= 0 ? 'badge-up' : 'badge-down'}">${apct >= 0 ? '+' : ''}${Math.round(apct)}%</span></td>
+          <td class="num"><span class="${percentClass(apct)}">${formatPercent(apct)}</span></td>
           <td></td>
         </tr>
       `;
@@ -1299,7 +1315,7 @@
           <td class="num">${v24.toFixed(2)}</td>
           <td class="num">${v25.toFixed(2)}</td>
           <td class="num">${v26.toFixed(2)}</td>
-          <td class="num"><span class="${pct >= 0 ? 'badge-up' : 'badge-down'}">${pct >= 0 ? '+' : ''}${Math.round(pct)}%</span></td>
+          <td class="num"><span class="${percentClass(pct)}">${formatPercent(pct)}</span></td>
         `;
         tbody.appendChild(tr);
       });
@@ -1342,6 +1358,7 @@
         currentZone = btn.dataset.zone;
         updateUrlState();
         renderAll();
+        if (currentView === 'live') fetchLiveData();
       });
     });
 
@@ -1350,6 +1367,7 @@
         currentView = btn.dataset.view;
         updateUrlState();
         renderAll();
+        if (currentView === 'live') fetchLiveData();
       });
     });
 
@@ -1372,18 +1390,63 @@
     const liveStatus = document.getElementById('liveStatus');
     const btnFetchToday = document.getElementById('btnFetchToday');
 
+    function getTodayDateString() {
+      const parts = new Intl.DateTimeFormat('sv-SE', {
+        timeZone: 'Europe/Stockholm',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).formatToParts(new Date());
+      const part = (type) => parts.find((item) => item.type === type).value;
+      return `${part('year')}-${part('month')}-${part('day')}`;
+    }
+
+    function updateDateControls() {
+      const today = getTodayDateString();
+      liveDateInput.value = today;
+      btnSetToday.textContent = `Dagens datum (${today})`;
+      document.getElementById('currentDateLabel').textContent = today;
+    }
+
     document.getElementById('btnSetToday').addEventListener('click', () => {
-      liveDateInput.value = '2026-12-27';
+      updateDateControls();
     });
 
-    btnFetchToday.addEventListener('click', async () => {
+    async function fetchLiveData() {
+      const requestId = ++liveRequestId;
+      const zone = currentZone;
       const dateStr = liveDateInput.value;
-      if (!dateStr) return;
+      if (!dateStr) {
+        btnFetchToday.disabled = false;
+        liveStatus.className = 'status-banner error';
+        liveStatus.textContent = 'Ange ett datum i formatet yyyy-MM-dd.';
+        return;
+      }
+      const dateParts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
+      const parsedDate = dateParts ? new Date(`${dateStr}T00:00:00Z`) : null;
+      if (!parsedDate || Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== dateStr) {
+        btnFetchToday.disabled = false;
+        liveStatus.className = 'status-banner error';
+        liveStatus.textContent = 'Ange ett giltigt datum i formatet yyyy-MM-dd.';
+        return;
+      }
+      if (dateStr > getTodayDateString()) {
+        btnFetchToday.disabled = false;
+        liveStatus.className = 'status-banner error';
+        liveStatus.textContent = 'Det går inte att hämta priser för ett framtida datum.';
+        return;
+      }
 
       const [yyyy, mm, dd] = dateStr.split('-');
-      const url = `https://www.elprisetjustnu.se/api/v1/prices/${yyyy}/${mm}-${dd}_${currentZone}.json`;
+      const url = `https://www.elprisetjustnu.se/api/v1/prices/${yyyy}/${mm}-${dd}_${zone}.json`;
 
       btnFetchToday.disabled = true;
+      document.getElementById('liveStatsGrid').style.display = 'none';
+      document.getElementById('liveChartContainer').style.display = 'none';
+      if (liveChart) {
+        liveChart.destroy();
+        liveChart = null;
+      }
       liveStatus.className = 'status-banner';
       liveStatus.textContent = `Hämtar data från ${url} ...`;
 
@@ -1392,10 +1455,18 @@
         if (!res.ok) throw new Error(`HTTP ${res.status} – Data saknas för ${dateStr}.`);
         const items = await res.json();
         if (!Array.isArray(items) || items.length === 0) throw new Error('Inga prisposter returnerades.');
+        if (requestId !== liveRequestId) return;
 
-        const values = items.map((i) => i.SEK_per_kWh * 100);
+        const values = items.map((i) => Number(i.SEK_per_kWh) * 100);
+        if (values.some((value) => !Number.isFinite(value))) {
+          throw new Error('API-svaret innehåller ogiltiga prisvärden.');
+        }
         const labels = items.map((i) =>
-          new Date(i.time_start).toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' })
+          new Date(i.time_start).toLocaleTimeString('sv-SE', {
+            hour: '2-digit',
+            minute: '2-digit',
+            timeZone: 'Europe/Stockholm'
+          })
         );
 
         const mean = avg(values);
@@ -1421,7 +1492,7 @@
           data: {
             labels,
             datasets: [{
-              label: `${currentZone} – ${dateStr} (öre/kWh exkl. moms)`,
+              label: `${zone} – ${dateStr} (öre/kWh exkl. moms)`,
               data: values,
               borderColor: '#10b981',
               backgroundColor: 'rgba(16, 185, 129, 0.14)',
@@ -1446,14 +1517,18 @@
         });
 
         liveStatus.className = 'status-banner success';
-        liveStatus.textContent = `Lyckades! Hämtade ${items.length} prisintervall för ${currentZone} den ${dateStr}.`;
+        liveStatus.textContent = `Lyckades! Hämtade ${items.length} prisintervall för ${zone} den ${dateStr}.`;
       } catch (err) {
-        liveStatus.className = 'status-banner error';
-        liveStatus.textContent = `Kunde inte hämta data: ${err.message}`;
+        if (requestId === liveRequestId) {
+          liveStatus.className = 'status-banner error';
+          liveStatus.textContent = `Kunde inte hämta data: ${err.message}`;
+        }
       } finally {
-        btnFetchToday.disabled = false;
+        if (requestId === liveRequestId) btnFetchToday.disabled = false;
       }
-    });
+    }
+
+    btnFetchToday.addEventListener('click', fetchLiveData);
 
     /* ==========================================================================
        LIVE-API: HÄMTA & UPPDATERA MÅNADSSNITT
@@ -1463,41 +1538,60 @@
 
     btnCalcMonth.addEventListener('click', async () => {
       const year = document.getElementById('calcYear').value;
-      const mm = String(currentMonth).padStart(2, '0');
-      const maxDays = new Date(Number(year), currentMonth, 0).getDate();
-      const limitDay = (year === '2026' && currentMonth === 12) ? 27 : maxDays;
+      const month = currentMonth;
+      const zone = currentZone;
+      const mm = String(month).padStart(2, '0');
+      const maxDays = new Date(Number(year), month, 0).getDate();
+      const today = getTodayDateString().split('-').map(Number);
+      const [todayYear, todayMonth, todayDay] = today;
+      const isFutureMonth = Number(year) > todayYear ||
+        (Number(year) === todayYear && month > todayMonth);
+      const limitDay = isFutureMonth
+        ? 0
+        : Number(year) === todayYear && month === todayMonth
+          ? todayDay
+          : maxDays;
+
+      if (limitDay === 0) {
+        calcProgress.textContent = 'Det finns inga priser att hämta för en framtida månad.';
+        return;
+      }
 
       btnCalcMonth.disabled = true;
-      calcProgress.textContent = `Hämtar ${currentZone} ${year}-${mm} (1–${limitDay})...`;
+      calcProgress.textContent = `Hämtar ${zone} ${year}-${mm} (1–${limitDay})...`;
 
       try {
         const reqs = [];
         for (let d = 1; d <= limitDay; d++) {
           const dd = String(d).padStart(2, '0');
           reqs.push(
-            fetch(`https://www.elprisetjustnu.se/api/v1/prices/${year}/${mm}-${dd}_${currentZone}.json`)
+            fetch(`https://www.elprisetjustnu.se/api/v1/prices/${year}/${mm}-${dd}_${zone}.json`)
               .then((r) => (r.ok ? r.json() : null))
               .catch(() => null)
           );
         }
         const results = await Promise.all(reqs);
         const all = [];
-        let days = 0;
-        results.forEach((dayItems) => {
+        const missingDays = [];
+        results.forEach((dayItems, index) => {
           if (Array.isArray(dayItems) && dayItems.length > 0) {
-            days++;
-            dayItems.forEach((p) => all.push(p.SEK_per_kWh * 100));
+            dayItems.forEach((p) => all.push(Number(p.SEK_per_kWh) * 100));
+          } else {
+            missingDays.push(index + 1);
           }
         });
 
-        if (all.length === 0) {
-          calcProgress.textContent = 'Inga data kunde hämtas för vald månad.';
-        } else {
-          const mean = Number(avg(all).toFixed(2));
-          priceData[currentZone][Number(year)][currentMonth - 1] = mean;
-          renderAll();
-          calcProgress.textContent = `Uppdaterad! ${MONTHS[currentMonth - 1]} ${year} (${currentZone}): ${mean.toFixed(2)} öre/kWh (${days} dagar).`;
+        if (missingDays.length > 0) {
+          throw new Error(`Data saknas för dag${missingDays.length === 1 ? '' : 'ar'} ${missingDays.join(', ')}. Månadsmedlet har inte uppdaterats.`);
         }
+        if (all.some((value) => !Number.isFinite(value))) {
+          throw new Error('API-svaret innehåller ogiltiga prisvärden. Månadsmedlet har inte uppdaterats.');
+        }
+
+        const mean = Number(avg(all).toFixed(2));
+        priceData[zone][Number(year)][month - 1] = mean;
+        renderAll();
+        calcProgress.textContent = `Uppdaterad! ${MONTHS[month - 1]} ${year} (${zone}): ${mean.toFixed(2)} öre/kWh (${limitDay} dagar).`;
       } catch (e) {
         calcProgress.textContent = `Fel: ${e.message}`;
       } finally {
@@ -1509,6 +1603,7 @@
        INITIERING
        ========================================================================== */
     readUrlState();
+    updateDateControls();
     applyTheme(getPreferredTheme());
     updateUrlState();
   </script>
